@@ -31,6 +31,7 @@ const safeUser=u=>({id:u.id,username:u.username,email:u.email});
 async function tx(c,fn){const conn=await c.connect();try{await conn.query('begin');const r=await fn(conn);await conn.query('commit');return r}catch(e){await conn.query('rollback');throw e}finally{conn.release()}}
 export default async function handler(req,res){
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+if(req.method==='GET'&&req.query?.health==='1'){try{const c=await db();await c.query('SELECT 1');return res.status(200).json({database:'connected',smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}catch(e){console.error('RestCord database health:',e.code||e.name);return res.status(503).json({database:'unavailable',smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}}
 if(req.method!=='POST')return res.status(405).json({error:'POST required'});
 if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return res.status(403).json({error:'Invalid origin'});
 try{
