@@ -4,4 +4,4 @@ import { execFileSync } from 'node:child_process';
 const html=readFileSync('index.html','utf8');
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(match[1],{filename:'client.js'});
 execFileSync(process.execPath,['--check','api/rest.js'],{stdio:'inherit'});
-mkdirSync('public',{recursive:true});copyFileSync('index.html','public/index.html');console.log('RestCord client and API syntax checks passed.');
+mkdirSync('public',{recursive:true});copyFileSync('index.html','public/index.html');for(const f of ['manifest.webmanifest','icon.svg','sw.js'])copyFileSync(f,'public/'+f);new Script(readFileSync('sw.js','utf8'),{filename:'sw.js'});console.log('RestCord client, worker and API syntax checks passed.');

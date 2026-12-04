@@ -7,6 +7,7 @@ const fail=(status,message)=>Object.assign(new Error(message),{status});
 let pool, init;
 const schema=[
 "CREATE TABLE IF NOT EXISTS users(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, username VARCHAR(24) UNIQUE NOT NULL, email VARCHAR(254) UNIQUE NOT NULL, password VARCHAR(200) NOT NULL, verified BOOLEAN NOT NULL DEFAULT FALSE, code CHAR(64), expires DATETIME(3), sent DATETIME(3), attempts INT NOT NULL DEFAULT 0, created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS password_resets(uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,code CHAR(64) NOT NULL,expires DATETIME(3) NOT NULL,sent DATETIME(3) NOT NULL,attempts INT NOT NULL DEFAULT 0,FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE,INDEX(expires)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS sessions(token CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, expires DATETIME(3) NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE, INDEX(expires)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS friends(a CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,b CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,requester CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,accepted BOOLEAN NOT NULL DEFAULT FALSE,PRIMARY KEY(a,b),FOREIGN KEY(a) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(b) REFERENCES users(id) ON DELETE CASCADE,INDEX(b)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS servers(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,name VARCHAR(60) NOT NULL,owner CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,invite VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin UNIQUE NOT NULL,FOREIGN KEY(owner) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
@@ -23,7 +24,7 @@ const otpHash=(email,code)=>createHmac('sha256',process.env.AUTH_SECRET).update(
 async function passwordHash(p){const salt=randomBytes(16).toString('hex');return salt+':'+(await derive(p,salt,64)).toString('hex')}
 async function checkPassword(p,stored){if(typeof p!=='string'||p.length>128)return false;const [salt,h]=stored.split(':');const b=await derive(p,salt,64);return timingSafeEqual(b,Buffer.from(h,'hex'))}
 async function limit(c,key,max,seconds){const count=await tx(c,async t=>{await t.query("INSERT INTO limits(rate_key,count,until_at) VALUES($1,1,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL $2 SECOND)) ON DUPLICATE KEY UPDATE count=IF(until_at<UTC_TIMESTAMP(3),1,count+1),until_at=IF(until_at<UTC_TIMESTAMP(3),VALUES(until_at),until_at)",[key,seconds]);return (await t.query("SELECT count FROM limits WHERE rate_key=$1",[key])).rows[0].count});if(count>max)throw fail(429,'Too many attempts. Try again later.')}
-async function send(email,code){const {SMTP_HOST='smtp.gmail.com',SMTP_PORT='465',SMTP_USER,SMTP_PASS}=process.env;const SMTP_FROM=process.env.SMTP_FROM||('RestCord <'+SMTP_USER+'>');if(!SMTP_USER||!SMTP_PASS)throw fail(503,'Email verification is not configured yet.');const port=Number(SMTP_PORT||587);const t=nodemailer.createTransport({host:SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});try{await t.sendMail({from:SMTP_FROM,to:email,subject:'Your RestCord verification code',text:'Your RestCord code is '+code+'. It expires in 10 minutes. Never share this code.'})}catch{throw fail(502,'Could not deliver your verification email. Please try again.')}}
+async function send(email,code,purpose="verification"){const {SMTP_HOST='smtp.gmail.com',SMTP_PORT='465',SMTP_USER,SMTP_PASS}=process.env;const SMTP_FROM=process.env.SMTP_FROM||('RestCord <'+SMTP_USER+'>');if(!SMTP_USER||!SMTP_PASS)throw fail(503,'Email verification is not configured yet.');const port=Number(SMTP_PORT||587);const t=nodemailer.createTransport({host:SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});try{await t.sendMail({from:SMTP_FROM,to:email,subject:'Your RestCord '+purpose+' code',text:'Your RestCord '+purpose+' code is '+code+'. It expires in 10 minutes. Never share this code.'})}catch{throw fail(502,'Could not deliver your verification email. Please try again.')}}
 async function issue(c,u){if(u.sent&&Date.now()-new Date(u.sent).getTime()<60000)throw fail(429,'Wait 60 seconds before requesting another code.');const code=String(randomInt(100000,1000000));await c.query("update restcord.users set code=$1,expires=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE),sent=UTC_TIMESTAMP(3),attempts=0 where id=$2",[otpHash(u.email,code),u.id]);await send(u.email,code)}
 function cookie(token,age){return 'rc_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age}
 async function session(c,res,u){const token=randomBytes(32).toString('hex');await c.query("insert into restcord.sessions values($1,$2,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 30 DAY))",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token,2592000));return {id:u.id,username:u.username,email:u.email}}
@@ -38,12 +39,30 @@ try{
 const b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,c=await db(),q=(s,v)=>c.query(s,v),ip=hash(String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim());
 let result;
 if(a==='health'){await q('SELECT 1');return res.status(200).json({database:'connected',smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}
-if(['signup','login','verify','resend'].includes(a)){
+if(['signup','login','verify','resend','forgot','reset'].includes(a)){
 const email=emailOf(b.email),p=b.password;
 if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw fail(400,'Enter a valid email.');
 await limit(c,'auth:'+ip,40,600);
 await limit(c,'email:'+hash(email),15,600);
-if(a==='signup'){
+if(a==='forgot'){
+await limit(c,'reset-mail:'+hash(email),5,3600);
+const code=String(randomInt(100000,1000000));
+const deliver=await tx(c,async t=>{
+const u=(await t.query('select id from users where email=$1 and verified for update',[email])).rows[0];if(!u)return false;
+const old=(await t.query('select sent from password_resets where uid=$1',[u.id])).rows[0];
+if(old&&Date.now()-new Date(old.sent).getTime()<60000)return false;
+await t.query('insert into password_resets(uid,code,expires,sent,attempts) values($1,$2,DATE_ADD(UTC_TIMESTAMP(3),INTERVAL 10 MINUTE),UTC_TIMESTAMP(3),0) ON DUPLICATE KEY UPDATE code=VALUES(code),expires=VALUES(expires),sent=VALUES(sent),attempts=0',[u.id,otpHash('reset:'+email,code)]);return true;
+});if(deliver){try{await send(email,code,'password reset')}catch(e){console.error('RestCord reset email delivery failed',e.status||e.name)}}result={sent:true};
+}else if(a==='reset'){
+if(typeof b.code!=='string'||!/^\d{6}$/.test(b.code)||typeof p!=='string'||p.length<8||p.length>128)throw fail(400,'Enter a six-digit code and a password of 8–128 characters.');
+const newPassword=await passwordHash(p);
+result=await tx(c,async t=>{
+const u=(await t.query('select id from users where email=$1 and verified for update',[email])).rows[0];if(!u)return {invalid:true};
+const r=(await t.query('select * from password_resets where uid=$1 for update',[u.id])).rows[0];if(!r||new Date(r.expires)<new Date()||r.attempts>=5)return {invalid:true};
+if(!timingSafeEqual(Buffer.from(r.code,'hex'),Buffer.from(otpHash('reset:'+email,b.code),'hex'))){await t.query('update password_resets set attempts=attempts+1 where uid=$1',[u.id]);return {invalid:true}}
+await t.query('update users set password=$1 where id=$2',[newPassword,u.id]);await t.query('delete from password_resets where uid=$1',[u.id]);await t.query('delete from sessions where uid=$1',[u.id]);return {ok:true};
+});if(result.invalid)throw fail(400,'Invalid or expired code. Request another code if needed.');
+}else if(a==='signup'){
 const username=nameOf(b.username);
 if(!/^[a-z0-9_.]{3,24}$/.test(username)||typeof p!=='string'||p.length<8||p.length>128)throw fail(400,'Username: 3–24 letters, numbers, dots or underscores. Password: 8–128 characters.');
 const pass=await passwordHash(p);
