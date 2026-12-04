@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import mysql from 'mysql2/promise';
 import nodemailer from 'nodemailer';
 import { randomBytes, randomInt, createHash, createHmac, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -6,29 +6,27 @@ const derive=promisify(scrypt), hash=s=>createHash('sha256').update(s).digest('h
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 let pool, init;
 const schema=[
-"create schema if not exists restcord",
-"create table if not exists restcord.users(id uuid primary key, username text unique not null, email text unique not null, password text not null, verified boolean not null default false, code text, expires timestamptz, sent timestamptz, attempts int not null default 0, created timestamptz default now())",
-"create table if not exists restcord.sessions(token text primary key, uid uuid not null references restcord.users on delete cascade, expires timestamptz not null)",
-"create table if not exists restcord.friends(a uuid references restcord.users on delete cascade,b uuid references restcord.users on delete cascade, requester uuid not null, accepted boolean default false, primary key(a,b),check(a<b),check(requester=a or requester=b))",
-"create table if not exists restcord.servers(id uuid primary key, name text not null, owner uuid references restcord.users on delete cascade, invite text unique not null)",
-"create table if not exists restcord.members(server uuid references restcord.servers on delete cascade, uid uuid references restcord.users on delete cascade,primary key(server,uid))",
-"create table if not exists restcord.channels(id uuid primary key, server uuid not null references restcord.servers on delete cascade,name text not null,unique(server,name))",
-"create table if not exists restcord.messages(id bigint generated always as identity primary key, sender uuid not null references restcord.users on delete cascade, recipient uuid references restcord.users on delete cascade, channel uuid references restcord.channels on delete cascade, body text not null, created timestamptz default now(),check((recipient is null)<>(channel is null)))",
-"create index if not exists messages_channel_id on restcord.messages(channel,id)",
-"create index if not exists messages_dm_id on restcord.messages(sender,recipient,id)",
-"create table if not exists restcord.limits(key text primary key, count int not null, until_at timestamptz not null)"
+"CREATE TABLE IF NOT EXISTS users(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, username VARCHAR(24) UNIQUE NOT NULL, email VARCHAR(254) UNIQUE NOT NULL, password VARCHAR(200) NOT NULL, verified BOOLEAN NOT NULL DEFAULT FALSE, code CHAR(64), expires DATETIME(3), sent DATETIME(3), attempts INT NOT NULL DEFAULT 0, created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS sessions(token CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, expires DATETIME(3) NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE, INDEX(expires)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS friends(a CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,b CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,requester CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,accepted BOOLEAN NOT NULL DEFAULT FALSE,PRIMARY KEY(a,b),FOREIGN KEY(a) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(b) REFERENCES users(id) ON DELETE CASCADE,INDEX(b),CHECK(a<b),CHECK(requester=a OR requester=b)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS servers(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,name VARCHAR(60) NOT NULL,owner CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,invite VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin UNIQUE NOT NULL,FOREIGN KEY(owner) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS members(server CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,PRIMARY KEY(server,uid),FOREIGN KEY(server) REFERENCES servers(id) ON DELETE CASCADE,FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE,INDEX(uid)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS channels(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,server CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,name VARCHAR(40) NOT NULL,UNIQUE(server,name),FOREIGN KEY(server) REFERENCES servers(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS messages(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,sender CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,recipient CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,channel CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,body TEXT NOT NULL,created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),FOREIGN KEY(sender) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(recipient) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(channel) REFERENCES channels(id) ON DELETE CASCADE,INDEX(channel,id),INDEX(sender,recipient,id),CHECK((recipient IS NULL)<>(channel IS NULL))) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS limits(rate_key VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,count INT NOT NULL,until_at DATETIME(3) NOT NULL,INDEX(until_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
 ];
-async function db(){if(!process.env.DATABASE_URL||!process.env.AUTH_SECRET||process.env.AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool)pool=new Pool({connectionString:process.env.DATABASE_URL,max:3,connectionTimeoutMillis:5000,idleTimeoutMillis:10000});if(!init)init=(async()=>{const c=await pool.connect();try{await c.query('begin');await c.query('select pg_advisory_xact_lock(92815341)');for(const s of schema)await c.query(s);await c.query('commit')}catch(e){await c.query('rollback');throw e}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
+function adapter(raw){return {async query(sql,values=[]){const args=[];const text=sql.replace(/restcord\./g,'').replace(/::uuid/g,'').replace(/\$(\d+)/g,(_,n)=>{args.push(values[Number(n)-1]);return '?'});const [rows]=await raw.query(text,args);return Array.isArray(rows)?{rows,rowCount:rows.length}:{rows:[],rowCount:rows.affectedRows}},async connect(){const conn=await raw.getConnection();return {...adapter(conn),release:()=>conn.release()}}}}
+async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{rejectUnauthorized:true,...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");for(const statement of schema)await c.query(statement)}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
 const uid=()=>crypto.randomUUID(), validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const emailOf=s=>String(s||'').trim().toLowerCase(), nameOf=s=>String(s||'').trim().toLowerCase();
 const otpHash=(email,code)=>createHmac('sha256',process.env.AUTH_SECRET).update(email+':'+code).digest('hex');
 async function passwordHash(p){const salt=randomBytes(16).toString('hex');return salt+':'+(await derive(p,salt,64)).toString('hex')}
 async function checkPassword(p,stored){if(typeof p!=='string'||p.length>128)return false;const [salt,h]=stored.split(':');const b=await derive(p,salt,64);return timingSafeEqual(b,Buffer.from(h,'hex'))}
-async function limit(c,key,max,seconds){const r=await c.query("insert into restcord.limits values($1,1,now()+$2*interval '1 second') on conflict(key) do update set count=case when restcord.limits.until_at<now() then 1 else restcord.limits.count+1 end,until_at=case when restcord.limits.until_at<now() then excluded.until_at else restcord.limits.until_at end returning count",[key,seconds]);if(r.rows[0].count>max)throw fail(429,'Too many attempts. Try again later.')}
-async function send(email,code){const {SMTP_HOST,SMTP_PORT,SMTP_USER,SMTP_PASS,SMTP_FROM}=process.env;if(!SMTP_HOST||!SMTP_USER||!SMTP_PASS||!SMTP_FROM)throw fail(503,'Email verification is not configured yet.');const port=Number(SMTP_PORT||587);const t=nodemailer.createTransport({host:SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});try{await t.sendMail({from:SMTP_FROM,to:email,subject:'Your RestCord verification code',text:'Your RestCord code is '+code+'. It expires in 10 minutes. Never share this code.'})}catch{throw fail(502,'Could not deliver your verification email. Please try again.')}}
-async function issue(c,u){if(u.sent&&Date.now()-new Date(u.sent).getTime()<60000)throw fail(429,'Wait 60 seconds before requesting another code.');const code=String(randomInt(100000,1000000));await c.query("update restcord.users set code=$1,expires=now()+interval '10 minutes',sent=now(),attempts=0 where id=$2",[otpHash(u.email,code),u.id]);await send(u.email,code)}
+async function limit(c,key,max,seconds){const count=await tx(c,async t=>{await t.query("INSERT INTO limits(rate_key,count,until_at) VALUES($1,1,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL $2 SECOND)) ON DUPLICATE KEY UPDATE count=IF(until_at<UTC_TIMESTAMP(3),1,count+1),until_at=IF(until_at<UTC_TIMESTAMP(3),VALUES(until_at),until_at)",[key,seconds]);return (await t.query("SELECT count FROM limits WHERE rate_key=$1",[key])).rows[0].count});if(count>max)throw fail(429,'Too many attempts. Try again later.')}
+async function send(email,code){const {SMTP_HOST='smtp.gmail.com',SMTP_PORT='465',SMTP_USER,SMTP_PASS}=process.env;const SMTP_FROM=process.env.SMTP_FROM||('RestCord <'+SMTP_USER+'>');if(!SMTP_USER||!SMTP_PASS)throw fail(503,'Email verification is not configured yet.');const port=Number(SMTP_PORT||587);const t=nodemailer.createTransport({host:SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});try{await t.sendMail({from:SMTP_FROM,to:email,subject:'Your RestCord verification code',text:'Your RestCord code is '+code+'. It expires in 10 minutes. Never share this code.'})}catch{throw fail(502,'Could not deliver your verification email. Please try again.')}}
+async function issue(c,u){if(u.sent&&Date.now()-new Date(u.sent).getTime()<60000)throw fail(429,'Wait 60 seconds before requesting another code.');const code=String(randomInt(100000,1000000));await c.query("update restcord.users set code=$1,expires=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE),sent=UTC_TIMESTAMP(3),attempts=0 where id=$2",[otpHash(u.email,code),u.id]);await send(u.email,code)}
 function cookie(token,age){return 'rc_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age}
-async function session(c,res,u){const token=randomBytes(32).toString('hex');await c.query("insert into restcord.sessions values($1,$2,now()+interval '30 days')",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token,2592000));return {id:u.id,username:u.username,email:u.email}}
+async function session(c,res,u){const token=randomBytes(32).toString('hex');await c.query("insert into restcord.sessions values($1,$2,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 30 DAY))",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token,2592000));return {id:u.id,username:u.username,email:u.email}}
 const safeUser=u=>({id:u.id,username:u.username,email:u.email});
 async function tx(c,fn){const conn=await c.connect();try{await conn.query('begin');const r=await fn(conn);await conn.query('commit');return r}catch(e){await conn.query('rollback');throw e}finally{conn.release()}}
 export default async function handler(req,res){
@@ -38,6 +36,7 @@ if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)retur
 try{
 const b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,c=await db(),q=(s,v)=>c.query(s,v),ip=hash(String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim());
 let result;
+if(a==='health'){await q('SELECT 1');return res.status(200).json({database:'connected',smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}
 if(['signup','login','verify','resend'].includes(a)){
 const email=emailOf(b.email),p=b.password;
 if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw fail(400,'Enter a valid email.');
@@ -55,14 +54,14 @@ result=u.verified?{user:await session(c,res,u)}:{verify:true,email};
 }else if(a==='resend'){
 result=await tx(c,async t=>{const u=(await t.query('select * from restcord.users where email=$1 for update',[email])).rows[0];if(u&&!u.verified){await issue(t,u)}return {sent:true}});
 }else {
-if(!/^\d{6}$/.test(String(b.code)))throw fail(400,'Enter your six-digit code.');
+if(typeof b.code!=='string'||!/^\d{6}$/.test(b.code))throw fail(400,'Enter your six-digit code.');
 result=await tx(c,async t=>{const u=(await t.query('select * from restcord.users where email=$1 for update',[email])).rows[0];if(!u||u.verified||!u.code||new Date(u.expires)<new Date()||u.attempts>=5)return {invalid:true};if(!timingSafeEqual(Buffer.from(u.code,'hex'),Buffer.from(otpHash(email,b.code),'hex'))){await t.query('update restcord.users set attempts=attempts+1 where id=$1',[u.id]);return {invalid:true}}await t.query('update restcord.users set verified=true,code=null,expires=null where id=$1',[u.id]);return {user:await session(t,res,u)}});
 if(result.invalid)throw fail(400,'Invalid or expired code. Request a new one if needed.');
 }
 }else{
 const token=(req.headers.cookie||'').match(/(?:^|;\s*)rc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
 if(!token)throw fail(401,'Sign in to continue.');
-const u=(await q('select u.* from restcord.sessions s join restcord.users u on u.id=s.uid where s.token=$1 and s.expires>now() and u.verified',[hash(token)])).rows[0];
+const u=(await q('select u.* from restcord.sessions s join restcord.users u on u.id=s.uid where s.token=$1 and s.expires>UTC_TIMESTAMP(3) and u.verified',[hash(token)])).rows[0];
 if(!u)throw fail(401,'Session expired. Sign in again.');
 const id=u.id, target=b.id;
 const member=async server=>validId(server)&&(await q('select 1 from restcord.members where server=$1 and uid=$2',[server,id])).rowCount>0;
@@ -70,11 +69,11 @@ const friend=async other=>validId(other)&&(await q('select 1 from restcord.frien
 if(a==='me')result={user:safeUser(u)};
 else if(a==='logout'){await q('delete from restcord.sessions where token=$1',[hash(token)]);res.setHeader('Set-Cookie',cookie('',0));result={ok:true}}
 else if(a==='state'){
-const [f,s]=await Promise.all([q('select u.id,u.username,f.accepted,f.requester from restcord.friends f join restcord.users u on u.id=case when f.a=$1 then f.b else f.a end where f.a=$1 or f.b=$1 order by u.username',[id]),q('select s.id,s.name,s.owner,case when s.owner=$1 then s.invite else null end as invite,coalesce((select json_agg(json_build_object(\'id\',c.id,\'name\',c.name) order by c.name) from restcord.channels c where c.server=s.id),\'[]\') as channels from restcord.servers s join restcord.members m on m.server=s.id where m.uid=$1 order by s.name',[id])]);result={friends:f.rows,servers:s.rows};
+const [f,s,channels]=await Promise.all([q('select u.id,u.username,f.accepted,f.requester from friends f join users u on u.id=case when f.a=$1 then f.b else f.a end where f.a=$1 or f.b=$1 order by u.username',[id]),q('select s.id,s.name,s.owner,case when s.owner=$1 then s.invite else null end as invite from servers s join members m on m.server=s.id where m.uid=$1 order by s.name',[id]),q('select c.id,c.name,c.server from channels c join members m on m.server=c.server where m.uid=$1 order by c.name',[id])]);result={friends:f.rows.map(x=>({...x,accepted:Boolean(x.accepted)})),servers:s.rows.map(x=>({...x,channels:channels.rows.filter(c=>c.server===x.id).map(({id,name})=>({id,name}))}))};
 }else if(a==='addFriend'){
 await limit(c,'friend:'+id,30,3600);
 const other=(await q('select id from restcord.users where username=$1 and verified',[nameOf(b.username)])).rows[0];if(!other||other.id===id)throw fail(404,'Could not find that username.');
-await q('insert into restcord.friends(a,b,requester) values(least($1::uuid,$2::uuid),greatest($1::uuid,$2::uuid),$1) on conflict do nothing',[id,other.id]);result={ok:true};
+await q('insert into restcord.friends(a,b,requester) values(least($1::uuid,$2::uuid),greatest($1::uuid,$2::uuid),$1) ON DUPLICATE KEY UPDATE requester=requester',[id,other.id]);result={ok:true};
 }else if(a==='acceptFriend'||a==='removeFriend'){
 if(!validId(target))throw fail(400,'Invalid user.');
 const r=a==='acceptFriend'?await q('update restcord.friends set accepted=true where a=least($1::uuid,$2::uuid) and b=greatest($1::uuid,$2::uuid) and requester=$2',[id,target]):await q('delete from restcord.friends where a=least($1::uuid,$2::uuid) and b=greatest($1::uuid,$2::uuid)',[id,target]);result={ok:r.rowCount>0};
@@ -83,9 +82,9 @@ await limit(c,'server:'+id,10,3600);
 const name=String(b.name||'').trim();if(!name||name.length>60)throw fail(400,'Enter a server name (1–60 characters).');
 result=await tx(c,async t=>{const sid=uid(),invite=randomBytes(9).toString('base64url');await t.query('insert into restcord.servers values($1,$2,$3,$4)',[sid,name,id,invite]);await t.query('insert into restcord.members values($1,$2)',[sid,id]);await t.query('insert into restcord.channels values($1,$2,$3)',[uid(),sid,'general']);return {id:sid,invite}});
 }else if(a==='joinServer'){
-await limit(c,'join:'+id,30,3600);const r=(await q('select id from restcord.servers where invite=$1',[String(b.invite||'').trim()])).rows[0];if(!r)throw fail(404,'Invalid invite code.');await q('insert into restcord.members values($1,$2) on conflict do nothing',[r.id,id]);result={id:r.id};
+await limit(c,'join:'+id,30,3600);const r=(await q('select id from restcord.servers where invite=$1',[String(b.invite||'').trim()])).rows[0];if(!r)throw fail(404,'Invalid invite code.');await q('insert into restcord.members values($1,$2) ON DUPLICATE KEY UPDATE uid=uid',[r.id,id]);result={id:r.id};
 }else if(a==='createChannel'){
-const name=String(b.name||'').trim().toLowerCase();if(!validId(b.server)||!/^[a-z0-9-]{1,40}$/.test(name))throw fail(400,'Use lowercase letters, numbers or hyphens.');const r=await q('insert into restcord.channels(id,server,name) select $1,id,$2 from restcord.servers where id=$3 and owner=$4 returning id',[uid(),name,b.server,id]);if(!r.rowCount)throw fail(403,'Only the server owner can create channels.');result=r.rows[0];
+const name=String(b.name||'').trim().toLowerCase();if(!validId(b.server)||!/^[a-z0-9-]{1,40}$/.test(name))throw fail(400,'Use lowercase letters, numbers or hyphens.');const channelId=uid();const r=await q('insert into restcord.channels(id,server,name) select $1,id,$2 from restcord.servers where id=$3 and owner=$4',[channelId,name,b.server,id]);if(!r.rowCount)throw fail(403,'Only the server owner can create channels.');result={id:channelId};
 }else if(a==='members'){
 if(!await member(target))throw fail(403,'Not a member of this server.');result={members:(await q('select u.id,u.username from restcord.members m join restcord.users u on u.id=m.uid where m.server=$1 order by u.username',[target])).rows};
 }else if(a==='messages'||a==='send'){
@@ -97,5 +96,5 @@ else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 a
 }else throw fail(400,'Unknown action.');
 }
 return res.status(200).json(result);
-}catch(e){if(e.code==='23505')return res.status(409).json({error:'That username, email or channel name is already in use.'});if(!e.status)console.error('RestCord request failed:',e.code||e.name);return res.status(e.status||500).json({error:e.status?e.message:'Something went wrong. Please try again.'})}
+}catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({error:'That username, email or channel name is already in use.'});if(!e.status)console.error('RestCord request failed:',e.code||e.name);return res.status(e.status||500).json({error:e.status?e.message:'Something went wrong. Please try again.'})}
 }
