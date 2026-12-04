@@ -1,12 +1,16 @@
 import mysql from 'mysql2/promise';
 import nodemailer from 'nodemailer';
-import { randomBytes, randomInt, createHash, createHmac, scrypt, timingSafeEqual } from 'node:crypto';
+import webpush from 'web-push';
+import { waitUntil } from '@vercel/functions';
+import { randomBytes, randomInt, createHash, createHmac, createECDH, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 const derive=promisify(scrypt), hash=s=>createHash('sha256').update(s).digest('hex');
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 let pool, init;
 const schema=[
 "CREATE TABLE IF NOT EXISTS users(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, username VARCHAR(24) UNIQUE NOT NULL, email VARCHAR(254) UNIQUE NOT NULL, password VARCHAR(200) NOT NULL, verified BOOLEAN NOT NULL DEFAULT FALSE, code CHAR(64), expires DATETIME(3), sent DATETIME(3), attempts INT NOT NULL DEFAULT 0, created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS push_subscriptions(endpoint_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,subscription TEXT NOT NULL,updated DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE,INDEX(uid)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS call_signals(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,caller CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,recipient CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,call_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,kind VARCHAR(12) NOT NULL,payload TEXT NOT NULL,created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),INDEX(recipient,id),INDEX(created),FOREIGN KEY(caller) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(recipient) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS password_resets(uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,code CHAR(64) NOT NULL,expires DATETIME(3) NOT NULL,sent DATETIME(3) NOT NULL,attempts INT NOT NULL DEFAULT 0,FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE,INDEX(expires)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS sessions(token CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, expires DATETIME(3) NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE, INDEX(expires)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS friends(a CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,b CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,requester CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,accepted BOOLEAN NOT NULL DEFAULT FALSE,PRIMARY KEY(a,b),FOREIGN KEY(a) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(b) REFERENCES users(id) ON DELETE CASCADE,INDEX(b)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
@@ -28,6 +32,14 @@ async function send(email,code,purpose="verification"){const {SMTP_HOST='smtp.gm
 async function issue(c,u){if(u.sent&&Date.now()-new Date(u.sent).getTime()<60000)throw fail(429,'Wait 60 seconds before requesting another code.');const code=String(randomInt(100000,1000000));await c.query("update restcord.users set code=$1,expires=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE),sent=UTC_TIMESTAMP(3),attempts=0 where id=$2",[otpHash(u.email,code),u.id]);await send(u.email,code)}
 function cookie(token,age){return 'rc_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age}
 async function session(c,res,u){const token=randomBytes(32).toString('hex');await c.query("insert into restcord.sessions values($1,$2,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 30 DAY))",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token,2592000));return {id:u.id,username:u.username,email:u.email}}
+function vapid(){
+const ec=createECDH('prime256v1');let n=0;while(true){try{ec.setPrivateKey(createHmac('sha256',process.env.AUTH_SECRET).update('restcord-webpush-v1:'+n++).digest());break}catch{}}
+return {subject:'https://restcord-muzammilmonis1.vercel.app',publicKey:ec.getPublicKey().toString('base64url'),privateKey:ec.getPrivateKey().toString('base64url')};
+}
+function validSubscription(s){try{const u=new URL(s.endpoint),h=u.hostname;return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&s.endpoint.length<=2048&&(h==='fcm.googleapis.com'||h==='updates.push.services.mozilla.com'||h==='web.push.apple.com'||h.endsWith('.push.apple.com')||h.endsWith('.notify.windows.com'))&&/^[A-Za-z0-9_-]{87}$/.test(s.keys?.p256dh||'')&&/^[A-Za-z0-9_-]{22}$/.test(s.keys?.auth||'')}catch{return false}}
+function defer(p){waitUntil(p.catch(e=>console.error('RestCord async task:',e.code||e.name)))}
+async function sendPush(c,where,params,payload,ttl=90){const rows=(await c.query('select p.endpoint_hash,p.subscription from push_subscriptions p '+where,params)).rows;const details=vapid();for(let i=0;i<rows.length;i+=20)await Promise.allSettled(rows.slice(i,i+20).map(async r=>{try{const s=JSON.parse(r.subscription);if(!validSubscription(s))return;await webpush.sendNotification(s,JSON.stringify(payload),{vapidDetails:details,TTL:ttl,urgency:'high',timeout:5000})}catch(e){if(e.statusCode===404||e.statusCode===410)await c.query('delete from push_subscriptions where endpoint_hash=$1',[r.endpoint_hash]);else console.error('RestCord push failed:',e.statusCode||e.code||e.name)}}))}
+async function signals(c,id,after){const cursor=/^\d{1,20}$/.test(String(after))?String(after):'0';return (await c.query("select s.id,s.caller,s.call_id,s.kind,s.payload,u.username from call_signals s join users u on u.id=s.caller where s.recipient=$1 and s.id>$2 and s.created>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) order by s.id asc limit 100",[id,cursor])).rows.map(x=>({...x,payload:JSON.parse(x.payload)}))}
 const safeUser=u=>({id:u.id,username:u.username,email:u.email});
 async function tx(c,fn){const conn=await c.connect();try{await conn.query('begin');const r=await fn(conn);await conn.query('commit');return r}catch(e){await conn.query('rollback');throw e}finally{conn.release()}}
 export default async function handler(req,res){
@@ -87,6 +99,21 @@ const id=u.id, target=b.id;
 const member=async server=>validId(server)&&(await q('select 1 from restcord.members where server=$1 and uid=$2',[server,id])).rowCount>0;
 const friend=async other=>validId(other)&&(await q('select 1 from restcord.friends where a=least($1::uuid,$2::uuid) and b=greatest($1::uuid,$2::uuid) and accepted',[id,other])).rowCount>0;
 if(a==='me')result={user:safeUser(u)};
+else if(a==='pushKey'){result={key:vapid().publicKey}}
+else if(a==='pushSubscribe'){const s=b.subscription;if(!validSubscription(s))throw fail(400,'Unsupported push subscription.');await limit(c,'push:'+id,20,3600);await q('insert into push_subscriptions(endpoint_hash,uid,subscription) values($1,$2,$3) ON DUPLICATE KEY UPDATE uid=VALUES(uid),subscription=VALUES(subscription),updated=UTC_TIMESTAMP(3)',[hash(s.endpoint),id,JSON.stringify({endpoint:s.endpoint,keys:s.keys})]);result={ok:true}}
+else if(a==='pushUnsubscribe'){if(typeof b.endpoint==='string'&&b.endpoint.length<=2048)await q('delete from push_subscriptions where uid=$1 and endpoint_hash=$2',[id,hash(b.endpoint)]);result={ok:true}}
+else if(a==='signals'){result={signals:await signals(c,id,b.cursor)}}
+else if(a==='callSignal'){
+const kind=b.signal,callId=b.callId,payload=b.payload||{};
+if(!validId(target)||!validId(callId)||!['offer','answer','ice','end','decline','busy'].includes(kind)||!await friend(target))throw fail(403,'Call access denied.');
+if(JSON.stringify(payload).length>14000)throw fail(400,'Invalid call payload.');
+if(kind==='offer'||kind==='answer'){if(payload.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0'))throw fail(400,'Invalid call description.')}
+if(kind==='ice'&&(typeof payload.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid ICE candidate.');
+await limit(c,'signal:'+id,240,60);
+await q('insert into call_signals(caller,recipient,call_id,kind,payload) values($1,$2,$3,$4,$5)',[id,target,callId,kind,JSON.stringify(payload)]);
+if(kind==='offer'){defer(q('delete from call_signals where created<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 5 MINUTE)'));defer(sendPush(c,'where p.uid=$1',[target],{title:'Incoming '+(payload.video?'video':'voice')+' call',body:u.username+' is calling you',tag:'call-'+callId,dm:id,call:true},40))}
+result={ok:true};
+}
 else if(a==='logout'){await q('delete from restcord.sessions where token=$1',[hash(token)]);res.setHeader('Set-Cookie',cookie('',0));result={ok:true}}
 else if(a==='state'){
 const [f,s,channels]=await Promise.all([q('select u.id,u.username,f.accepted,f.requester from friends f join users u on u.id=case when f.a=$1 then f.b else f.a end where f.a=$1 or f.b=$1 order by u.username',[id]),q('select s.id,s.name,s.owner,case when s.owner=$1 then s.invite else null end as invite from servers s join members m on m.server=s.id where m.uid=$1 order by s.name',[id]),q('select c.id,c.name,c.server from channels c join members m on m.server=c.server where m.uid=$1 order by c.name',[id])]);result={friends:f.rows.map(x=>({...x,accepted:Boolean(x.accepted)})),servers:s.rows.map(x=>({...x,channels:channels.rows.filter(c=>c.server===x.id).map(({id,name})=>({id,name}))}))};
@@ -111,8 +138,8 @@ if(!await member(target))throw fail(403,'Not a member of this server.');result={
 if(!validId(target)||!['dm','channel'].includes(b.kind))throw fail(400,'Invalid conversation.');
 if(b.kind==='dm'){if(!await friend(target))throw fail(403,'You can only message accepted friends.')}
 else{const ch=(await q('select server from restcord.channels where id=$1',[target])).rows[0];if(!ch||!await member(ch.server))throw fail(403,'Channel access denied.')}
-if(a==='send'){await limit(c,'msg:'+id,40,60);const body=String(b.body||'').trim();if(!body||body.length>2000)throw fail(400,'Messages must be 1–2000 characters.');await q('insert into restcord.messages(sender,recipient,channel,body) values($1,$2,$3,$4)',[id,b.kind==='dm'?target:null,b.kind==='channel'?target:null,body]);result={ok:true}}
-else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const r=await q('select m.id,m.sender,u.username,m.body,m.created from restcord.messages m join restcord.users u on u.id=m.sender where '+sql+' order by m.id desc limit 100',[id,target]);result={messages:r.rows.reverse()}}
+if(a==='send'){await limit(c,'msg:'+id,40,60);const body=String(b.body||'').trim();if(!body||body.length>2000)throw fail(400,'Messages must be 1–2000 characters.');await q('insert into restcord.messages(sender,recipient,channel,body) values($1,$2,$3,$4)',[id,b.kind==='dm'?target:null,b.kind==='channel'?target:null,body]);if(b.kind==='dm')defer(sendPush(c,'where p.uid=$1',[target],{title:'RestCord · '+u.username,body:'New direct message',dm:id,tag:'dm-'+id}));else defer(sendPush(c,'join members mm on mm.uid=p.uid join channels ch on ch.server=mm.server where ch.id=$1 and p.uid<>$2',[target,id],{title:'RestCord · '+u.username,body:'New channel message',channel:target,tag:'channel-'+target}));result={ok:true}}
+else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const after=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0';const r=await q('select m.id,m.sender,u.username,m.body,m.created from restcord.messages m join restcord.users u on u.id=m.sender where ('+sql+') and m.id>$3 order by m.id '+(after==='0'?'desc':'asc')+' limit 100',[id,target,after]);result={messages:after==='0'?r.rows.reverse():r.rows};if(b.sync)result.signals=await signals(c,id,b.cursor)}
 }else throw fail(400,'Unknown action.');
 }
 return res.status(200).json(result);

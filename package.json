@@ -1,6 +1,6 @@
 {
   "name": "restcord",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,9 @@
   },
   "dependencies": {
     "mysql2": "3.15.3",
-    "nodemailer": "7.0.12"
+    "nodemailer": "7.0.12",
+    "web-push": "3.6.7",
+    "@vercel/functions": "3.7.6"
   },
   "scripts": {
     "check": "node --check api/rest.js"
