@@ -1,11 +1,13 @@
 # RestCord
 
-Discord-inspired messaging application. Real accounts, six-digit email verification, friend requests, DMs, server creation, invitation codes, text channels and member lists. PostgreSQL is required. Messages refresh via polling; voice/video, uploads, presence, roles and moderation are not implemented in this version.
+Discord-inspired messaging application with real accounts, six-digit email verification, friend requests, DMs, servers, invites and text channels. MySQL 8 or MariaDB with InnoDB and utf8mb4_unicode_ci is required. Messages refresh via polling; voice/video, uploads, presence, roles and moderation are not implemented yet.
 
 ## Setup
-1. Connect a dedicated PostgreSQL database using a pooled TLS connection URL. The database role must have permission to create the `restcord` schema and tables. No other schemas are modified.
-2. In Vercel → Project → Settings → Environment Variables configure `DATABASE_URL`, `AUTH_SECRET` (a unique random 32+ character secret), `SMTP_HOST`, `SMTP_PORT` (587 or 465), `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` (verified sender). Keep secrets server-side; never add actual values to GitHub. Redeploy after saving.
-3. Run `npm install` and `node scripts/build.mjs` for syntax checks. Vercel uses this build automatically. Cookies require HTTPS for normal authentication.
-4. Verify two distinct accounts with real email delivery; send/accept a friend request, exchange DMs, create a server, share an invite, join from the second account and send a channel message. Also test unauthorized conversation access.
+1. Create a dedicated MySQL database and a restricted user with permission to create tables and read/write only that database. Configure remote access on port 3306 and TLS with a trusted certificate (optionally provide `DB_SSL_CA`). TLS is required by default; do not disable encryption over public networks.
+2. Add `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `AUTH_SECRET` (unique random 32+ characters) in Vercel environment variables. Keep credentials server-side.
+3. For Google SMTP set only `SMTP_USER` (Gmail address) and `SMTP_PASS` (Google App Password, not your normal account password). Enable two-step verification in the Google account first. `SMTP_HOST` defaults to smtp.gmail.com, port 465, sender RestCord <SMTP_USER>. Redeploy after updating variables.
+4. Run `npm install` and `node scripts/build.mjs` for syntax checks. Vercel uses this build automatically. Cookies require HTTPS.
+5. POST `{ "action": "health" }` to `/api/rest` to check database connectivity and whether SMTP credentials are present. This does not verify actual email delivery.
+6. Test two accounts with real email delivery, accepted friend requests, DMs, server invites, channel messaging and unauthorized access before launch.
 
-The database schema is initialized on first configured API request. No demo users or fake messages are created. A missing configuration returns HTTP 503. Before a public production launch, complete integration tests, abuse review and monitoring.
+Tables are created on the first configured API request. Missing configuration returns HTTP 503. No fake users or messages are created.
