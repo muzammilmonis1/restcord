@@ -1,0 +1,16 @@
+{
+  "name": "restcord",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "pg": "^8.16.3",
+    "nodemailer": "^7.0.12"
+  },
+  "scripts": {
+    "check": "node --check api/rest.js"
+  }
+}
