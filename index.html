@@ -578,6 +578,77 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .orbit-settings .settings-dialog .settings-pane input[type=file]{height:auto;min-height:49px;padding:6px 8px}
  .orbit-app~.toast,body:has(.orbit-app[data-theme=night]) .toast{background:#14223e;border-color:#375787;color:#eef5ff}
 .call-panel .mic-state{margin:8px 0 0;text-align:center;color:#b4c9ec;font-size:12px}.call-panel .mic-state[hidden]{display:none}.call-panel button[aria-pressed=true]{outline:1px solid #7096cc}
+
+/* Pulse: one voice stage, real participants, controls that remain in reach. */
+.call-panel audio[hidden],.call-panel [hidden]{display:none!important}
+.pulse-dock{display:flex;align-items:center;gap:7px;border:1px solid #2c4268;border-radius:13px;padding:7px 8px;margin-bottom:8px;background:linear-gradient(132deg,#111f3a,#0a152b)}
+.pulse-dock button{color:#eef5ff}
+.pulse-dock-link{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;padding:3px}
+.pulse-dock-link>span{min-width:0}
+.pulse-dock-link :is(strong,small){display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.pulse-dock-link strong{font-size:13px}
+.pulse-dock-link small{font-size:11px;color:#aabddf;margin-top:3px}
+.pulse-dock-link .icon{color:#39e2ac;width:20px;height:20px;flex:none}
+.pulse-dock :is(.pulse-mic,.pulse-dock-exit){display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #344b75;border-radius:10px;background:#162544}
+.pulse-dock .pulse-dock-exit{color:#ff7e83}
+.pulse-dock button:hover{filter:brightness(1.16)}
+.call-panel .call-actions :is(.pulse-mic,.pulse-secondary,.pulse-leave){display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;font-weight:650;color:#ebf2ff}
+.call-panel .call-actions :is(.pulse-mic,.pulse-secondary){border:1px solid #2d466f;background:#101e38}
+.call-panel .call-actions .pulse-mic{width:52px;padding:0}
+.call-panel .call-actions .pulse-leave{background:#075cff;border:1px solid #3277ff}
+.call-panel .call-actions button:not(:disabled):hover{filter:brightness(1.17)}
+.call-panel .call-actions .icon{width:18px;height:18px}
+.call-panel .pulse-tile-state{display:none}
+@media(min-width:800px){
+ .orbit-app #voice-stage .call-panel{min-height:clamp(169px,25.6dvh,242px);max-height:min(434px,53dvh);padding:clamp(12px,1.45vw,22px) 14px 12px;background:radial-gradient(ellipse at 51% -25%,#0e2045 0%,#080f23 64%);border:1px solid #253859;border-top:0;border-radius:0 0 16px 16px;display:flex;flex-direction:column;justify-content:center}
+ .orbit-app #voice-stage .call-head{order:2;margin:6px 0 0}
+ .orbit-app #voice-stage :is(.call-head h3,#group-voice-panel:not([data-warning]) .call-head){display:none}
+ .orbit-app #voice-stage #call-panel:not([data-connecting]) .call-head:not(:has(audio:not([hidden]))){display:none}
+ .orbit-app #voice-stage .call-head p{color:#aabcdb;font-size:12px}
+ .orbit-app #voice-stage .call-tiles{gap:clamp(8px,1.1vw,16px)}
+ .orbit-app #voice-stage .call-tile{position:relative;min-width:84px;width:clamp(101px,13.15vw,222px);max-width:222px;min-height:clamp(80px,8.2vw,139px);flex:0 1 auto;padding:10px 6px 8px;gap:6px;border-radius:14px;background:linear-gradient(135deg,#101c38,#0b152b);border-color:#2c4268}
+ .orbit-app #voice-stage .call-tile .avatar{width:clamp(43px,5vw,84px);height:clamp(43px,5vw,84px);font-size:clamp(19px,2vw,29px);border:0}
+ .orbit-app #voice-stage .call-tile span{font-size:clamp(12px,1.05vw,17px);font-weight:640}
+ .orbit-app #voice-stage .call-tile.pulse-self .avatar{box-shadow:0 0 0 3px #176aff,0 0 16px #075aff75}
+ .orbit-app #voice-stage [data-local-muted] .pulse-self .avatar{box-shadow:0 0 0 2px #395888}
+ .orbit-app #voice-stage [data-local-muted] .pulse-tile-state{display:grid;place-items:center;position:absolute;right:10px;bottom:9px;padding:4px;border-radius:50%;background:#111f3b;color:#adc2e6}
+ .orbit-app #voice-stage .pulse-tile-state .icon{width:13px;height:13px}
+ .orbit-app #voice-stage .call-actions{margin-top:clamp(9px,1.2vw,21px);order:1;gap:7px}
+ .orbit-app #voice-stage .call-actions :is(.pulse-mic,.pulse-secondary,.pulse-leave){border-radius:999px}
+ .orbit-app #voice-stage .call-actions label{width:100%;padding-top:2px;color:#a6badb;font-size:11px}
+ .orbit-app #voice-stage .mic-state{order:3;margin-top:4px}
+ .orbit-app #voice-stage :is(.group-audio,audio){order:4}
+ .orbit-app #voice-stage .group-audio:not(:has(audio:not([hidden]))){display:none}
+ .orbit-app #voice-stage .group-audio audio{max-width:220px}
+ .orbit-app .chat:has(#voice-stage .call-panel) .orbit-attachment-open{display:none}
+ .orbit-app .chat:has(#voice-stage .call-panel) .orbit-attachment{width:min(100%,465px)}
+ .orbit-app .chat:has(#voice-stage .call-panel) .orbit-attachment figcaption{border-top:0}
+ .orbit-app .chat:has(#voice-stage .call-panel) .date-divider{margin-bottom:12px}
+ .orbit-app .chat:has(#voice-stage .call-panel) .composer-wrap{padding-top:8px}
+}
+@media (max-width:370px){.pulse-dock{gap:4px;padding-inline:6px}.pulse-dock-link .icon{display:none}}
+@media(min-width:800px){
+ .orbit-app:has(#voice-stage .call-panel):not([data-orbit-air]){--rail-width:clamp(65px,6.1vw,102px);--side-width:clamp(224px,22.65vw,380px);--head-height:clamp(56px,4.9vw,82px)}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-room-name small::after{content:" · Voice";color:#65dab5}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-dock{border:1px solid #203555;border-radius:32px;padding-top:10px;padding-bottom:14px}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-dock .orbit-logo{border-radius:50%}
+ .orbit-app:has(#voice-stage .call-panel) .sidebar-top{padding-inline:clamp(14px,1.55vw,26px)}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-title{font-size:clamp(23px,1.8vw,30px)}
+ .orbit-app:has(#voice-stage .call-panel) .sidebar-search{height:clamp(39px,3.05vw,51px);font-size:clamp(13px,1vw,17px)}
+ .orbit-app:has(#voice-stage .call-panel) .side-label{font-size:clamp(13px,1.05vw,18px)}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-row{min-height:clamp(46px,4.15vw,69px);gap:12px}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-row :is(.avatar,.orbit-group-icon){width:clamp(34px,3.25vw,54px);height:clamp(34px,3.25vw,54px)}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-row-text strong{font-size:clamp(13px,1.02vw,17px)}
+ .orbit-app:has(#voice-stage .call-panel) .orbit-row-text small{font-size:clamp(11px,.82vw,14px)}
+ .orbit-app:has(#voice-stage .call-panel) #voice-stage .call-panel{min-height:clamp(173px,27.3dvh,265px)}
+ .orbit-app .chat:has(#voice-stage .call-panel) .message{padding-top:clamp(4px,.43vw,7px);padding-bottom:clamp(4px,.43vw,7px)}
+ .orbit-app .chat:has(#voice-stage .call-panel) .message :is(.message-meta strong,p){font-size:clamp(14px,1.12vw,19px);line-height:1.27}
+ .orbit-app .chat:has(#voice-stage .call-panel) .date-divider span{padding:5px 13px;border-radius:999px;border:1px solid #263a5d;background:#101d35;font-weight:500}
+ .orbit-app .chat:has(#voice-stage .call-panel) .orbit-attachment{width:min(100%,580px)}
+ .orbit-app .chat:has(#voice-stage .call-panel) .composer-wrap{margin:0 clamp(12px,1.7vw,29px) clamp(10px,1.65vw,27px);padding:clamp(6px,.9vw,15px);border:1px solid #25385b;border-radius:18px;background:#09142b}
+ .orbit-app .chat:has(#voice-stage .call-panel) .composer{min-height:clamp(46px,3.45vw,58px)}
+ .orbit-app .chat:has(#voice-stage .call-panel) .composer .send{width:clamp(38px,3.15vw,52px);height:clamp(36px,3.05vw,51px)}
+}
 </style></head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
 <script>
@@ -938,7 +1009,7 @@ function paintMessages(messages,force=false){
  el.setAttribute('aria-busy','false');
  el.innerHTML=(olderByChat.get(key)?'<button class="older" data-act="older">Load older messages</button>':'')+(!olderByChat.get(key)&&!messages.length?'<section class="orbit-chat-empty"><div class="orbit-empty-content"><span class="orbit-entry-icon">'+icon(view.kind==='channel'?'friends':'chat')+'</span><h1>'+(view.kind==='channel'?'Start the group chat':'No messages yet')+'</h1><p>'+(view.kind==='channel'?'Send the first message for everyone in this group.':'Say hi, share a file, or leave a voice note.')+'</p><button class="secondary" type="button" data-act="focusComposer">'+icon('chat')+' Write a message</button></div></section>':'')+messages.map(m=>{
   const d=new Date(m.created),day=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}),time=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),sameDay=day===prevDay;
-  const divider=sameDay?'':'<div class="date-divider">'+esc(day)+'</div>';
+  const divider=sameDay?'':'<div class="date-divider"><span>'+esc(day)+'</span></div>';
   const own=m.sender===user.id||(!m.sender&&m.username===user.username);
   const grouped=safeStyle()==='compact'&&sameDay&&m.username===prevAuthor&&d.getTime()-prevTime<=300000&&d.getTime()>=prevTime;
   prevDay=day;prevAuthor=m.username;prevTime=d.getTime();
@@ -960,6 +1031,8 @@ function dialog(title,desc,body,submit,callback){modal.hidden=false;modal.classN
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;try{
 if(a==='login'||a==='signup'||a==='forgot'||a==='reset'){auth(a);return}if(a==='resend'){b.disabled=true;try{await api('resend',{email});notify('If the account is awaiting verification, a new code was sent.')}finally{b.disabled=false}return}if(a==='closeModal'){modal.hidden=true;return}if(!user)return;
 if(a==='focusComposer'){document.querySelector('#messageform input[name=body]')?.focus();return}
+if(a==='voiceMic'){const c=groupCall||call;if(c)toggleCallMic(c);return}
+if(a==='voiceExit'){if(groupCall)await leaveGroupCall();else if(call?.host)await endCall();else if(call?.paused||call?.failed)await endCall('leave',false);else if(call)await pauseCall(call,true);return}
 if(a==='voiceJump'){if(groupCall)chooseServer(groupCall.id);else if(call&&state.friends.some(f=>f.id===call.peer&&f.accepted)){serverId=null;view={kind:'dm',id:call.peer,name:call.name};navOpen=false;render()}return}
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username);return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
@@ -968,9 +1041,40 @@ if(a==='toggleDetails'){const hide=preferences.hideDetails===false;setPrefs({...
 }catch(err){notify(err.message)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true;if(user&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openJump()}});modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
 let call=null,groupCall=null,openingGroupCall=false;
+paths.mic='<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>';
+paths.micOff='<path d="M3 3l18 18M9 9v3a3 3 0 0 0 5 2M9 6.7V6a3 3 0 0 1 6 0v5m4 0v1a7 7 0 0 1-.8 3.3M5 11v1a7 7 0 0 0 10.3 6.2M12 19v3m-3 0h6"/>';
+paths.hang='<path d="M4 16a2 2 0 0 1-2-2v-2.1a2 2 0 0 1 .8-1.6 16.5 16.5 0 0 1 18.4 0 2 2 0 0 1 .8 1.6V14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-1.2a10.5 10.5 0 0 0-8 0V14a2 2 0 0 1-2 2Z"/>';
+paths.levels='<path d="M3 10v4m4-7v10m5-14v18m5-15v12m4-8v4"/>';
+function pulseMic(button,c){
+ if(!button)return;
+ const muted=!!c.muted,label=muted?'Unmute':'Mute';
+ button.innerHTML=icon(muted?'micOff':'mic');
+ button.setAttribute('aria-label',button.dataset.act==='voiceMic'?label+' from call dock':label);
+ button.title=label;
+ button.setAttribute('aria-pressed',String(muted));button.disabled=!!c.micBusy;
+}
+function pulseTile(id,name){
+ const me=id===user?.id;
+ return '<div class="call-tile'+(me?' pulse-self':'')+'"'+(me?' data-pulse-you':'')+'>'+av(name,'big',id)+'<span>'+esc(me?'You':name)+'</span>'+(me?'<i class="pulse-tile-state" title="Your microphone"></i>':'')+'</div>';
+}
+function paintPulseMicState(c){
+ const panel=groupCall===c?document.getElementById('group-voice-panel'):document.getElementById('call-panel');
+ if(panel){panel.toggleAttribute('data-local-muted',!!c.muted);const state=panel.querySelector('.pulse-tile-state');if(state)state.innerHTML=c.muted?icon('micOff'):'';}
+}
+function paintVoiceDock(){
+ const dock=document.getElementById('orbit-voice-status');if(!dock)return;
+ const c=groupCall||(!call?.incoming&&call);const grouped=c&&c===groupCall;
+ const line=grouped?(c.people.length?c.people.length+' in call':'Joining…'):c?.paused?'Paused':c?.failed?'Connection failed':c?.pc?.connectionState==='connected'?'Connected':c?.answered?'Connecting…':'Ringing…';
+ const key=c?JSON.stringify([c.name,line,!!c.muted,!!c.micBusy,!!c.paused,!!c.failed]):'';
+ if(dock.dataset.pulseKey===key)return;
+ const prior=dock.contains(document.activeElement)?document.activeElement.dataset.act:null;
+ dock.dataset.pulseKey=key;
+ dock.innerHTML=c?'<div class="pulse-dock"><button type="button" data-act="voiceJump" class="pulse-dock-link">'+icon('levels')+'<span><strong>Voice call</strong><small>'+esc(c.name)+' · '+esc(line)+'</small></span></button>'+(activeVoice(c)?'<button type="button" class="pulse-mic" data-act="voiceMic"></button>':'')+'<button type="button" data-act="voiceExit" class="pulse-dock-exit" aria-label="'+(grouped||!c.host?'Leave from call dock':'End from call dock')+'" title="'+(grouped||!c.host?'Leave':'End call')+'">'+icon('hang')+'</button></div>':'';
+ if(c)pulseMic(dock.querySelector('[data-act=voiceMic]'),c);
+ if(['voiceJump','voiceMic','voiceExit'].includes(prior))dock.querySelector('[data-act='+prior+']')?.focus({preventScroll:true});
+}
 function placeCallPanels(){
- const dock=document.getElementById('orbit-voice-status');
- if(dock){const name=groupCall?.name||(!call?.incoming&&call?.name);dock.innerHTML=name?'<button type="button" data-act="voiceJump" class="orbit-voice-dock">'+icon('phone')+'<span><strong>'+((call?.paused&&!groupCall)?'Voice paused':'Voice call')+'</strong><small>'+esc(name)+'</small></span></button>':''}
+ paintVoiceDock();
  const stage=document.getElementById('voice-stage');
  for(const [node,same] of [[document.getElementById('call-panel'),view.kind==='dm'&&call?.peer===view.id&&!call?.incoming],[document.getElementById('group-voice-panel'),view.kind==='channel'&&groupCall?.id===serverId]]){
   if(!node)continue;
@@ -993,7 +1097,7 @@ function showGroupCall(c){
  let panel=document.getElementById('group-voice-panel');
  if(!panel){
   panel=document.createElement('section');panel.id='group-voice-panel';panel.className='call-panel';panel.setAttribute('aria-label','Group voice call');document.body.append(panel);
-  panel.innerHTML='<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" data-gv="mute">Mute</button><button type="button" class="end" data-gv="leave">Leave</button><button type="button" class="end" data-gv="end">End for everyone</button></div><p class="mic-state" data-gv="mic-status"></p><div class="group-audio"></div>';
+  panel.innerHTML='<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" class="pulse-mic" data-gv="mute">Mute</button><button type="button" class="pulse-leave" data-gv="leave">'+icon('hang')+'<span>Leave</span></button><button type="button" class="pulse-secondary" data-gv="end">End for everyone</button></div><p class="mic-state" data-gv="mic-status"></p><div class="group-audio"></div>';
   panel.querySelector('[data-gv=mute]').onclick=()=>toggleCallMic(c);
   panel.querySelector('[data-gv=leave]').onclick=()=>leaveGroupCall();
   panel.querySelector('[data-gv=end]').onclick=()=>leaveGroupCall('end');
@@ -1002,16 +1106,14 @@ function showGroupCall(c){
  panel.querySelector('[role=status]').textContent=c.warning||('In call: '+c.people.map(p=>p.username).join(', '));
  panel.querySelector('[data-gv=end]').hidden=c.host!==user?.id;
  const mute=panel.querySelector('[data-gv=mute]');
- mute.textContent=c.muted?'Unmute':'Mute';
- mute.setAttribute('aria-pressed',String(c.muted));
- mute.disabled=Boolean(c.micBusy);
+ pulseMic(mute,c);
  const mic=panel.querySelector('[data-gv=mic-status]');mic.textContent=micStatus(c);mic.hidden=!mic.textContent;
  const tiles=panel.querySelector('.call-tiles'), roster=c.people.map(p=>[p.uid,p.username]);
  const key=JSON.stringify(roster);
- if(tiles.dataset.roster!==key){tiles.dataset.roster=key;tiles.replaceChildren(...roster.map(([id,name])=>{
-  const tile=document.createElement('div');tile.className='call-tile';tile.innerHTML=av(name,'big',id)+'<span>'+esc(name)+'</span>';return tile;
- }))}
- placeCallPanels();
+ if(tiles.dataset.roster!==key){tiles.dataset.roster=key;tiles.innerHTML=roster.map(([id,name])=>pulseTile(id,name)).join('')}
+ panel.dataset.participants=String(roster.length);
+ panel.toggleAttribute('data-warning',!!c.warning);
+ paintPulseMicState(c);placeCallPanels();
 }
 function dropGroupPeer(c,id){const p=c.peers.get(id);if(p){c.peers.delete(id);p.pc.close();p.audio?.remove()}}
 function groupPeer(c,p){
@@ -1021,7 +1123,7 @@ function groupPeer(c,p){
  c.peers.set(p.uid,link);
 
  pc.onicecandidate=e=>{if(e.candidate&&groupCall===c&&c.peers.get(p.uid)===link)relay(c,p,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{})};
- pc.ontrack=e=>{if(groupCall!==c||e.track.kind!=='audio')return;if(!link.audio){link.audio=document.createElement('audio');link.audio.controls=true;link.audio.autoplay=true;link.audio.setAttribute('aria-label',p.username);document.querySelector('.group-audio')?.append(link.audio)}link.audio.srcObject=e.streams[0]||new MediaStream([e.track]);link.audio.play().catch(()=>{})};
+ pc.ontrack=e=>{if(groupCall!==c||e.track.kind!=='audio')return;if(!link.audio){link.audio=document.createElement('audio');link.audio.controls=true;link.audio.autoplay=true;link.audio.hidden=true;link.audio.setAttribute('aria-label',p.username);document.querySelector('.group-audio')?.append(link.audio)}link.audio.srcObject=e.streams[0]||new MediaStream([e.track]);link.audio.play().catch(()=>{link.audio.hidden=false;});};
  pc.onconnectionstatechange=()=>{if(groupCall===c&&pc.connectionState==='failed'){c.warning='Could not connect to '+p.username+' on this network.';showGroupCall(c)}};
  if(user.id<p.uid)(async()=>{await configureVoiceSender(c,link,true);await pc.setLocalDescription(await pc.createOffer());await relay(c,p,'offer',{sdp:pc.localDescription.toJSON()})})().catch(()=>{});
  return link;
@@ -1074,22 +1176,23 @@ async function removePush(){if(!('serviceWorker' in navigator)||!('PushManager' 
 async function togglePush(on){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Push is unavailable. On iPhone, install RestCord on the Home Screen first.');if(!on){await removePush();notify('Push notifications disabled.');return}const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Notification permission was not granted.');const reg=await navigator.serviceWorker.ready,key=(await api('pushKey')).key;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64bytes(key)});await api('pushSubscribe',{subscription:s.toJSON()});notify('Push notifications enabled on this device.')}
 function callPanel(c){
  document.getElementById('call-panel')?.remove();
- const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');
+ const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');p.dataset.participants='2';p.toggleAttribute('data-connecting',c.pc?.connectionState!=='connected'||!!c.peerPaused||!!c.paused);
  const status=c.incoming?'Incoming voice call':c.paused?(c.host?'Call paused':'You left the call'):c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
- p.innerHTML='<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true"><div class="call-tile">'+av(c.name,'big',c.peer)+'<span>'+esc(c.name)+'</span></div><div class="call-tile">'+av(user.username,'big',user.id)+'<span>You</span></div></div><audio id="remote-audio" autoplay controls '+(c.incoming||c.paused?'hidden':'')+'></audio><div class="call-actions">'+
- (c.incoming?'<button class="accept" id="accept-call">Join</button><button class="end" id="hang-call">Decline</button>':(c.paused?'<button class="accept" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button id="mute-call" aria-pressed="'+String(c.muted)+'"'+(c.micBusy?' disabled':'')+'>'+(c.muted?'Unmute':'Mute')+'</button><button id="pause-call">'+(c.host?'Pause':'Leave')+'</button>')+
- (c.host?'<button class="end" id="hang-call">End call</button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused?' hidden':'')+'>'+micStatus(c)+'</p>';
+ p.innerHTML='<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div><audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
+ (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button><button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
+ (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused?' hidden':'')+'>'+micStatus(c)+'</p>';
  document.body.append(p);placeCallPanels();
- const el=p.querySelector('audio');el.muted=c.paused;if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{})}
+ const el=p.querySelector('audio');el.muted=c.paused;if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;})}
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
  const close=p.querySelector('#close-call');if(close)close.onclick=()=>endCall('leave',false);
  if(hang)hang.onclick=()=>endCall(c.incoming?'decline':'end');
  if(accept)accept.onclick=()=>acceptCall(c);
  if(pause)pause.onclick=()=>pauseCall(c,!c.paused).catch(e=>notify(e.message));
- if(mute)mute.onclick=()=>toggleCallMic(c);
+ if(mute){pulseMic(mute,c);mute.onclick=()=>toggleCallMic(c)}
+ paintPulseMicState(c);
  if(noise)noise.onchange=async()=>{const on=noise.checked;try{if(c.stream)await c.stream.getAudioTracks()[0]?.applyConstraints({noiseSuppression:on});setPrefs({...preferences,noise:on})}catch{noise.checked=!on;notify('Noise reduction cannot be changed in this browser.')}};
 }
-const callStatus=t=>{const el=document.getElementById('call-status');if(el)el.textContent=t};
+const callStatus=t=>{const el=document.getElementById('call-status');if(el)el.textContent=t;paintVoiceDock()};
 function signal(c,type,payload={}){return api('callSignal',{id:c.peer,callId:c.id,signal:type,payload})}
 function ring(c){try{const audio=new (window.AudioContext||window.webkitAudioContext)();c.ring=audio;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=440;g.gain.value=0;o.connect(g).connect(audio.destination);o.start();c.ringTimer=setInterval(()=>{if(audio.state==='running'){const t=audio.currentTime;g.gain.setValueAtTime(.055,t);g.gain.setValueAtTime(0,t+.35)}},1200)}catch{}}
 function stopRing(c){clearInterval(c.ringTimer);c.ring?.close().catch(()=>{})}
@@ -1111,7 +1214,7 @@ function updateMicUI(c){
  if(!activeVoice(c))return;
  const button=groupCall===c?document.querySelector('[data-gv=mute]'):document.getElementById('mute-call');
  const status=groupCall===c?document.querySelector('[data-gv=mic-status]'):document.getElementById('call-mic-status');
- if(button){button.textContent=c.muted?'Unmute':'Mute';button.disabled=Boolean(c.micBusy);button.setAttribute('aria-pressed',String(c.muted))}
+ pulseMic(button,c);paintPulseMicState(c);paintVoiceDock();
  if(status){status.textContent=micStatus(c);status.hidden=!status.textContent}
 }
 async function enableCallMic(c){
@@ -1144,7 +1247,7 @@ async function rtc(c){
  if(!window.RTCPeerConnection)throw Error('This browser does not support secure calls.');
  const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});c.pc=pc;
  pc.onicecandidate=e=>{if(!e.candidate||call!==c)return;const candidate=e.candidate.toJSON();if(!c.sentDescription)c.outIce.push(candidate);else signal(c,'ice',{candidate}).catch(()=>{})};
- pc.ontrack=e=>{if(call!==c||e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>callStatus('Connected · press play for audio'))}};
+ pc.ontrack=e=>{if(call!==c||e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;callStatus('Connected · press play for audio')})}};
  pc.onconnectionstatechange=()=>{if(call!==c)return;if(pc.connectionState==='connected'){clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);callPanel(c)}else if(pc.connectionState==='disconnected'){if(!c.paused)callStatus('Reconnecting…');clearTimeout(c.disconnect);c.disconnect=setTimeout(()=>{if(call===c&&pc.connectionState==='disconnected')callStatus('Connection lost · close and call again')},15000)}else if(pc.connectionState==='failed'){releaseMic(c);c.failed=true;callPanel(c);callStatus('Connection failed · a relay may be required');notify('Call connection failed. Try again from a different network.')}};
  return pc;
 }
