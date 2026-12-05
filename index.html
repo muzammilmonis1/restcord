@@ -490,6 +490,93 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
 }
 
 
+
+/* Orbit first-use surfaces: consistent controls and useful empty states. */
+.orbit-app{--orbit-field:#111e36;--orbit-stroke:#2b4166;--orbit-accent:#3178ff;--orbit-ink:#f0f5ff;--orbit-muted:#aebed8}
+.orbit-app .topbar:has(.tabs) .separator{display:none}
+.orbit-app .topbar .tabs{margin-left:auto;gap:5px}
+.orbit-app[data-theme=night] .topbar .tabs .tab{border:1px solid transparent;background:transparent;color:#b8c9e7;min-height:34px;padding-inline:11px;border-radius:8px}
+.orbit-app[data-theme=night] .topbar .tabs .tab:hover{background:#172848}
+.orbit-app[data-theme=night] .topbar .tabs .tab.active{background:#152f5a;color:#f3f7ff;border-color:#284a82}
+.orbit-app[data-theme=night] .topbar .tabs .tab.add{background:#155cf2;color:#fff;border-color:#3d7aff}
+.orbit-app .orbit-friends{width:min(100%,880px);margin-inline:auto;padding:clamp(18px,3.2vw,48px);min-width:0}
+.orbit-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px}
+.orbit-directory-heading h2,.orbit-invite h2{margin:0 0 5px;font-size:clamp(21px,2.1vw,29px);letter-spacing:-.03em}
+.orbit-directory-heading p,.orbit-invite p,.orbit-friends-empty p,.orbit-chat-empty p{margin:0;color:var(--dim);line-height:1.5}
+.orbit-directory-count{border:1px solid #4770ad55;border-radius:8px;padding:4px 10px;font-size:12px;min-width:28px;text-align:center}
+.orbit-friends-search{display:flex;align-items:center;gap:9px;padding-left:12px;height:43px;margin-bottom:15px;border:1px solid #4770ad55;border-radius:10px}
+.orbit-friends-search .icon{width:18px;height:18px;flex:none;color:var(--dim)}
+.orbit-app .orbit-friends .orbit-friends-search input{border:0;background:transparent;margin:0;padding:9px 10px 9px 0;box-shadow:none;height:100%}
+.orbit-app .orbit-friends .orbit-friends-search input:focus-visible{outline:0}
+.orbit-app[data-theme=night] .orbit-friends-search,.orbit-app[data-theme=night] .orbit-invite-fields input{background:var(--orbit-field);border-color:var(--orbit-stroke)}
+.orbit-app[data-theme=night] .orbit-friends-search:focus-within{border-color:#5c94ff;box-shadow:0 0 0 3px #3178ff20}
+.orbit-app[data-theme=night] .orbit-friends input::placeholder{color:#a7b8d7}
+.orbit-app .orbit-friends .orbit-friend{display:flex;align-items:center;padding:10px;gap:12px;border-top:1px solid #4770ad38;border-radius:0;min-width:0}
+.orbit-friend .avatar{flex:none}
+.orbit-friend .meta{flex:1;min-width:0}
+.orbit-friend .meta :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orbit-friend-tools{display:flex;align-items:center;gap:5px}
+.orbit-app[data-theme=night] .orbit-friends .orbit-friend:hover{background:#12213b}
+.orbit-app[data-theme=night] .orbit-friend-tools .icon-button{color:#bbcff2;border-radius:8px}
+.orbit-app[data-theme=night] .orbit-friend-tools .icon-button:hover{background:#1c335b;color:white}
+.orbit-friends-empty{display:grid;justify-items:center;gap:9px;padding:clamp(28px,6vw,74px) 12px;text-align:center}
+.orbit-friends-empty h3{margin:4px 0 0;font-size:20px}
+.orbit-friends-empty .primary{margin-top:6px}
+.orbit-entry-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#1656cc22;border:1px solid #3c7dff50;color:#7aa9ff}
+.orbit-entry-icon .icon{width:23px;height:23px}
+.orbit-invite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;padding:clamp(17px,2.8vw,32px);border:1px solid #4770ad55;border-radius:14px}
+.orbit-app[data-theme=night] .orbit-invite{background:linear-gradient(128deg,#111f38,#0d172a);border-color:#283c5e}
+.orbit-invite #friendform{grid-column:1/-1;display:grid;gap:8px;margin-top:10px;padding:0;border:0;background:transparent}
+.orbit-invite-fields{display:flex;gap:8px}
+.orbit-invite-fields input{min-width:0;flex:1;border:1px solid;border-radius:8px;padding:10px}
+.orbit-app[data-theme=night] .orbit-friends .primary{background:#155cf2;color:#fff}
+.orbit-friends-empty .primary{display:flex;gap:7px;align-items:center}
+.orbit-friends-empty .primary .icon{width:16px;height:16px}
+.orbit-chat-empty{display:grid;place-items:center;flex:1;min-height:190px;padding:20px;text-align:center}
+.orbit-empty-content{display:grid;justify-items:center;gap:9px;max-width:315px}
+.orbit-chat-empty h1{margin:3px 0 0;font-size:clamp(21px,2.4vw,27px);letter-spacing:-.035em}
+.orbit-chat-empty .secondary{display:flex;align-items:center;gap:7px;margin-top:8px;border:1px solid #4071bf66;border-radius:9px;padding:8px 12px}
+.orbit-chat-empty .secondary .icon{width:16px;height:16px}
+.orbit-app[data-theme=night] .orbit-chat-empty .secondary{background:#14284a;color:#dbe9ff}
+.orbit-app[data-theme=night] .orbit-chat-empty .secondary:hover{background:#1b3970}
+.orbit-settings{--orbit-field:#101d35;--orbit-stroke:#2a4164;--orbit-muted:#afbed8;--orbit-ink:#eff5ff;color:var(--orbit-ink)}
+.orbit-settings .settings-dialog{background:#0b152a;color:var(--orbit-ink);border-color:#2b4166}
+.orbit-settings .settings-nav button{color:#acc0df}
+.orbit-settings .settings-nav button[aria-pressed=true]{background:#15305f;color:#eef6ff;box-shadow:inset 2px 0 #4b8dff}
+.orbit-settings .settings-nav button:hover{background:#142648}
+.orbit-settings .orbit-settings-heading{grid-column:1/-1;margin:0 0 12px}
+.orbit-settings .settings-pane .orbit-settings-heading h3{margin:0 0 4px;font-size:clamp(22px,2.5vw,30px);letter-spacing:-.035em}
+.orbit-settings .orbit-settings-heading p{margin:0;font-size:13px;color:var(--orbit-muted)}
+.orbit-settings .settings-dialog .settings-pane :is(input:not([type=checkbox]),textarea,select){background:var(--orbit-field);border:1px solid var(--orbit-stroke);border-radius:8px;color:var(--orbit-ink);min-height:39px;box-shadow:none}
+.orbit-settings .settings-pane :is(input,textarea)::placeholder{color:#9dafcb}
+.orbit-settings .settings-pane :is(input,textarea,select):focus-visible{outline:2px solid #5795ff;outline-offset:2px;border-color:#5795ff}
+.orbit-settings .rc-profile,.orbit-settings .profile-avatar{background:#101d33}
+.orbit-settings .profile-banner{background:linear-gradient(120deg,var(--profile-accent,#2159b4),#0c2459)}
+.orbit-settings .profile-banner::after{background:repeating-linear-gradient(128deg,transparent 0 23px,#8bbcff25 24px 25px,transparent 26px 37px)}
+.orbit-settings .preview-label,.orbit-settings .muted{color:var(--orbit-muted)}
+.orbit-settings .settings-dialog .primary{background:#155cf2;color:white}
+.orbit-settings .settings-dialog .secondary{color:#b8cced}
+.orbit-settings .settings-dialog input[type=file]::file-selector-button{color:#edf5ff!important;background:#1b3155!important;border-color:#355789!important}
+.orbit-settings .settings-dialog .dialog-actions{border-color:var(--orbit-stroke)}
+@media(min-width:800px){
+ .orbit-settings.settings-workspace{background:#0b152a}
+ .orbit-settings .settings-dialog{background:linear-gradient(90deg,#081124 0 calc(max(24px,(100vw - 1090px) / 2) + 208px),#0b152a 0)}
+ .orbit-settings .settings-dialog .settings-pane[data-settings-page=profile]{row-gap:5px}
+ .orbit-settings .settings-dialog .settings-pane[data-settings-page=profile] .settings-profile-preview{grid-row:2/span 6}
+ .orbit-app .messages:has(>.sk-row)>.sk-row:first-child{margin-top:0}
+}
+@media(max-width:540px){
+ .orbit-app .topbar .tabs .tab{font-size:11px;min-height:30px!important;padding-inline:7px!important}
+ .orbit-app .orbit-friends{padding:17px 12px}
+ .orbit-invite-fields{flex-direction:column}
+ .orbit-friend-tools{gap:0}
+ .orbit-friend-tools .icon-button{width:32px;min-width:32px}
+}
+ .orbit-loading .rail{padding-top:16px}
+ .orbit-loading .sidebar>.sk-row{margin-inline:12px}
+ .orbit-loading .sk-composer{margin:12px 18px 16px}
+ .orbit-settings .settings-dialog .settings-pane input[type=file]{height:auto;min-height:49px;padding:6px 8px}
+ .orbit-app~.toast,body:has(.orbit-app[data-theme=night]) .toast{background:#14223e;border-color:#375787;color:#eef5ff}
 </style></head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
 <script>
@@ -524,7 +611,7 @@ root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+i
 document.getElementById('recoveryform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;const f=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');if(reset&&f.get('password')!==f.get('confirm')){showError('Passwords do not match.');return}pending=true;btn.disabled=true;email=String(f.get('email'));try{await api(mode,{email,code:f.get('code'),password:f.get('password')});if(reset){auth('login');notify('Password updated. Sign in with your new password.')}else recovery('reset')}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}});
 }
 const skeletonRows=(n=5)=>Array.from({length:n},(_,i)=>'<div class="sk-row"><div class="sk sk-circle"></div><div class="sk-text"><div class="sk sk-line short"></div><div class="sk sk-line" style="width:'+(55+i%3*15)+'%"></div></div></div>').join('');
-function appSkeleton(){root.innerHTML='<div class="app" aria-busy="true" aria-label="Loading RestCord"><nav class="rail">'+Array.from({length:5},()=>'<div class="sk sk-rail"></div>').join('')+'</nav><aside class="sidebar"><div class="sidebar-top"><div class="sk sk-title"></div></div>'+skeletonRows(5)+'</aside><main class="main"><header class="topbar"><div class="sk sk-title"></div></header><div class="body"><section class="content"><div class="chat"><div class="messages">'+skeletonRows(7)+'</div><div class="sk sk-composer"></div></div></section><aside class="rightbar">'+skeletonRows(3)+'</aside></div></main></div>'}
+function appSkeleton(){root.innerHTML='<div class="app orbit-app orbit-loading" data-theme="night" data-style="compact" aria-busy="true" aria-label="Loading RestCord"><nav class="rail">'+Array.from({length:5},()=>'<div class="sk sk-rail"></div>').join('')+'</nav><aside class="sidebar"><div class="sidebar-top"><div class="sk sk-title"></div></div>'+skeletonRows(5)+'</aside><main class="main"><header class="topbar"><div class="sk sk-title"></div></header><div class="body"><section class="content"><div class="chat"><div class="messages">'+skeletonRows(7)+'</div><div class="sk sk-composer"></div></div></section><aside class="rightbar">'+skeletonRows(3)+'</aside></div></main></div>'}
 const selectedServer=()=>state.servers.find(s=>s.id===serverId);
 function orbitRow(item,group=false){
  const cached=profileCache.get(item.id)?.profile;
@@ -561,7 +648,7 @@ syncAvatars([user,...state.friends]);
  <main class="main"><header class="topbar">
  ${ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')}
  <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(view.name,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?'Direct message':'Your connections'}</small></span></div>
- ${fpage?`<div class="separator"></div><div class="tabs">${[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
+ ${fpage?`<div class="separator"></div><div class="tabs">${[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
  ${dm?`<button type="button" class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">${icon('phone')}<span>Call</span></button>`:`<button type="button" class="call-button voice" id="group-voice-button" data-act="groupVoice" title="Group voice" aria-label="Start group call">${icon('phone')}<span>Voice call</span></button>`}
  ${group&&server?.owner===user.id?ib('invite','Add group members','groupAdd'):''}
  ${ib('search','Search messages','searchChat')}
@@ -569,7 +656,37 @@ syncAvatars([user,...state.friends]);
  ${ib('more',group?'Group details':'Conversation profile',group?'groupInfo':'conversationInfo')}`}
  </header><div class="body"><section class="content" id="content"></section><aside class="rightbar" id="rightbar" aria-label="Conversation details"></aside></div></main></div>`;
 if(view.kind==='friends')renderFriends();else renderChat();placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
-function renderFriends(){const c=document.getElementById('content');if(!c)return;const list=state.friends.filter(f=>(tab==='pending'?!f.accepted:f.accepted)&&f.username.toLowerCase().includes(filter.toLowerCase()));c.innerHTML='<div class="friend-page">'+(tab==='add'?'<div class="add-panel"><h2>ADD FRIEND</h2><p>You can add friends using their RestCord username.</p><form id="friendform" class="add-input"><input name="username" aria-label="Username" placeholder="Enter a username" required maxlength="24"><button class="primary">Send Friend Request</button></form><p id="friend-status" style="margin-top:10px" role="status"></p></div><div class="empty">'+icon('friends')+'<strong>Better together.</strong><p>Find your friends by their username and start a conversation.</p></div>':'<input class="search" id="friend-search" placeholder="Search" aria-label="Search friends" value="'+esc(filter)+'"><div class="section-title">'+(tab==='pending'?'Pending':'All friends')+' — '+list.length+'</div><div id="friend-list">'+(list.length?list.map(f=>'<div class="friend-item">'+av(f.username,'',f.id)+'<div class="meta"><strong>'+esc(f.username)+'</strong><small>'+(f.accepted?'Friend':f.requester===user.id?'Outgoing friend request':'Incoming friend request')+'</small></div>'+(f.accepted?'<button class="circle-button" data-act="dm" data-id="'+f.id+'" title="Message" aria-label="Message">'+icon('chat')+'</button><button class="call-button voice" data-act="voiceCall" data-id="'+f.id+'" title="Voice call" aria-label="Voice call">'+icon('phone')+'</button>':f.requester!==user.id?'<button class="circle-button" data-act="accept" data-id="'+f.id+'" title="Accept request" aria-label="Accept request">'+icon('check')+'</button>':'')+'<button class="circle-button danger" data-act="remove" data-id="'+f.id+'" title="'+(f.accepted?'Remove friend':'Cancel or decline request')+'" aria-label="Remove">'+icon('close')+'</button></div>').join(''):'<div class="empty">'+icon('friends')+'<strong>'+(tab==='pending'?'No pending requests':'No friends yet')+'</strong><p>'+(tab==='pending'?'New friend requests will appear here.':'Add a friend to start your first conversation.')+'</p></div>')+'</div>')+'</div>';const f=document.getElementById('friendform');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;try{await api('addFriend',{username:new FormData(f).get('username')});f.reset();notify('Friend request sent.');await refresh()}catch(err){document.getElementById('friend-status').textContent=err.message}finally{btn.disabled=false}});const search=document.getElementById('friend-search');if(search)search.addEventListener('input',e=>{filter=e.target.value;const pos=e.target.selectionStart;renderFriends();const n=document.getElementById('friend-search');n.focus();n.setSelectionRange(pos,pos)})}
+function renderFriends(){
+ const c=document.getElementById('content');if(!c)return;
+ const pendingTab=tab==='pending',adding=tab==='add';
+ const pool=state.friends.filter(f=>pendingTab?!f.accepted:f.accepted);
+ const query=filter.trim().toLowerCase();
+ const list=pool.filter(f=>f.username.toLowerCase().includes(query));
+ const empty=(glyph,title,desc,action='')=>'<div class="orbit-friends-empty"><span class="orbit-entry-icon">'+icon(glyph)+'</span><h3>'+title+'</h3><p>'+desc+'</p>'+action+'</div>';
+ const invite='<button class="primary" type="button" data-act="addTab">'+icon('invite')+' Add a friend</button>';
+ function row(f){
+  const id=esc(f.id),incoming=!f.accepted&&f.requester!==user.id;
+  const controls=f.accepted?ib('chat','Message','dm','data-id="'+id+'"')+ib('phone','Voice call','voiceCall','data-id="'+id+'"'):incoming?ib('check','Accept request','accept','data-id="'+id+'"'):'';
+  return '<div class="friend-item orbit-friend">'+av(f.username,'',f.id)+'<div class="meta"><strong>'+esc(f.username)+'</strong><small>'+(f.accepted?'@'+esc(f.username):incoming?'Incoming request':'Outgoing request')+'</small></div><div class="orbit-friend-tools">'+controls+ib(f.accepted?'more':'close',f.accepted?'Manage friendship':incoming?'Decline request':'Cancel request','remove','data-id="'+id+'"')+'</div></div>';
+ }
+ c.innerHTML='<div class="friend-page orbit-friends">'+(adding?'<section class="orbit-invite"><span class="orbit-entry-icon">'+icon('invite')+'</span><div><h2>Add a friend</h2><p>Use their exact RestCord username to send a request.</p></div><form id="friendform" class="add-input"><label for="invite-username">RestCord username</label><div class="orbit-invite-fields"><input id="invite-username" name="username" aria-label="Username" placeholder="e.g. yourfriend" required maxlength="24" autocomplete="off" spellcheck="false"><button class="primary">Send Friend Request</button></div><div id="friend-status" role="status"></div></form></section>':'<section class="orbit-directory"><div class="orbit-directory-heading"><div><h2>'+(pendingTab?'Requests':'All friends')+'</h2><p>'+(pendingTab?'Manage incoming and outgoing requests.':'Message or call the people you’ve added.')+'</p></div><span class="orbit-directory-count" aria-label="'+pool.length+' total">'+pool.length+'</span></div><div class="orbit-friends-search">'+icon('search')+'<input class="search" type="search" id="friend-search" placeholder="'+(pendingTab?'Search requests':'Search friends')+'" aria-label="Search friends" value="'+esc(filter)+'" autocomplete="off"></div><div id="friend-list">'+(list.length?list.map(row).join(''):query?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite))+'</div></section>')+'</div>';
+ const f=document.getElementById('friendform');
+ if(f)f.addEventListener('submit',async e=>{
+  e.preventDefault();const btn=f.querySelector('button'),status=f.querySelector('#friend-status');
+  btn.disabled=true;status.textContent='';
+  try{await api('addFriend',{username:String(new FormData(f).get('username')||'').trim()});f.reset();status.textContent='Friend request sent.';notify('Friend request sent.');await refresh()}
+  catch(err){if(status.isConnected)status.textContent=err.message}
+  finally{btn.disabled=false}
+ });
+ const search=document.getElementById('friend-search');
+ if(search)search.addEventListener('input',e=>{
+  filter=e.target.value;
+  const pos=e.target.selectionStart;
+  document.getElementById('friend-list').innerHTML=pool.filter(f=>f.username.toLowerCase().includes(filter.trim().toLowerCase())).map(row).join('')||
+    (filter.trim()?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite));
+  if(pos!==null)try{search.setSelectionRange(pos,pos)}catch{}
+ });
+}
 function groupForm(group){
  const people=state.friends.filter(f=>f.accepted);
  const listing=people.length?'<fieldset class="group-people"><legend>Accepted friends</legend>'+people.map(f=>'<label><input type="checkbox" name="people" value="'+esc(f.id)+'"><span>'+esc(f.username)+'</span></label>').join('')+'</fieldset>':'<p>Add friends first, then add them to a group.</p>';
@@ -648,6 +765,7 @@ async function settingsDialog(section='profile'){
  const tabIcons={profile:'friends',appearance:'chat',voice:'phone',notifications:'mail',account:'settings'};
  const tabs=[['profile','My profile'],['appearance','Appearance'],['voice','Voice'],['notifications','Notifications'],['account','My account']];
  const selected=tabs.find(([k])=>k===section)?.[1]||'My profile';
+ const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Make this device’s workspace feel right for you.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Review your username and account details.'};
  const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+tabs.map(([key,label])=>'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'">'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
  const choice=(name,value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
  const panels={
@@ -658,7 +776,7 @@ async function settingsDialog(section='profile'){
   account:'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div><div class="profile-field"><strong>Unique username</strong><p>@'+esc(user.username)+'</p></div><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
  };
  const editable=['profile','appearance','voice'].includes(section);
- dialog('Settings','',sidebar+'<div class="settings-pane" data-settings-page="'+esc(section)+'"><h3>'+selected+'</h3>'+panels[section]+'</div>',editable?'Save settings':null,async data=>{
+ dialog('Settings','',sidebar+'<div class="settings-pane" data-settings-page="'+esc(section)+'"><header class="orbit-settings-heading"><h3>'+selected+'</h3><p>'+descriptions[section]+'</p></header>'+panels[section]+'</div>',editable?'Save settings':null,async data=>{
   if(section==='profile'){
    const file=data.get('avatar');
    if(file?.size&&(!imageTypes.includes(file.type)||file.size>384*1024))throw Error('Choose JPG, PNG or WebP up to 384 KiB.');
@@ -669,8 +787,9 @@ async function settingsDialog(section='profile'){
   else if(section==='voice')setPrefs({...preferences,noise:data.get('noise')==='on'});
   render();notify('Settings saved.');
  });
- const settings=modal.querySelector('.dialog');settings.classList.add('settings-dialog');modal.classList.add('settings-workspace');
+ const settings=modal.querySelector('.dialog');settings.classList.add('settings-dialog');modal.classList.add('settings-workspace','orbit-settings');
  settings.insertAdjacentHTML('afterbegin','<button type="button" class="settings-exit" data-act="closeModal" aria-label="Close settings">'+icon('close')+'<small>ESC</small></button>');
+ settings.querySelector('.settings-exit').focus({preventScroll:true});
 
  if(section==='profile'){
   const form=modal.querySelector('#dialogform'),preview=form.querySelector('[data-profile-preview]');
@@ -816,7 +935,7 @@ function paintMessages(messages,force=false){
  const oldTop=el.scrollTop,pending=el.querySelector('.optimistic'),notes=new Map([...el.querySelectorAll('.voice-note')].map(el=>[el.dataset.note,el]));chatKey=key;chatVersion=version;
  let prevDay='',prevTime=0,prevAuthor=null;
  el.setAttribute('aria-busy','false');
- el.innerHTML=(olderByChat.get(key)?'<button class="older" data-act="older">Load older messages</button>':'')+(!olderByChat.get(key)&&messages.length<12?'<section class="welcome conversation-start '+(messages.length?'with-history':'')+'">'+(view.kind==='channel'?'<div class="avatar">'+icon('friends')+'</div>':av(view.name,'',view.id))+'<div><small>'+(view.kind==='channel'?'GROUP CHAT':'DIRECT MESSAGE')+'</small><h1>'+esc(view.name)+'</h1><p>'+(messages.length?'Beginning of this conversation.':'No messages yet. Start the conversation below.')+'</p></div></section>':'')+messages.map(m=>{
+ el.innerHTML=(olderByChat.get(key)?'<button class="older" data-act="older">Load older messages</button>':'')+(!olderByChat.get(key)&&!messages.length?'<section class="orbit-chat-empty"><div class="orbit-empty-content"><span class="orbit-entry-icon">'+icon(view.kind==='channel'?'friends':'chat')+'</span><h1>'+(view.kind==='channel'?'Start the group chat':'No messages yet')+'</h1><p>'+(view.kind==='channel'?'Send the first message for everyone in this group.':'Say hi, share a file, or leave a voice note.')+'</p><button class="secondary" type="button" data-act="focusComposer">'+icon('chat')+' Write a message</button></div></section>':'')+messages.map(m=>{
   const d=new Date(m.created),day=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}),time=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),sameDay=day===prevDay;
   const divider=sameDay?'':'<div class="date-divider">'+esc(day)+'</div>';
   const own=m.sender===user.id||(!m.sender&&m.username===user.username);
@@ -839,6 +958,7 @@ function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;
 function dialog(title,desc,body,submit,callback){modal.hidden=false;modal.className='dialog-backdrop';modal.innerHTML='<section class="dialog" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><form id="dialogform">'+body+'<div id="dialog-error" class="error" hidden></div><div class="dialog-actions"><button class="secondary" type="button" data-act="closeModal">Cancel</button>'+(submit?'<button class="primary" type="submit">'+esc(submit)+'</button>':'')+'</div></form></section>';modal.querySelector('input')?.focus();modal.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(!callback)return;const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{await callback(new FormData(e.currentTarget));modal.hidden=true}catch(err){const box=document.getElementById('dialog-error');box.hidden=false;box.textContent=err.message}finally{btn.disabled=false}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;try{
 if(a==='login'||a==='signup'||a==='forgot'||a==='reset'){auth(a);return}if(a==='resend'){b.disabled=true;try{await api('resend',{email});notify('If the account is awaiting verification, a new code was sent.')}finally{b.disabled=false}return}if(a==='closeModal'){modal.hidden=true;return}if(!user)return;
+if(a==='focusComposer'){document.querySelector('#messageform input[name=body]')?.focus();return}
 if(a==='voiceJump'){if(groupCall)chooseServer(groupCall.id);else if(call&&state.friends.some(f=>f.id===call.peer&&f.accepted)){serverId=null;view={kind:'dm',id:call.peer,name:call.name};navOpen=false;render()}return}
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username);return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
@@ -1029,5 +1149,5 @@ async function handleSignal(s){
 function queueSignals(rows=[]){for(const s of rows){if(BigInt(s.id)<=BigInt(signalCursor))continue;signalCursor=s.id;signalQueue=signalQueue.then(()=>handleSignal(s)).catch(e=>{console.warn(e);notify('Call signaling interrupted.')})}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)loadMessages().catch(()=>{})});
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const btn=document.createElement('button');btn.id='install-app';btn.textContent='Install RestCord';btn.style.cssText='position:fixed;bottom:12px;right:12px;z-index:1000;background:#5865f2;padding:10px 15px;border-radius:8px;color:white';btn.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;btn.remove()}};document.body.append(btn)});window.addEventListener('appinstalled',()=>document.getElementById('install-app')?.remove());if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);
-appSkeleton();document.body.insertAdjacentHTML('beforeend','<div class="app-loader" aria-hidden="true"><div class="brandmark">'+icon('logo')+'</div></div>');setTimeout(()=>document.querySelector('.app-loader')?.remove(),850);api('bootstrap').then(j=>{user=j.user;enter(j)}).catch(e=>{auth('login');if(e.status!==401&&e.status!==503)notify(e.message)});
+appSkeleton();api('bootstrap').then(j=>{user=j.user;enter(j)}).catch(e=>{auth('login');if(e.status!==401&&e.status!==503)notify(e.message)});
 </script></body></html>
