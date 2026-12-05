@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060e21"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><title>RestCord — Your place to connect</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111b21"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/install-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>RestCord — Your place to connect</title>
 <style>
 .sk{display:block;background:linear-gradient(100deg,#ffffff08 15%,#ffffff12 45%,#ffffff08 75%);background-size:240% 100%;animation:shimmer 1.35s linear infinite;border-radius:7px}.sk-line{height:13px;width:70%;margin-bottom:9px}.sk-line.short{width:40%}.sk-circle{width:42px;height:42px;border-radius:50%;flex:none}.sk-row{display:flex;align-items:flex-start;gap:14px;padding:13px 18px}.sk-text{flex:1;max-width:520px}.sk-rail{width:45px;height:45px;margin:9px auto;border-radius:15px}.sk-title{height:22px;width:130px;margin:15px 18px}.skeleton-page{padding:12px}.call-button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:40px;min-height:38px;border-radius:7px;color:#e0e2e7;background:#40434a;margin-left:4px;font-size:13px;font-weight:600;flex-shrink:0}.call-button .icon{width:18px;height:18px}.call-button.voice{background:#238c56;color:#fff}.call-button:hover{filter:brightness(1.15)}.friend-item .call-button{margin-left:5px}.topbar .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@keyframes shimmer{to{background-position:-240% 0}}@media(max-width:650px){.call-button span{display:none}.call-button{min-width:35px;padding:7px}.friend-item .call-button{margin-left:2px}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .call-panel{position:fixed;right:18px;bottom:72px;width:min(360px,calc(100vw - 36px));z-index:1200;background:#202225;border:1px solid #45474e;border-radius:14px;box-shadow:0 15px 60px #0009;padding:16px}.call-panel h3{margin:0 0 4px}.call-panel p{color:#b5bac1;margin:0 0 12px}.call-panel video{width:100%;max-height:210px;background:#111;border-radius:9px;object-fit:contain}.call-panel video.local{position:absolute;right:22px;bottom:72px;width:92px;height:70px;object-fit:cover}.call-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.call-actions button{padding:8px 12px;border-radius:7px;background:#41444b}.call-actions .accept{background:#238c56}.call-actions .end{background:#da373c}.message.optimistic{opacity:.55}.call-button{color:#b5bac1;padding:7px 10px;font-size:18px}.call-button:hover{background:#3e4148;color:white}.notification-button{padding:8px 12px;background:#5865f2;border-radius:6px;margin-top:10px;color:white}
@@ -649,7 +649,8 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .orbit-app .chat:has(#voice-stage .call-panel) .composer{min-height:clamp(46px,3.45vw,58px)}
  .orbit-app .chat:has(#voice-stage .call-panel) .composer .send{width:clamp(38px,3.15vw,52px);height:clamp(36px,3.05vw,51px)}
 }
-</style></head><body>
+</style>
+<link rel="stylesheet" href="/whatsapp.css"></head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
 <script>
 'use strict';
@@ -658,68 +659,87 @@ const paths={orbit:'<circle cx="12" cy="12" r="7.1" stroke-dasharray="33 13" tra
 paths.profile='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 16a2.5 2.5 0 0 1 5 0"/>';paths.invite='<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m4-12v8m-4-4h8"/>';paths.copy='<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>';paths.phone='<path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72l.54 3.37a2 2 0 0 1-.57 2.1L7.8 10.46a16 16 0 0 0 5.74 5.74l1.27-1.27a2 2 0 0 1 2.1-.57l3.37.54A2 2 0 0 1 22 16.9z"/>';paths.video='<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>';
 const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[n]||paths.chat)+'</svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const avatarIds=new Set();
+const avatarIds=new Set(),profileRevision=new Map();
 const readPrefs=()=>{try{return JSON.parse(localStorage.getItem('rc:appearance'))||{}}catch{return {}}};
 let preferences=readPrefs();
 const desktopChat=matchMedia('(min-width: 800px)');
+const interfaceMode=()=>preferences.interface==='discord'?'discord':'whatsapp';
+const messageLayout=()=>['split','stacked'].includes(preferences.align)?preferences.align:interfaceMode()==='whatsapp'?'split':'stacked';
+const contactName=person=>person?.nickname||person?.username||'Unknown user';
+const knownName=(id,fallback)=>state.friends.find(f=>f.id===id&&f.accepted)?.nickname||fallback;
+let waScreen='list',listFilter='all',listQuery='';
 const preferredLayout=()=>['compact','bubbles'].includes(preferences.style)?preferences.style:'adaptive';
-const safeStyle=()=>preferredLayout()==='adaptive'?(desktopChat.matches?'compact':'bubbles'):preferredLayout();
-desktopChat.addEventListener('change',()=>{if(user&&preferredLayout()==='adaptive')render()});
+const safeStyle=()=>interfaceMode()==='whatsapp'||messageLayout()==='split'?'bubbles':'compact';
+desktopChat.addEventListener('change',()=>{if(user)render()});
 const safeTheme=()=>['mint','dusk','night'].includes(preferences.theme)?preferences.theme:'night';
 const orbitAir=()=>preferences.desktop==='air';
 const safeDensity=()=>['dense','roomy'].includes(preferences.density)?preferences.density:'standard';
 function setPrefs(next){preferences=next;try{localStorage.setItem('rc:appearance',JSON.stringify(next))}catch{}}
 function syncAvatars(rows){for(const row of rows||[]){if(row.has_avatar)avatarIds.add(row.id);else avatarIds.delete(row.id)}}
-const av=(name,cls='',id='')=>'<div class="avatar '+cls+'" style="background:'+['#5865f2','#23a55a','#eb459e','#f0a135','#3a8bbb','#845ad0'][[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]+'">'+esc(String(name||'?')[0].toUpperCase())+(id&&avatarIds.has(id)?'<img loading="lazy" alt="" class="avatar-photo" src="/api/rest?avatar='+encodeURIComponent(id)+'" onerror="this.remove()">':'')+'</div>';
+const av=(name,cls='',id='')=>'<div class="avatar '+cls+'" style="background:'+['#5865f2','#23a55a','#eb459e','#f0a135','#3a8bbb','#845ad0'][[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]+'">'+esc(String(name||'?')[0].toUpperCase())+(id&&avatarIds.has(id)?'<img loading="lazy" alt="" class="avatar-photo" src="/api/rest?avatar='+encodeURIComponent(id)+(profileRevision.has(id)?'&amp;v='+profileRevision.get(id):'')+'" onerror="this.remove()">':'')+'</div>';
 const ib=(n,label,act,attrs='')=>'<button class="icon-button" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-act="'+act+'" '+attrs+'>'+icon(n)+'</button>';
 let user=null,state={friends:[],servers:[]},view={kind:'friends',id:null,name:'Friends'},tab='all',serverId=null,authMode='login',email='',filter='',pending=false,toastTimer,interval,chatKey='',chatVersion='',navOpen=false;
 async function api(action,data={}){const r=await fetch('/api/rest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),credentials:'same-origin'});let j;try{j=await r.json()}catch{throw new Error('The server is unavailable. Please try again.')}if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;throw e}return j}
 function notify(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4500)}
 function showError(msg){const box=document.getElementById('form-error');if(box){box.textContent=msg;box.hidden=false}else notify(msg)}
-function auth(mode=authMode){if(mode==='forgot'||mode==='reset'){recovery(mode);return}authMode=mode;const verify=mode==='verify',signup=mode==='signup';root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+icon('logo')+'</div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(verify?'Check your email':signup?'Create an account':'Welcome back!')+'</h1><p class="subtitle">'+(verify?'Enter the six-digit code sent to '+esc(email):signup?'Your new community starts here.':'We’re so excited to see you again!')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="authform">'+(signup?'<div class="field"><label for="username">Username <span>*</span></label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="your_username"></div>':'')+(verify?'<div class="field"><label for="code">Verification code <span>*</span></label><input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autofocus></div>':'<div class="field"><label for="email">Email <span>*</span></label><input id="email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div><div class="field"><label for="password">Password <span>*</span></label><input id="password" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" '+(signup?'minlength="8"':'')+' maxlength="128" required></div>')+'<button class="primary" type="submit">'+(verify?'Verify email':signup?'Create Account':'Log In')+'</button></form><div class="auth-footer">'+(verify?'<button class="link" data-act="resend">Resend code</button> · <button class="link" data-act="login">Back to login</button>':signup?'Already have an account? <button class="link" data-act="login">Log in</button>':'Need an account? <button class="link" data-act="signup">Register</button> · <button class="link" data-act="forgot">Forgot password?</button>')+'</div></section><aside class="auth-side"><div class="illustration"><div class="orb">'+icon('logo')+'</div><div class="bubble one"><i></i> Your people</div><div class="bubble two">'+icon('chat')+' Let’s talk!</div></div><h2>A place to belong.</h2><p>Hang out with friends, build communities and keep the conversation going.</p></aside></div></main>';document.getElementById('authform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;pending=true;const form=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;document.getElementById('form-error').hidden=true;try{if(!verify)email=String(form.get('email'));const r=await api(mode,{email,username:form.get('username'),password:form.get('password'),code:form.get('code')});if(r.user){user=r.user;await enter()}else if(r.verify){email=r.email;auth('verify')}}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}})}
+function auth(mode=authMode){if(mode==='forgot'||mode==='reset'){recovery(mode);return}authMode=mode;const verify=mode==='verify',signup=mode==='signup';root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+icon('logo')+'</div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(verify?'Check your email':signup?'Create an account':'Welcome back!')+'</h1><p class="subtitle">'+(verify?'Enter the six-digit code sent to '+esc(email):signup?'Start chatting with your friends.':'We’re so excited to see you again!')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="authform">'+(signup?'<div class="field"><label for="username">Username <span>*</span></label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="your_username"></div>':'')+(verify?'<div class="field"><label for="code">Verification code <span>*</span></label><input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autofocus></div>':'<div class="field"><label for="email">Email <span>*</span></label><input id="email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div><div class="field"><label for="password">Password <span>*</span></label><input id="password" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" '+(signup?'minlength="8"':'')+' maxlength="128" required></div>')+'<button class="primary" type="submit">'+(verify?'Verify email':signup?'Create Account':'Log In')+'</button></form><div class="auth-footer">'+(verify?'<button class="link" data-act="resend">Resend code</button> · <button class="link" data-act="login">Back to login</button>':signup?'Already have an account? <button class="link" data-act="login">Log in</button>':'Need an account? <button class="link" data-act="signup">Register</button> · <button class="link" data-act="forgot">Forgot password?</button>')+'</div></section><aside class="auth-side"><div class="illustration"><div class="orb">'+icon('logo')+'</div><div class="bubble one"><i></i> Your people</div><div class="bubble two">'+icon('chat')+' Let’s talk!</div></div><h2>A place to belong.</h2><p>Message friends, make a group, or catch up on a voice call.</p></aside></div></main>';document.getElementById('authform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;pending=true;const form=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;document.getElementById('form-error').hidden=true;try{if(!verify)email=String(form.get('email'));const r=await api(mode,{email,username:form.get('username'),password:form.get('password'),code:form.get('code')});if(r.user){user=r.user;await enter()}else if(r.verify){email=r.email;auth('verify')}}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}})}
 function recovery(mode){
 authMode=mode;const reset=mode==='reset';
 root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+icon('logo')+'</div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(reset?'Reset password':'Forgot password?')+'</h1><p class="subtitle">'+(reset?'If an eligible account exists, check your email for the reset code.':'Enter your account email to receive a reset code.')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="recoveryform"><div class="field"><label for="recovery-email">Email</label><input id="recovery-email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div>'+(reset?'<div class="field"><label>Six-digit code</label><input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div class="field"><label>New password</label><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div><div class="field"><label>Confirm password</label><input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>':'')+'<button class="primary" type="submit">'+(reset?'Reset password':'Send reset code')+'</button></form><div class="auth-footer"><button class="link" data-act="login">Back to login</button>'+(reset?' · <button class="link" data-act="forgot">Request another code</button>':'')+'</div></section></div></main>';
 document.getElementById('recoveryform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;const f=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');if(reset&&f.get('password')!==f.get('confirm')){showError('Passwords do not match.');return}pending=true;btn.disabled=true;email=String(f.get('email'));try{await api(mode,{email,code:f.get('code'),password:f.get('password')});if(reset){auth('login');notify('Password updated. Sign in with your new password.')}else recovery('reset')}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}});
 }
 const skeletonRows=(n=5)=>Array.from({length:n},(_,i)=>'<div class="sk-row"><div class="sk sk-circle"></div><div class="sk-text"><div class="sk sk-line short"></div><div class="sk sk-line" style="width:'+(55+i%3*15)+'%"></div></div></div>').join('');
-function appSkeleton(){root.innerHTML='<div class="app orbit-app orbit-loading" data-theme="night" data-style="compact" aria-busy="true" aria-label="Loading RestCord"><nav class="rail">'+Array.from({length:5},()=>'<div class="sk sk-rail"></div>').join('')+'</nav><aside class="sidebar"><div class="sidebar-top"><div class="sk sk-title"></div></div>'+skeletonRows(5)+'</aside><main class="main"><header class="topbar"><div class="sk sk-title"></div></header><div class="body"><section class="content"><div class="chat"><div class="messages">'+skeletonRows(7)+'</div><div class="sk sk-composer"></div></div></section><aside class="rightbar">'+skeletonRows(3)+'</aside></div></main></div>'}
+function appSkeleton(){document.body.dataset.interface=interfaceMode();root.innerHTML='<div class="app orbit-app orbit-loading" data-interface="'+interfaceMode()+'" data-theme="night" data-style="compact" aria-busy="true" aria-label="Loading RestCord"><div class="rc-launch"><div class="rc-launch-mark">'+icon('orbit')+'</div><strong>RestCord</strong><small>Opening your chats</small><span></span></div><nav class="rail">'+Array.from({length:5},()=>'<div class="sk sk-rail"></div>').join('')+'</nav><aside class="sidebar"><div class="sidebar-top"><div class="sk sk-title"></div></div>'+skeletonRows(5)+'</aside><main class="main"><header class="topbar"><div class="sk sk-title"></div></header><div class="body"><section class="content"><div class="chat"><div class="messages">'+skeletonRows(7)+'</div><div class="sk sk-composer"></div></div></section><aside class="rightbar">'+skeletonRows(3)+'</aside></div></main></div>'}
 const selectedServer=()=>state.servers.find(s=>s.id===serverId);
 function orbitRow(item,group=false){
- const cached=profileCache.get(item.id)?.profile;
- const name=group?item.name:(cached?.display_name||item.username);
+ const name=group?item.name:contactName(item);
  const key=group?'channel'+item.channels?.[0]?.id:'dm'+item.id;
  const last=conversationCache.get(key)?.at(-1);
- const meta=last?(last.body||last.media_name||'Attachment'):(group?'Group chat':'@'+item.username);
+ const meta=last?((last.sender===user.id?'You: ':'')+(last.body||last.media_name||'Attachment')):(group?'Group chat':item.nickname?'@'+item.username:'Direct message');
  const time=last?.created?new Date(last.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const selected=group?serverId===item.id:view.kind==='dm'&&view.id===item.id;
- return '<button type="button" class="row orbit-row '+(selected?'selected':'')+'" '+(selected?'aria-current="true" ':'')+'data-act="'+(group?'group':'dm')+'" data-id="'+esc(item.id)+'">'+(group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':av(item.username,'small',item.id))+'<span class="orbit-row-text"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></span>'+(time?'<time>'+esc(time)+'</time>':'')+'</button>';
+ return '<button type="button" class="row orbit-row '+(selected?'selected':'')+'" '+(selected?'aria-current="true" ':'')+'data-act="'+(group?'group':'dm')+'" data-id="'+esc(item.id)+'" data-search="'+esc((name+' '+(item.username||'')).toLowerCase())+'">'+(group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':av(item.username,'small',item.id))+'<span class="orbit-row-text"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></span>'+(time?'<time>'+esc(time)+'</time>':'')+'</button>';
 }
-function render(){if(!user)return;if(recording)stopVoice(true);for(const panel of document.querySelectorAll('#voice-stage > .call-panel'))document.body.append(panel);const server=selectedServer(),friends=state.friends.filter(f=>f.accepted),requests=state.friends.filter(f=>!f.accepted&&f.requester!==user.id).length;
+function waListTabs(){
+ return [['all','All'],['dm','Direct'],['group','Groups']].map(([id,label])=>'<button type="button" data-act="waFilter" data-id="'+id+'" aria-pressed="'+(listFilter===id)+'">'+label+'</button>').join('');
+}
+function applyWaFilter(){
+ const q=listQuery.trim().toLowerCase();
+ const list=document.querySelector('.side-scroll');if(!list)return;
+ let shown=0;
+ for(const r of list.querySelectorAll('.orbit-row')){r.hidden=(listFilter!=='all'&&r.dataset.act!==listFilter)||!r.dataset.search.includes(q);if(!r.hidden)shown++}
+ for(const heading of list.querySelectorAll('[data-list-section]'))heading.hidden=listFilter!=='all'&&listFilter!==heading.dataset.listSection;
+ const empty=list.querySelector('.wa-no-results');if(empty)empty.hidden=shown>0||(!q&&listFilter==='all');
+ document.querySelectorAll('[data-act=waFilter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===listFilter)));
+}
+function render(){if(!user)return;document.body.dataset.interface=interfaceMode();if(recording)stopVoice(true);for(const panel of document.querySelectorAll('#voice-stage > .call-panel'))document.body.append(panel);const server=selectedServer(),friends=state.friends.filter(f=>f.accepted),requests=state.friends.filter(f=>!f.accepted&&f.requester!==user.id).length;
 syncAvatars([user,...state.friends]);
  const group=view.kind==='channel',dm=view.kind==='dm',fpage=!group&&!dm,profile=dm?profileCache.get(view.id)?.profile:null;
- const label=profile?.display_name||view.name;
- root.innerHTML=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'}>
+ const label=dm?knownName(view.id,state.friends.find(f=>f.id===view.id)?.username||view.name):view.name;
+ const wa=interfaceMode()==='whatsapp',screen=fpage?waScreen:'chat';
+ root.innerHTML=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-interface="${interfaceMode()}" data-wa-screen="${screen}" data-message-layout="${messageLayout()}" data-conversation="${group?'group':dm?'dm':'none'}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${!wa&&orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'}>
  <nav class="rail" aria-label="RestCord navigation"><div class="orbit-dock">
- <button type="button" class="rail-button orbit-logo" data-act="home" aria-label="RestCord home">${icon('orbit')}</button>
+ <button type="button" class="rail-button orbit-logo" data-act="waChats" aria-label="RestCord home">${icon('orbit')}</button>
  <button type="button" class="rail-button" data-act="find" aria-label="Find a conversation" title="Find a conversation">${icon('home')}</button>
  <button type="button" class="rail-button ${fpage?'route-current':''}" data-act="home" aria-label="Friends" title="Friends">${icon('friends')}</button>
  <button type="button" class="rail-button add" data-act="groupDialog" aria-label="New group" title="New group">${icon('plus')}</button>
  </div></nav>
  <aside class="sidebar" aria-label="Conversations">
- <div class="sidebar-top"><strong class="orbit-title">${icon('orbit')}RestCord</strong>
+ <div class="sidebar-top">${wa?'<div class="wa-list-title"><div><span>RESTCORD</span><strong>Chats</strong></div>'+ib('plus','New chat','addTab')+ib('settings','Open settings','settings')+'</div>':''}<strong class="orbit-title">${icon('orbit')}RestCord</strong>
  <div class="orbit-air-tabs"><button type="button" data-act="find">${icon('chat')} Chats</button><button type="button" data-act="home">${icon('friends')} Friends</button><button type="button" data-act="groupDialog">${icon('plus')} Group</button></div>
- <button type="button" class="sidebar-search" data-act="find"><span>Search conversations</span>${icon('search')}<kbd>${navigator.platform?.startsWith('Mac')?'⌘':'Ctrl'} K</kbd></button></div>
+ ${wa?'<label class="wa-list-search">'+icon('search')+'<input id="wa-chat-search" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off" value="'+esc(listQuery)+'"></label><div class="wa-list-filters" aria-label="Filter conversations">'+waListTabs()+'</div>':'<button type="button" class="sidebar-search" data-act="find"><span>Search conversations</span>'+icon('search')+'<kbd>'+(navigator.platform?.startsWith('Mac')?'⌘':'Ctrl')+' K</kbd></button>'}</div>
  <div class="side-scroll">
- <div class="side-label"><span>Direct Messages</span>${ib('plus','Add a friend','addTab')}</div>
- ${friends.map(f=>orbitRow(f)).join('')||'<p class="group-hint">No direct messages yet</p>'}
- <div class="side-label"><span>Groups</span>${ib('plus','Create group','groupDialog')}</div>
- ${state.servers.map(g=>orbitRow(g,true)).join('')||'<p class="group-hint">No groups yet</p>'}
- </div><div class="orbit-account-wrap"><div id="orbit-voice-status"></div><div class="account">${av(user.username,'small',user.id)}<div class="account-text"><strong>${esc(user.username)}</strong><small>RestCord account</small></div>${ib('settings','Open settings','settings')}${ib('logout','Log out','logout')}</div></div>
+ <div class="side-label" data-list-section="dm"><span>${wa?'People':'Direct Messages'}</span>${ib('plus','Add a friend','addTab')}</div>
+ ${friends.map(f=>orbitRow(f)).join('')||'<p class="group-hint" data-list-section="dm">No direct messages yet</p>'}
+ <div class="side-label" data-list-section="group"><span>Groups</span>${ib('plus','Create group','groupDialog')}</div>
+ ${state.servers.map(g=>orbitRow(g,true)).join('')||'<p class="group-hint" data-list-section="group">No groups yet</p>'}
+ ${wa?'<p class="group-hint wa-no-results" hidden>No matching conversations.</p>':''}</div><div class="orbit-account-wrap"><div id="orbit-voice-status"></div><div class="account">${av(user.username,'small',user.id)}<div class="account-text"><strong>${esc(user.username)}</strong><small>RestCord account</small></div>${ib('settings','Open settings','settings')}${ib('logout','Log out','logout')}</div></div>
  </aside>
+ ${wa?'<nav class="wa-mobile-nav" aria-label="RestCord navigation">'+[['waChats','chat','Chats',screen==='list'&&listFilter!=='group'],['waGroups','friends','Groups',screen==='list'&&listFilter==='group'],['home','invite','Friends',screen==='friends'],['settings','settings','Settings',false]].map(([act,glyph,text,active])=>'<button type="button" data-act="'+act+'" aria-current="'+(active?'page':'false')+'">'+icon(glyph)+'<span>'+text+'</span></button>').join('')+'</nav>':''}
  <main class="main"><header class="topbar">
+ ${wa?ib('back','Back to chats','waChats').replace('class="icon-button"','class="icon-button wa-back"'):''}
  ${ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')}
- <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(view.name,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?'Direct message':'Your connections'}</small></span></div>
+ <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(label,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?'Direct message':'Your connections'}</small></span></div>
  ${fpage?`<div class="separator"></div><div class="tabs">${[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
  ${dm?`<button type="button" class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">${icon('phone')}<span>Call</span></button>`:`<button type="button" class="call-button voice" id="group-voice-button" data-act="groupVoice" title="Group voice" aria-label="Start group call">${icon('phone')}<span>Voice call</span></button>`}
  ${group&&server?.owner===user.id?ib('invite','Add group members','groupAdd'):''}
@@ -727,19 +747,30 @@ syncAvatars([user,...state.friends]);
  <button type="button" class="icon-button split-toolbar" data-act="toggleDetails" title="Conversation details" aria-label="Toggle side panel" aria-pressed="${preferences.hideDetails===false}">${icon(group?'friends':'profile')}</button>
  ${ib('more',group?'Group details':'Conversation profile',group?'groupInfo':'conversationInfo')}`}
  </header><div class="body"><section class="content" id="content"></section><aside class="rightbar" id="rightbar" aria-label="Conversation details"></aside></div></main></div>`;
-if(view.kind==='friends')renderFriends();else renderChat();placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
+if(wa){
+ const field=document.getElementById('wa-chat-search');
+ field?.addEventListener('input',()=>{listQuery=field.value;applyWaFilter()});applyWaFilter();
+}
+if(view.kind==='friends'){
+ if(wa&&screen==='list')renderWaHome();else renderFriends();
+}else renderChat();placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
+function renderWaHome(){
+ const c=document.getElementById('content');if(!c)return;
+ c.innerHTML='<section class="wa-home"><span class="wa-home-mark">'+icon('orbit')+'</span><small>RESTCORD CHATS</small><h1>Pick up a conversation</h1><p>Open a chat from the list, add a friend by username, or make a group for your people.</p><div><button type="button" class="primary" data-act="addTab">'+icon('invite')+' Add a friend</button><button type="button" class="secondary" data-act="groupDialog">'+icon('plus')+' New group</button></div></section>';
+}
 function renderFriends(){
  const c=document.getElementById('content');if(!c)return;
  const pendingTab=tab==='pending',adding=tab==='add';
  const pool=state.friends.filter(f=>pendingTab?!f.accepted:f.accepted);
  const query=filter.trim().toLowerCase();
- const list=pool.filter(f=>f.username.toLowerCase().includes(query));
+ const matches=(f,q)=>[f.username,f.nickname].some(v=>String(v||'').toLowerCase().includes(q));
+ const list=pool.filter(f=>matches(f,query));
  const empty=(glyph,title,desc,action='')=>'<div class="orbit-friends-empty"><span class="orbit-entry-icon">'+icon(glyph)+'</span><h3>'+title+'</h3><p>'+desc+'</p>'+action+'</div>';
  const invite='<button class="primary" type="button" data-act="addTab">'+icon('invite')+' Add a friend</button>';
  function row(f){
   const id=esc(f.id),incoming=!f.accepted&&f.requester!==user.id;
   const controls=f.accepted?ib('chat','Message','dm','data-id="'+id+'"')+ib('phone','Voice call','voiceCall','data-id="'+id+'"'):incoming?ib('check','Accept request','accept','data-id="'+id+'"'):'';
-  return '<div class="friend-item orbit-friend">'+av(f.username,'',f.id)+'<div class="meta"><strong>'+esc(f.username)+'</strong><small>'+(f.accepted?'@'+esc(f.username):incoming?'Incoming request':'Outgoing request')+'</small></div><div class="orbit-friend-tools">'+controls+ib(f.accepted?'more':'close',f.accepted?'Manage friendship':incoming?'Decline request':'Cancel request','remove','data-id="'+id+'"')+'</div></div>';
+  return '<div class="friend-item orbit-friend">'+av(f.username,'',f.id)+'<div class="meta"><strong>'+esc(contactName(f))+'</strong><small>'+(f.accepted?'@'+esc(f.username):incoming?'Incoming request':'Outgoing request')+'</small></div><div class="orbit-friend-tools">'+controls+ib(f.accepted?'more':'close',f.accepted?'Manage friendship':incoming?'Decline request':'Cancel request','remove','data-id="'+id+'"')+'</div></div>';
  }
  c.innerHTML='<div class="friend-page orbit-friends">'+(adding?'<section class="orbit-invite"><span class="orbit-entry-icon">'+icon('invite')+'</span><div><h2>Add a friend</h2><p>Use their exact RestCord username to send a request.</p></div><form id="friendform" class="add-input"><label for="invite-username">RestCord username</label><div class="orbit-invite-fields"><input id="invite-username" name="username" aria-label="Username" placeholder="e.g. yourfriend" required maxlength="24" autocomplete="off" spellcheck="false"><button class="primary">Send Friend Request</button></div><div id="friend-status" role="status"></div></form></section>':'<section class="orbit-directory"><div class="orbit-directory-heading"><div><h2>'+(pendingTab?'Requests':'All friends')+'</h2><p>'+(pendingTab?'Manage incoming and outgoing requests.':'Message or call the people you’ve added.')+'</p></div><span class="orbit-directory-count" aria-label="'+pool.length+' total">'+pool.length+'</span></div><div class="orbit-friends-search">'+icon('search')+'<input class="search" type="search" id="friend-search" placeholder="'+(pendingTab?'Search requests':'Search friends')+'" aria-label="Search friends" value="'+esc(filter)+'" autocomplete="off"></div><div id="friend-list">'+(list.length?list.map(row).join(''):query?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite))+'</div></section>')+'</div>';
  const f=document.getElementById('friendform');
@@ -754,7 +785,7 @@ function renderFriends(){
  if(search)search.addEventListener('input',e=>{
   filter=e.target.value;
   const pos=e.target.selectionStart;
-  document.getElementById('friend-list').innerHTML=pool.filter(f=>f.username.toLowerCase().includes(filter.trim().toLowerCase())).map(row).join('')||
+  document.getElementById('friend-list').innerHTML=pool.filter(f=>matches(f,filter.trim().toLowerCase())).map(row).join('')||
     (filter.trim()?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite));
   if(pos!==null)try{search.setSelectionRange(pos,pos)}catch{}
  });
@@ -779,9 +810,9 @@ const profileCache=new Map();let selfProfile=null;
 const presenceNames={online:'Available',away:'Away',dnd:'Do not disturb',offline:'Offline',invisible:'Invisible'};
 const validAccent=value=>/^#[0-9a-f]{6}$/i.test(value||'')?value:'#6664d9';
 function profileCard(p,full=false){
- const name=esc(p.display_name||p.username),handle=esc(p.username),bio=String(p.bio||'').trim(),date=p.created?new Date(p.created):null;
+ const name=esc(p.id===user?.id?(p.display_name||p.username):knownName(p.id,p.username)),handle=esc(p.username),bio=String(p.bio||'').trim(),date=p.created?new Date(p.created):null;
  const joined=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
- return '<article class="rc-profile"><div class="profile-banner" style="--profile-accent:'+validAccent(p.accent)+'"></div><div class="profile-content"><div class="profile-avatar">'+av(p.username,'big',p.id)+(presenceNames[p.presence]?'<span class="presence presence-'+p.presence+'" title="'+presenceNames[p.presence]+'"></span>':'')+'</div><h3>'+name+'</h3><div class="profile-handle">@'+handle+'</div>'+(presenceNames[p.presence]?'<div class="profile-status">'+esc(presenceNames[p.presence])+'</div>':'')+(bio?'<div class="profile-field"><strong>About me</strong><p>'+esc(bio)+'</p></div>':'')+(joined?'<div class="profile-field"><strong>Member since</strong><p>'+esc(joined)+'</p></div>':'')+(full?'':'<button class="secondary profile-open" type="button" data-act="viewProfile" data-id="'+esc(p.id)+'">View profile</button>')+'</div></article>';
+ return '<article class="rc-profile"><div class="profile-banner" style="--profile-accent:'+validAccent(p.accent)+'">'+(p.has_banner?'<img alt="" src="/api/rest?banner='+encodeURIComponent(p.id)+(profileRevision.has(p.id)?'&amp;v='+profileRevision.get(p.id):'')+'" onerror="this.remove()">':'')+'</div><div class="profile-content"><div class="profile-avatar">'+av(p.username,'big',p.id)+(presenceNames[p.presence]?'<span class="presence presence-'+p.presence+'" title="'+presenceNames[p.presence]+'"></span>':'')+'</div><h3>'+name+'</h3><div class="profile-handle">@'+handle+'</div>'+(presenceNames[p.presence]?'<div class="profile-status">'+esc(presenceNames[p.presence])+'</div>':'')+(bio?'<div class="profile-field"><strong>About me</strong><p>'+esc(bio)+'</p></div>':'')+(joined?'<div class="profile-field"><strong>Member since</strong><p>'+esc(joined)+'</p></div>':'')+(full?'':'<button class="secondary profile-open" type="button" data-act="viewProfile" data-id="'+esc(p.id)+'">View profile</button>')+'</div></article>';
 }
 async function getProfile(id,refresh=false){
  const cached=profileCache.get(id);if(!refresh&&cached&&Date.now()-cached.time<60000)return cached.profile;
@@ -789,7 +820,14 @@ async function getProfile(id,refresh=false){
  syncAvatars([profile]);profileCache.set(id,{profile,time:Date.now()});if(profileCache.size>40)profileCache.delete(profileCache.keys().next().value);return profile;
 }
 async function openProfile(id){
- const p=await getProfile(id,true);dialog(p.display_name||p.username,'RestCord profile',profileCard(p,true),null,null);
+ const p=await getProfile(id,true),saved=state.friends.find(f=>f.id===id&&f.accepted);
+ dialog(knownName(p.id,p.username),'RestCord profile',profileCard(p,true)+(saved?'<button type="button" class="secondary profile-nickname" data-act="nickname" data-id="'+esc(id)+'">'+icon('profile')+' Save contact name</button>':''),null,null);
+}
+function editNickname(id){
+ const f=state.friends.find(f=>f.id===id&&f.accepted);if(!f)return;
+ dialog('Save contact name','Only you can see this name. Leave it blank to show @'+f.username+'.','<label class="field">Contact name<input name="nickname" maxlength="32" value="'+esc(f.nickname||'')+'" placeholder="'+esc(f.username)+'"></label>','Save name',async data=>{
+  const j=await api('setNickname',{id,nickname:data.get('nickname')});f.nickname=j.nickname;render();notify(j.nickname?'Contact name saved.':'Showing the original username.');
+ });
 }
 function updateAccountProfile(p){
  const name=document.querySelector('.account-text strong'),status=document.querySelector('.account-text small');
@@ -811,9 +849,9 @@ function renderRight(){
  const id=view.id;
  if(view.kind==='dm'){
   const fallback={id,username:view.name},cached=profileCache.get(id)?.profile;
-  const fill=p=>{r.innerHTML=orbitDetailHead(p.display_name||p.username,'Direct message')+profileCard(p)+'<section id="orbit-shared"></section>';orbitShared(conversationCache.get('dm'+id)||[])};
+  const fill=p=>{r.innerHTML=orbitDetailHead(knownName(p.id,p.username),'Direct message')+profileCard(p)+'<section id="orbit-shared"></section>';orbitShared(conversationCache.get('dm'+id)||[])};
   fill(cached||fallback);
-  getProfile(id).then(p=>{if(view.kind!=='dm'||view.id!==id||!r.isConnected)return;fill(p);const info=document.getElementById('orbit-room-info');if(info&&presenceNames[p.presence])info.textContent=presenceNames[p.presence];const name=document.querySelector('.orbit-room-name strong');if(name)name.textContent=p.display_name||p.username}).catch(()=>{});
+  getProfile(id).then(p=>{if(view.kind!=='dm'||view.id!==id||!r.isConnected)return;fill(p);const info=document.getElementById('orbit-room-info');if(info&&presenceNames[p.presence])info.textContent=presenceNames[p.presence];const name=document.querySelector('.orbit-room-name strong');if(name)name.textContent=knownName(p.id,p.username);const avatar=document.querySelector('.orbit-room-name')?.parentElement?.querySelector('.avatar');if(avatar&&p.has_avatar&&!avatar.querySelector('img'))avatar.outerHTML=av(p.username,'small',p.id)}).catch(()=>{});
  }else{
   const sid=serverId,owner=selectedServer()?.owner===user.id;
   r.innerHTML=orbitDetailHead(view.name,'Group chat')+'<section class="orbit-people"><h3>'+icon('friends')+' Members</h3><div id="members">'+skeletonRows(3)+'</div>'+(owner?'<button type="button" class="secondary group-add" data-act="groupAdd">'+icon('invite')+' Add people</button>':'')+'</section><section id="orbit-shared"></section>';
@@ -822,7 +860,7 @@ function renderRight(){
    if(serverId!==sid||!r.isConnected)return;
    r.querySelector('.orbit-detail-head small').textContent=j.members.length+' members';
    const info=document.getElementById('orbit-room-info');if(info)info.textContent=j.members.length+' members';
-   r.querySelector('#members').innerHTML=j.members.map(m=>'<button class="row member-item" type="button" data-act="viewProfile" data-id="'+esc(m.id)+'">'+av(m.username,'small',m.id)+'<span>'+esc(m.username)+'</span></button>').join('');
+   r.querySelector('#members').innerHTML=j.members.map(m=>'<button class="row member-item" type="button" data-act="viewProfile" data-id="'+esc(m.id)+'">'+av(m.username,'small',m.id)+'<span>'+esc(knownName(m.id,m.username))+'</span></button>').join('');
   }).catch(()=>{const members=r.querySelector('#members');if(members)members.textContent='Could not load members.'});
  }
 }
@@ -830,6 +868,35 @@ const mediaLimit=2*1024*1024,pendingFiles=new Map();
 const imageTypes=['image/jpeg','image/png','image/webp'];
 const audioTypes=['audio/webm','audio/ogg','audio/mp4'];
 function attachmentOf(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({mime:file.type.split(';')[0],name:file.name,data:String(r.result).split(',')[1]});r.onerror=()=>reject(Error('Could not read the file.'));r.readAsDataURL(file)})}
+const profileImageLimit=5_000_000;
+async function profileAttachment(file,kind){
+ if(!file?.size)return null;
+ if(file.size>profileImageLimit||!imageTypes.includes(file.type))throw Error('Choose a JPG, PNG or WebP image up to 5 MB.');
+ const url=URL.createObjectURL(file);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  if(!im.naturalWidth||!im.naturalHeight)throw Error('This image could not be opened.');
+  const big=kind==='banner',scale=Math.min(1,(big?1600:768)/Math.max(im.naturalWidth,im.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image processing is unavailable.');
+  ctx.drawImage(im,0,0,canvas.width,canvas.height);
+  for(const quality of [.88,.74,.57]){
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+   if(blob?.size&&blob.size<=mediaLimit)return attachmentOf(new File([blob],kind+(blob.type==='image/png'?'.png':'.webp'),{type:blob.type}));
+  }
+  throw Error('Could not optimize this image. Try a smaller one.');
+ }catch(e){if(e.message==='Could not optimize this image. Try a smaller one.')throw e;throw Error('This image could not be prepared. Try a valid JPG, PNG or WebP.')}
+ finally{URL.revokeObjectURL(url)}
+}
+async function removeProfileMedia(kind){
+ const id=user.id;await api(kind==='banner'?'setBanner':'setAvatar',{remove:true});
+ profileRevision.set(id,Date.now());if(kind==='avatar'){user.has_avatar=false;avatarIds.delete(id)}else user.has_banner=false;
+ selfProfile=await getProfile(id,true);render();await settingsDialog('profile');notify(kind==='banner'?'Banner removed.':'Profile photo removed.');
+}
+function interfaceOptions(name='interface'){
+ return '<div class="interface-options">'+[['whatsapp','WhatsApp style','Avatar-first chats · split bubbles','chat'],['discord','Discord style','Workspace rail · compact feed','orbit']].map(([mode,title,sub,glyph])=>'<label class="interface-option"><input type="radio" name="'+name+'" value="'+mode+'" '+(interfaceMode()===mode?'checked':'')+'><span class="interface-glyph">'+icon(glyph)+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span></label>').join('')+'</div>';
+}
 async function settingsDialog(section='profile'){
  const id=user.id;
  const profile=await getProfile(id).catch(()=>({id,username:user.username}));
@@ -837,38 +904,55 @@ async function settingsDialog(section='profile'){
  const tabIcons={profile:'friends',appearance:'chat',voice:'phone',notifications:'mail',account:'settings'};
  const tabs=[['profile','My profile'],['appearance','Appearance'],['voice','Voice'],['notifications','Notifications'],['account','My account']];
  const selected=tabs.find(([k])=>k===section)?.[1]||'My profile';
- const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Make this device’s workspace feel right for you.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Review your username and account details.'};
+ const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Make this device’s workspace feel right for you.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Manage your username and account details.'};
  const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+tabs.map(([key,label])=>'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'">'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
  const choice=(name,value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
  const panels={
-  profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div><label class="field">Profile photo <small>JPG, PNG or WebP · up to 384 KiB</small><input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(profile.has_avatar?'<button type="button" class="secondary" data-act="removeAvatar">Remove photo</button>':''),
-  appearance:'<div class="appearance"><label>Chat layout<select name="style">'+[['adaptive','Classic desktop · bubbles on phone'],['compact','Classic feed on all devices'],['bubbles','Chat bubbles on all devices']].map(([v,l])=>choice('style',v,l,preferredLayout())).join('')+'</select></label><label>Chat theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label><label>Desktop navigation<select name="desktop">'+[['core','Orbit Core · separate icon rail'],['air','Orbit Air · combined sidebar']].map(([v,l])=>choice('desktop',v,l,orbitAir()?'air':'core')).join('')+'</select></label><label>Desktop spacing<select name="density">'+[['standard','Default'],['dense','Compact'],['roomy','Spacious']].map(([v,l])=>choice('density',v,l,safeDensity())).join('')+'</select></label></div><p class="muted">Appearance is saved on this device. Desktop spacing does not change your mobile chat.</p>',
+  profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><div class="profile-media-grid">'+[['avatar','Profile photo',profile.has_avatar],['banner','Profile banner',profile.has_banner]].map(([kind,label,exists])=>'<div class="profile-media-control"><label class="field">'+label+' <small>JPG, PNG or WebP · up to 5 MB</small><input name="'+kind+'" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(exists?'<button type="button" class="secondary" data-act="removeProfileMedia" data-id="'+kind+'">Remove '+(kind==='avatar'?'photo':'banner')+'</button>':'')+'</div>').join('')+'</div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div>',
+  appearance:'<section class="settings-choice"><h4>Interface</h4><p>Switch layouts anytime. Both show the same chats and groups.</p>'+interfaceOptions()+'</section><div class="appearance wa-settings-select"><label>Message alignment<select name="align">'+[['split','Split · received left, sent right'],['stacked','Same side · all messages on the left']].map(([v,l])=>choice('align',v,l,messageLayout())).join('')+'</select></label><label>Chat theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label><label>Discord sidebar<select name="desktop">'+[['core','Separate icon rail'],['air','Combined sidebar']].map(([v,l])=>choice('desktop',v,l,orbitAir()?'air':'core')).join('')+'</select></label><label>Desktop spacing<select name="density">'+[['standard','Default'],['dense','Compact'],['roomy','Spacious']].map(([v,l])=>choice('density',v,l,safeDensity())).join('')+'</select></label></div><p class="muted wa-setting-hint">Appearance is saved on this device. Profile and contact names follow your account.</p>',
   voice:'<label class="setting-check"><input name="noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Reduce background noise</label><p class="muted">RestCord uses your browser’s microphone permission and default input. Calls are audio only.</p>',
   notifications:'<p class="muted">Browser permission: <strong>'+esc(window.Notification?.permission||'unavailable')+'</strong>. Push is managed per device.</p><div class="settings-actions"><button type="button" class="primary" data-act="enablePush">Enable push</button><button type="button" class="secondary" data-act="disablePush">Disable push</button></div>',
-  account:'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div><div class="profile-field"><strong>Unique username</strong><p>@'+esc(user.username)+'</p></div><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
+  account:'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div><label class="field">Username<input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(user.username)+'"><small>3–24 letters, numbers, underscores or dots. Previous usernames stay reserved for you. Enter one here to switch back.</small></label><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
  };
- const editable=['profile','appearance','voice'].includes(section);
+ const editable=['profile','appearance','voice','account'].includes(section);
  dialog('Settings','',sidebar+'<div class="settings-pane" data-settings-page="'+esc(section)+'"><header class="orbit-settings-heading"><h3>'+selected+'</h3><p>'+descriptions[section]+'</p></header>'+panels[section]+'</div>',editable?'Save settings':null,async data=>{
   if(section==='profile'){
-   const file=data.get('avatar');
-   if(file?.size&&(!imageTypes.includes(file.type)||file.size>384*1024))throw Error('Choose JPG, PNG or WebP up to 384 KiB.');
+   const [avatar,banner]=await Promise.all([profileAttachment(data.get('avatar'),'avatar'),profileAttachment(data.get('banner'),'banner')]);
+   if(avatar){await api('setAvatar',{attachment:avatar});user.has_avatar=true;avatarIds.add(id);profileRevision.set(id,Date.now())}
+   if(banner){await api('setBanner',{attachment:banner});user.has_banner=true;profileRevision.set(id,Date.now())}
    await api('saveProfile',{name:data.get('display'),bio:data.get('bio'),presence:data.get('presence'),accent:data.get('accent')});
-   if(file?.size){await api('setAvatar',{attachment:await attachmentOf(file)});user.has_avatar=true;}
    selfProfile=await getProfile(id,true);
-  }else if(section==='appearance')setPrefs({...preferences,style:data.get('style'),theme:data.get('theme'),density:data.get('density'),desktop:data.get('desktop')});
+  }else if(section==='account'){
+   const next=String(data.get('username')||'').trim().toLowerCase();
+   if(next!==user.username){const changed=await api('setUsername',{username:next});user.username=changed.username;selfProfile=await getProfile(id,true)}
+  }else if(section==='appearance')setPrefs({...preferences,interface:data.get('interface'),align:data.get('align'),theme:data.get('theme'),density:data.get('density'),desktop:data.get('desktop')});
   else if(section==='voice')setPrefs({...preferences,noise:data.get('noise')==='on'});
   render();notify('Settings saved.');
  });
  const settings=modal.querySelector('.dialog');settings.classList.add('settings-dialog');modal.classList.add('settings-workspace','orbit-settings');
  settings.insertAdjacentHTML('afterbegin','<button type="button" class="settings-exit" data-act="closeModal" aria-label="Close settings">'+icon('close')+'<small>ESC</small></button>');
  settings.querySelector('.settings-exit').focus({preventScroll:true});
+ if(section==='appearance'){
+  modal.querySelector('#dialogform').addEventListener('change',e=>{
+   if(e.target.name==='interface')modal.querySelector('[name=align]').value=e.target.value==='whatsapp'?'split':'stacked';
+  });
+ }
 
  if(section==='profile'){
   const form=modal.querySelector('#dialogform'),preview=form.querySelector('[data-profile-preview]');
   form.addEventListener('input',e=>{
-   if(!['display','bio','presence','accent'].includes(e.target.name))return;
+   if(!['display','bio','presence','accent','avatar','banner'].includes(e.target.name))return;
    const values=new FormData(form);
    preview.innerHTML=profileCard({...profile,display_name:values.get('display'),bio:values.get('bio'),presence:values.get('presence'),accent:values.get('accent')},true);
+   for(const kind of ['avatar','banner']){
+    const file=values.get(kind);if(!file?.size)continue;
+    if(file.size>profileImageLimit||!imageTypes.includes(file.type)){notify('Choose a JPG, PNG or WebP image up to 5 MB.');continue}
+    const node=preview.querySelector(kind==='avatar'?'.profile-avatar .avatar':'.profile-banner');
+    if(!node)continue;
+    const u=URL.createObjectURL(file),im=document.createElement('img');
+    im.alt='';if(kind==='avatar')im.className='avatar-photo';im.onload=im.onerror=()=>URL.revokeObjectURL(u);
+    node.querySelector('img')?.remove();node.append(im);im.src=u;
+   }
   });
  }
 
@@ -903,7 +987,7 @@ function renderChat(){
   e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key),btn=f.querySelector('.send');if((!body&&!file)||btn.disabled)return;
   btn.disabled=true;composer.value='';saveDraft(key,'');
   const el=document.getElementById('messages'),pending=document.createElement('article');
-  pending.className='message optimistic is-own';pending.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
+  pending.className='message optimistic is-own mine';pending.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
   el.append(pending);el.scrollTop=el.scrollHeight;
   try{await api('send',{...target,body,...(file?{attachment:await attachmentOf(file)}:{})});if(pendingFiles.get(key)===file)pendingFiles.delete(key);if(f.isConnected)syncFile();}
   catch(err){if(!drafts.has(key))saveDraft(key,body);if(f.isConnected&&!composer.value)composer.value=drafts.get(key)||'';notify(err.message);}
@@ -947,12 +1031,12 @@ async function recordVoice(button,addFile){
 let chatCache=[],chatCacheKey='',signalCursor='0',signalQueue=Promise.resolve(),conversationCache=new Map(),drafts=new Map(),olderByChat=new Map(),olderPending=new Set();
 function saveDraft(key,text){if(text){drafts.set(key,text);if(drafts.size>24)drafts.delete(drafts.keys().next().value)}else drafts.delete(key)}
 function openJump(){
- const people=state.friends.filter(f=>f.accepted).map(f=>({id:f.id,kind:'dm',name:f.username}));
+ const people=state.friends.filter(f=>f.accepted).map(f=>({id:f.id,kind:'dm',name:contactName(f),username:f.username}));
  const items=[...state.servers.map(g=>({id:g.id,kind:'group',name:g.name})),...people];
  dialog('Jump to conversation','Search your groups and direct messages.','<input class="jump-input" aria-label="Find a conversation" type="search" autocomplete="off" placeholder="Search by name"><div class="jump-results"></div>',null,null);
  const input=modal.querySelector('.jump-input'),results=modal.querySelector('.jump-results');
  function fill(){
-  const q=input.value.trim().toLowerCase(), matches=items.filter(x=>x.name.toLowerCase().includes(q));
+  const q=input.value.trim().toLowerCase(), matches=items.filter(x=>x.name.toLowerCase().includes(q)||x.username?.toLowerCase().includes(q));
   results.innerHTML=matches.length?matches.map(x=>'<button type="button" class="row jump-entry" data-id="'+esc(x.id)+'" data-kind="'+x.kind+'">'+(x.kind==='group'?icon('friends'):av(x.name,'small',x.id))+'<span>'+esc(x.name)+'</span><small>'+(x.kind==='group'?'Group':'Direct message')+'</small></button>').join(''):'<p class="muted">No matching conversations.</p>';
  }
  results.onclick=e=>{const b=e.target.closest('.jump-entry');if(!b)return;modal.hidden=true;if(b.dataset.kind==='group')chooseServer(b.dataset.id);else{const f=state.friends.find(x=>x.id===b.dataset.id&&x.accepted);if(!f)return;serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}};
@@ -1011,29 +1095,37 @@ function paintMessages(messages,force=false){
   const d=new Date(m.created),day=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}),time=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),sameDay=day===prevDay;
   const divider=sameDay?'':'<div class="date-divider"><span>'+esc(day)+'</span></div>';
   const own=m.sender===user.id||(!m.sender&&m.username===user.username);
+  const name=own?user.username:knownName(m.sender,m.username);
   const grouped=safeStyle()==='compact'&&sameDay&&m.username===prevAuthor&&d.getTime()-prevTime<=300000&&d.getTime()>=prevTime;
   prevDay=day;prevAuthor=m.username;prevTime=d.getTime();
-  return divider+'<article class="message'+(grouped?' is-grouped':'')+(own?' is-own':'')+'" aria-label="'+esc(m.username+', '+time)+'">'+(grouped?'':av(m.username,'big',m.sender))+'<div class="message-data">'+(grouped?'':'<div class="message-meta"><strong>'+esc(m.username)+'</strong><time>'+esc(time)+'</time></div>')+(m.body?'<p>'+esc(m.body)+'</p>':'')+attachmentMarkup(m)+'</div>'+(m.body?'<div class="message-tools">'+ib('copy','Copy message text','copyMessage')+'</div>':'')+'</article>';
+  return divider+'<article class="message'+(grouped?' is-grouped':'')+(own?' is-own mine':'')+'" aria-label="'+esc(name+', '+time)+'">'+(grouped?'':av(m.username,'big',m.sender))+'<div class="message-data">'+(grouped?'':'<div class="message-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>')+(m.body?'<p>'+esc(m.body)+'</p>':'')+attachmentMarkup(m)+'</div>'+(m.body?'<div class="message-tools">'+ib('copy','Copy message text','copyMessage')+'</div>':'')+'</article>';
  }).join('');
  for(const fresh of el.querySelectorAll('.voice-note')){const old=notes.get(fresh.dataset.note);if(old)fresh.replaceWith(old)}
  wireVoiceNotes(el);orbitShared(messages);const latest=messages.at(-1);
  if(latest){const row=[...document.querySelectorAll('.orbit-row.selected')].find(e=>e.dataset.act===(view.kind==='channel'?'group':'dm'));
-  if(row){row.querySelector('small').textContent=latest.body||latest.media_name||'Attachment';const time=row.querySelector('time')||row.appendChild(document.createElement('time'));time.textContent=new Date(latest.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
+  if(row){row.querySelector('small').textContent=(latest.sender===user.id?'You: ':'')+(latest.body||latest.media_name||'Attachment');const time=row.querySelector('time')||row.appendChild(document.createElement('time'));time.textContent=new Date(latest.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
  }
  if(pending)el.append(pending);
  el.scrollTop=scroll?el.scrollHeight:oldTop;
 }
 async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null}if(view.kind==='friends'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else if(view.kind!=='friends'&&!document.getElementById('messageform')?.elements.body.value)render()}}
-async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
-function goHome(t='all'){serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
+async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);else maybeInterfaceHint();let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
+function goHome(t='all'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
+function goChats(){waScreen='list';serverId=null;view={kind:'friends',name:'Chats'};tab='all';filter='';navOpen=false;render()}
 function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c)view={kind:'channel',id:c.id,name:s.name};else view={kind:'friends',name:'Friends'};render()}
 function dialog(title,desc,body,submit,callback){modal.hidden=false;modal.className='dialog-backdrop';modal.innerHTML='<section class="dialog" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><form id="dialogform">'+body+'<div id="dialog-error" class="error" hidden></div><div class="dialog-actions"><button class="secondary" type="button" data-act="closeModal">Cancel</button>'+(submit?'<button class="primary" type="submit">'+esc(submit)+'</button>':'')+'</div></form></section>';modal.querySelector('input')?.focus();modal.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(!callback)return;const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{await callback(new FormData(e.currentTarget));modal.hidden=true}catch(err){const box=document.getElementById('dialog-error');box.hidden=false;box.textContent=err.message}finally{btn.disabled=false}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;try{
 if(a==='login'||a==='signup'||a==='forgot'||a==='reset'){auth(a);return}if(a==='resend'){b.disabled=true;try{await api('resend',{email});notify('If the account is awaiting verification, a new code was sent.')}finally{b.disabled=false}return}if(a==='closeModal'){modal.hidden=true;return}if(!user)return;
+if(a==='waChats'){listFilter='all';goChats();return}
+if(a==='waGroups'){listFilter='group';goChats();return}
+if(a==='waFilter'){listFilter=id;applyWaFilter();return}
+if(a==='nickname'){editNickname(id);return}
+if(a==='removeProfileMedia'){await removeProfileMedia(id);return}
+if(a==='voiceMinimize'||a==='voiceExpand'){const c=groupCall||call;if(c){c.minimized=a==='voiceMinimize';placeCallPanels();if(c.minimized)document.querySelector('.wa-call-restore')?.focus({preventScroll:true});else document.querySelector('.call-panel:not([data-minimized]) .wa-call-minimize')?.focus({preventScroll:true})}return}
 if(a==='focusComposer'){document.querySelector('#messageform input[name=body]')?.focus();return}
 if(a==='voiceMic'){const c=groupCall||call;if(c)toggleCallMic(c);return}
 if(a==='voiceExit'){if(groupCall)await leaveGroupCall();else if(call?.host)await endCall();else if(call?.paused||call?.failed)await endCall('leave',false);else if(call)await pauseCall(call,true);return}
-if(a==='voiceJump'){if(groupCall)chooseServer(groupCall.id);else if(call&&state.friends.some(f=>f.id===call.peer&&f.accepted)){serverId=null;view={kind:'dm',id:call.peer,name:call.name};navOpen=false;render()}return}
+if(a==='voiceJump'){if(groupCall||call)(groupCall||call).minimized=false;if(groupCall)chooseServer(groupCall.id);else if(call&&state.friends.some(f=>f.id===call.peer&&f.accepted)){serverId=null;view={kind:'dm',id:call.peer,name:call.name};navOpen=false;render()}return}
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username);return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
 if(a==='copyMessage'){const message=b.closest('.message')?.querySelector('.message-data > p')?.textContent;if(message){await navigator.clipboard.writeText(message);notify('Message copied.')}return}
@@ -1073,7 +1165,7 @@ async function restoreVoice(v){
   const status=await api('callStatus',{id:v.peer,callId:v.room});
   if(!status.active){clearVoice();return}
   if(!user||user.id!==v.uid||call||groupCall)return;
-  const c=newCall(f.id,f.username,v.room,false);
+  const c=newCall(f.id,contactName(f),v.room,false);
   Object.assign(c,{host:status.host,answered:true,paused:v.paused,peerPaused:v.peerPaused,recovering:true});call=c;
   serverId=null;view={kind:'dm',id:f.id,name:f.username};render();callPanel(c);
   if(c.host)await reofferCall(c);
@@ -1081,6 +1173,7 @@ async function restoreVoice(v){
   restoreMic(c,v.muted);
  }catch(e){if(call?.id===v.room)await endCall('end',false);else clearVoice();if(e.status!==401)notify('Could not reconnect to the call.')}
 }
+paths.back='<path d="m14 6-6 6 6 6"/>';
 paths.mic='<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>';
 paths.micOff='<path d="M3 3l18 18M9 9v3a3 3 0 0 0 5 2M9 6.7V6a3 3 0 0 1 6 0v5m4 0v1a7 7 0 0 1-.8 3.3M5 11v1a7 7 0 0 0 10.3 6.2M12 19v3m-3 0h6"/>';
 paths.hang='<path d="M4 16a2 2 0 0 1-2-2v-2.1a2 2 0 0 1 .8-1.6 16.5 16.5 0 0 1 18.4 0 2 2 0 0 1 .8 1.6V14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-1.2a10.5 10.5 0 0 0-8 0V14a2 2 0 0 1-2 2Z"/>';
@@ -1116,8 +1209,16 @@ function paintVoiceDock(){
 function placeCallPanels(){
  paintVoiceDock();
  const stage=document.getElementById('voice-stage');
- for(const [node,same] of [[document.getElementById('call-panel'),view.kind==='dm'&&call?.peer===view.id&&!call?.incoming],[document.getElementById('group-voice-panel'),view.kind==='channel'&&groupCall?.id===serverId]]){
+ const c=groupCall||call;
+ let restore=document.querySelector('.wa-call-restore');
+ if(c?.minimized&&!desktopChat.matches&&interfaceMode()==='whatsapp'){
+  if(!restore){restore=document.createElement('button');restore.type='button';restore.className='wa-call-restore';restore.dataset.act='voiceExpand';document.body.append(restore)}
+  restore.innerHTML=icon('phone')+'<span>Back to call · '+esc(c.name)+'</span>';
+ }else restore?.remove();
+ for(const [node,same,c] of [[document.getElementById('call-panel'),view.kind==='dm'&&call?.peer===view.id&&!call?.incoming,call],[document.getElementById('group-voice-panel'),view.kind==='channel'&&groupCall?.id===serverId,groupCall]]){
   if(!node)continue;
+  node.toggleAttribute('data-minimized',!!c?.minimized);
+  node.toggleAttribute('data-group',!!c?.people);
   const parent=desktopChat.matches&&same&&stage?stage:document.body;
   if(node.parentNode!==parent)parent.append(node);
  }
@@ -1137,18 +1238,18 @@ function showGroupCall(c){
  let panel=document.getElementById('group-voice-panel');
  if(!panel){
   panel=document.createElement('section');panel.id='group-voice-panel';panel.className='call-panel';panel.setAttribute('aria-label','Group voice call');document.body.append(panel);
-  panel.innerHTML='<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" class="pulse-mic" data-gv="mute">Mute</button><button type="button" class="pulse-leave" data-gv="leave">'+icon('hang')+'<span>Leave</span></button><button type="button" class="pulse-secondary" data-gv="end">End for everyone</button></div><p class="mic-state" data-gv="mic-status"></p><div class="group-audio"></div>';
+  panel.innerHTML=waCallMinimize()+'<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" class="pulse-mic" data-gv="mute">Mute</button><button type="button" class="pulse-leave" data-gv="leave">'+icon('hang')+'<span>Leave</span></button><button type="button" class="pulse-secondary" data-gv="end">End for everyone</button></div><p class="mic-state" data-gv="mic-status"></p><div class="group-audio"></div>';
   panel.querySelector('[data-gv=mute]').onclick=()=>toggleCallMic(c);
   panel.querySelector('[data-gv=leave]').onclick=()=>leaveGroupCall();
   panel.querySelector('[data-gv=end]').onclick=()=>leaveGroupCall('end');
  }
  panel.querySelector('h3').textContent=c.name;
- panel.querySelector('[role=status]').textContent=c.warning||('In call: '+c.people.map(p=>p.username).join(', '));
+ panel.querySelector('[role=status]').textContent=c.warning||('In call: '+c.people.map(p=>knownName(p.uid,p.username)).join(', '));
  panel.querySelector('[data-gv=end]').hidden=c.host!==user?.id;
  const mute=panel.querySelector('[data-gv=mute]');
  pulseMic(mute,c);
  const mic=panel.querySelector('[data-gv=mic-status]');mic.textContent=micStatus(c);mic.hidden=!mic.textContent;
- const tiles=panel.querySelector('.call-tiles'), roster=c.people.map(p=>[p.uid,p.username]);
+ const tiles=panel.querySelector('.call-tiles'), roster=c.people.map(p=>[p.uid,knownName(p.uid,p.username)]);
  const key=JSON.stringify(roster);
  if(tiles.dataset.roster!==key){tiles.dataset.roster=key;tiles.innerHTML=roster.map(([id,name])=>pulseTile(id,name)).join('')}
  panel.dataset.participants=String(roster.length);
@@ -1215,11 +1316,12 @@ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='open'
 function base64bytes(s){const str=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(str,x=>x.charCodeAt(0))}
 async function removePush(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return;const r=await navigator.serviceWorker.getRegistration();const s=await r?.pushManager.getSubscription();if(s){await api('pushUnsubscribe',{endpoint:s.endpoint});await s.unsubscribe()}}
 async function togglePush(on){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Push is unavailable. On iPhone, install RestCord on the Home Screen first.');if(!on){await removePush();notify('Push notifications disabled.');return}const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Notification permission was not granted.');const reg=await navigator.serviceWorker.ready,key=(await api('pushKey')).key;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64bytes(key)});await api('pushSubscribe',{subscription:s.toJSON()});notify('Push notifications enabled on this device.')}
+function waCallMinimize(){return ib('back','Minimize call','voiceMinimize').replace('class="icon-button"','class="icon-button wa-call-minimize"')}
 function callPanel(c){
  document.getElementById('call-panel')?.remove();
- const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');p.dataset.participants='2';p.toggleAttribute('data-connecting',c.pc?.connectionState!=='connected'||!!c.peerPaused||!!c.paused);
+ const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');p.dataset.participants='2';p.toggleAttribute('data-incoming',!!c.incoming);p.toggleAttribute('data-connecting',c.pc?.connectionState!=='connected'||!!c.peerPaused||!!c.paused);
  const status=c.incoming?'Incoming voice call':c.paused?(c.host?'Call paused':'You left the call'):c.recovering?'Reconnecting…':c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
- p.innerHTML='<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div><audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
+ p.innerHTML=waCallMinimize()+'<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div><audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
  (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button><button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
  (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused?' hidden':'')+'>'+micStatus(c)+'</p>';
  document.body.append(p);placeCallPanels();
@@ -1296,7 +1398,7 @@ async function flushIce(c){c.sentDescription=true;for(const candidate of c.outIc
 function newCall(peer,name,id,incoming){return {peer,name,id,incoming,host:!incoming,pc:null,stream:null,remote:null,muted:true,inIce:[],outIce:[],sentDescription:false}}
 async function startCall(peer,name){
  if(call||groupCall||openingGroupCall)throw Error('Leave your current call first.');if(recording)throw Error('Finish the voice note before calling.');
- const c=newCall(peer,name,crypto.randomUUID(),false);call=c;callPanel(c);
+ const c=newCall(peer,knownName(peer,name),crypto.randomUUID(),false);call=c;callPanel(c);
  try{const pc=await rtc(c);await configureVoiceSender(c,c,true);await pc.setLocalDescription(await pc.createOffer());await signal(c,'offer',{sdp:pc.localDescription.toJSON()});await flushIce(c);callStatus('Ringing…');c.timeout=setTimeout(()=>{if(call===c&&!c.answered){notify('No answer.');endCall('end')}},40000);enableCallMic(c)}
  catch(e){if(call===c)await endCall('end');throw e}
 }
@@ -1347,7 +1449,7 @@ async function handleSignal(s){
    if(call.host&&call.peer===s.caller&&call.id>s.call_id)await endCall('end');
    else {await api('callSignal',{id:s.caller,callId:s.call_id,signal:'busy'}).catch(()=>{});return}
   }
-  const c=newCall(s.caller,s.username,s.call_id,true);c.offer=p.sdp;call=c;callPanel(c);ring(c);c.timeout=setTimeout(()=>{if(call===c&&c.incoming)endCall('decline')},40000);return;
+  const c=newCall(s.caller,knownName(s.caller,s.username),s.call_id,true);c.offer=p.sdp;call=c;callPanel(c);ring(c);c.timeout=setTimeout(()=>{if(call===c&&c.incoming)endCall('decline')},40000);return;
  }
  const c=call;if(!c||c.id!==s.call_id||c.peer!==s.caller)return;
  if(['end','decline','busy'].includes(s.kind)){notify(s.kind==='busy'?'User is busy':s.kind==='decline'?'Call declined':'Call ended');await endCall('end',false);return}
@@ -1365,6 +1467,29 @@ async function handleSignal(s){
 }
 function queueSignals(rows=[]){for(const s of rows){if(BigInt(s.id)<=BigInt(signalCursor))continue;signalCursor=s.id;signalQueue=signalQueue.then(()=>handleSignal(s)).catch(e=>{console.warn(e);notify('Call signaling interrupted.')})}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)loadMessages().catch(()=>{})});
-let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const btn=document.createElement('button');btn.id='install-app';btn.textContent='Install RestCord';btn.style.cssText='position:fixed;bottom:12px;right:12px;z-index:1000;background:#5865f2;padding:10px 15px;border-radius:8px;color:white';btn.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;btn.remove()}};document.body.append(btn)});window.addEventListener('appinstalled',()=>document.getElementById('install-app')?.remove());if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);
+function maybeInterfaceHint(){
+ if(preferences.interface||document.querySelector('.wa-switch-onboard'))return;
+ try{if(localStorage.getItem('rc:interface-hint'))return;localStorage.setItem('rc:interface-hint','seen')}catch{}
+ const box=document.createElement('section');box.className='wa-switch-onboard';box.setAttribute('aria-label','Choose your interface');
+ box.innerHTML='<div class="wa-hint-head"><strong>Choose your interface</strong><button type="button" aria-label="Dismiss interface chooser">'+icon('close')+'</button></div><p>WhatsApp style is on. You can change this in Settings.</p>'+interfaceOptions('quick-mode');
+ box.querySelector('button').onclick=()=>box.remove();
+ box.onchange=e=>{if(e.target.name==='quick-mode'){const mode=e.target.value;setPrefs({...preferences,interface:mode,align:mode==='whatsapp'?'split':'stacked'});box.remove();render()}};
+ document.body.append(box);
+}
+let installPrompt,installTimer;
+function hideInstall(){clearTimeout(installTimer);document.querySelector('.install-suggestion')?.remove()}
+function showInstall(apple=false){
+ if((!installPrompt&&!apple)||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+ hideInstall();
+ const box=document.createElement('aside');box.className='install-suggestion';box.setAttribute('aria-label','Install RestCord');
+ box.innerHTML='<span class="install-icon">'+icon('orbit')+'</span><div><strong>Install RestCord</strong><small>Open it like an app.</small></div><button class="primary" type="button" data-install>Install</button><button class="icon-button" type="button" aria-label="Dismiss install suggestion">'+icon('close')+'</button>';
+ box.querySelector('[aria-label="Dismiss install suggestion"]').onclick=hideInstall;
+ box.querySelector('[data-install]').onclick=async()=>{const prompt=installPrompt;installPrompt=null;hideInstall();if(!prompt&&apple){notify('In Safari, tap Share, then Add to Home Screen.');return}try{await prompt?.prompt();await prompt?.userChoice}catch{notify('Install is unavailable in this browser.')}};
+ document.body.append(box);installTimer=setTimeout(hideInstall,10000);
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;showInstall()});
+window.addEventListener('appinstalled',()=>{installPrompt=null;hideInstall()});
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)window.addEventListener('load',()=>showInstall(true),{once:true});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);
 appSkeleton();api('bootstrap').then(j=>{user=j.user;enter(j)}).catch(e=>{auth('login');if(e.status!==401&&e.status!==503)notify(e.message)});
 </script></body></html>

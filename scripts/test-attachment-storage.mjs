@@ -33,7 +33,7 @@ async function fixture(overrides={}){
   on(){},async getConnection(){return raw},release(){},
   async query(stmt,args=[]){
    sql.push({stmt,args});
-   if(/^SET /i.test(stmt)||/^(SELECT version|CREATE |INSERT IGNORE INTO rc_schema_version)/i.test(stmt))return [[]];
+   if(/^SET /i.test(stmt)||/^(SELECT version|CREATE |INSERT IGNORE INTO rc_schema_version|INSERT IGNORE INTO rc_usernames)/i.test(stmt))return [[]];
    if(stmt==='begin'){inTx=true;staged=null;savePending=false;return [[]]}
    if(stmt==='rollback'){inTx=false;staged=null;savePending=false;return [[]]}
    if(stmt==='commit'){
