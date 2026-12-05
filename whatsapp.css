@@ -370,3 +370,31 @@ body[data-interface] .wa-call-restore{display:none}
 @media(max-width:370px){
  .app[data-interface="whatsapp"] .messages .message .message-data{max-width:min(78%,420px)}
 }
+
+.call-panel .rc-call-controls{order:5;min-width:0;flex-basis:100%;margin:3px auto 0;width:min(100%,420px)}
+.call-panel .rc-call-tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.call-panel .rc-call-tools button,.call-panel .rc-audio-form button{font-size:11px;min-height:30px;padding:4px 10px}
+.call-panel .rc-call-clock{font-variant-numeric:tabular-nums;color:#aec5d3;background:#ffffff0d;border-radius:999px;padding:5px 8px;font-size:11px}
+.call-panel .rc-deafen[aria-pressed=true]{border-color:#ef7d83;color:#ffd0d4}
+.call-panel .rc-audio-form:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px auto 2px;text-align:left;background:#091820;border:1px solid #ffffff1f;padding:8px;border-radius:8px}
+.call-panel .rc-audio-form label{display:grid;gap:3px;min-width:0;color:#b5cbd5;font-size:11px}
+.call-panel .rc-audio-form select{width:100%;min-width:0;padding:4px;color:#e7eef2;background:#11232c}
+.call-panel .rc-audio-note,.call-panel .rc-audio-volumes{grid-column:1/-1}
+.call-panel .rc-audio-volumes label{display:grid;grid-template-columns:minmax(70px,1fr) minmax(65px,1fr);overflow-wrap:anywhere;align-items:center}
+.call-panel .rc-audio-volumes [type=range]{width:100%}
+.call-panel .call-tile[data-speaking] .avatar{outline:2px solid #43dcae;outline-offset:2px}
+
+/* Screen share controls apply to both call layouts. */
+.screen-share-stage[hidden],.screen-share-toggle[hidden]{display:none!important}
+.screen-share-stage{display:grid;gap:.65rem;width:100%;padding:.45rem 0;min-width:0}
+.screen-share-status{margin:0;text-align:center;font-size:.82rem;color:#55ddbb}
+.screen-share-card{display:grid;gap:.35rem;margin:0;width:100%;border:1px solid #31454f;border-radius:.75rem;overflow:hidden;background:#111a20}
+.screen-share-card figcaption{padding:.35rem .55rem;font-size:.82rem;color:#dce8ee}
+.screen-share-card video{display:block;width:100%;max-height:min(47vh,30rem);aspect-ratio:16/9;object-fit:contain;background:#000}
+.screen-share-card video:fullscreen{width:100vw;height:100vh;max-height:none}
+.screen-share-view-controls{display:flex;flex-wrap:wrap;gap:.4rem;padding:.35rem .5rem}
+.screen-share-view-controls button,.screen-shot-preview button,.screen-shot-preview a{background:#253842;color:#edf6f9;border:1px solid #3c535f;border-radius:.4rem;padding:.35rem .6rem;font-size:.78rem;cursor:pointer}
+.screen-shot-preview{max-width:min(90vw,70rem);max-height:80vh;background:#17252c;color:#edf6f9;border:1px solid #3c535f;border-radius:.7rem;padding:.65rem}
+.screen-shot-preview img{display:block;max-width:100%;max-height:68vh;margin:0 auto .6rem}
+.screen-shot-preview a{display:inline-block;margin-right:.4rem;text-decoration:none}
+.screen-shot-preview::backdrop{background:#0009}

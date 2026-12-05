@@ -649,6 +649,14 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .orbit-app .chat:has(#voice-stage .call-panel) .composer{min-height:clamp(46px,3.45vw,58px)}
  .orbit-app .chat:has(#voice-stage .call-panel) .composer .send{width:clamp(38px,3.15vw,52px);height:clamp(36px,3.05vw,51px)}
 }
+ .call-history-launch{position:relative}
+ .call-history-badge{background:#dc3651;color:white;position:absolute;top:0;right:0;min-width:15px;padding:2px 3px;border-radius:999px;font:700 9px/1.15 system-ui;pointer-events:none}
+ .call-history-list{display:grid;gap:2px;max-height:min(55vh,440px);overflow:auto;margin-top:12px}
+ .call-history-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+ .call-history-row strong,.call-history-row small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .call-history-row small{color:var(--dim);margin-top:3px}
+ .call-history-row[data-missed] strong{color:#fa8197}
+ .call-history-row button{white-space:nowrap}
 </style>
 <link rel="stylesheet" href="/whatsapp.css"></head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -724,11 +732,12 @@ syncAvatars([user,...state.friends]);
  <button type="button" class="rail-button orbit-logo" data-act="waChats" aria-label="RestCord home">${icon('orbit')}</button>
  <button type="button" class="rail-button" data-act="find" aria-label="Find a conversation" title="Find a conversation">${icon('home')}</button>
  <button type="button" class="rail-button ${fpage?'route-current':''}" data-act="home" aria-label="Friends" title="Friends">${icon('friends')}</button>
+ ${!wa?callHistoryButton('rail-button'):''}
  <button type="button" class="rail-button add" data-act="groupDialog" aria-label="New group" title="New group">${icon('plus')}</button>
  </div></nav>
  <aside class="sidebar" aria-label="Conversations">
- <div class="sidebar-top">${wa?'<div class="wa-list-title"><div><span>RESTCORD</span><strong>Chats</strong></div>'+ib('plus','New chat','addTab')+ib('settings','Open settings','settings')+'</div>':''}<strong class="orbit-title">${icon('orbit')}RestCord</strong>
- <div class="orbit-air-tabs"><button type="button" data-act="find">${icon('chat')} Chats</button><button type="button" data-act="home">${icon('friends')} Friends</button><button type="button" data-act="groupDialog">${icon('plus')} Group</button></div>
+ <div class="sidebar-top">${wa?'<div class="wa-list-title"><div><span>RESTCORD</span><strong>Chats</strong></div>'+ib('plus','New chat','addTab')+callHistoryButton()+ib('settings','Open settings','settings')+'</div>':''}<strong class="orbit-title">${icon('orbit')}RestCord</strong>
+ <div class="orbit-air-tabs">${!wa?callHistoryButton():''}<button type="button" data-act="find">${icon('chat')} Chats</button><button type="button" data-act="home">${icon('friends')} Friends</button><button type="button" data-act="groupDialog">${icon('plus')} Group</button></div>
  ${wa?'<label class="wa-list-search">'+icon('search')+'<input id="wa-chat-search" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off" value="'+esc(listQuery)+'"></label><div class="wa-list-filters" aria-label="Filter conversations">'+waListTabs()+'</div>':'<button type="button" class="sidebar-search" data-act="find"><span>Search conversations</span>'+icon('search')+'<kbd>'+(navigator.platform?.startsWith('Mac')?'⌘':'Ctrl')+' K</kbd></button>'}</div>
  <div class="side-scroll">
  <div class="side-label" data-list-section="dm"><span>${wa?'People':'Direct Messages'}</span>${ib('plus','Add a friend','addTab')}</div>
@@ -913,7 +922,7 @@ async function settingsDialog(section='profile'){
   profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><div class="profile-media-grid">'+[['avatar','Profile photo',profile.has_avatar],['banner','Profile banner',profile.has_banner]].map(([kind,label,exists])=>'<div class="profile-media-control"><label class="field">'+label+' <small>JPG, PNG or WebP · up to 5 MB</small><input name="'+kind+'" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(exists?'<button type="button" class="secondary" data-act="removeProfileMedia" data-id="'+kind+'">Remove '+(kind==='avatar'?'photo':'banner')+'</button>':'')+'</div>').join('')+'</div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div>',
   appearance:'<section class="settings-choice"><h4>Interface</h4><p>Switch layouts anytime. Both show the same chats and groups.</p>'+interfaceOptions()+'</section><div class="appearance wa-settings-select"><label>Message alignment<select name="align">'+[['split','Split · received left, sent right'],['stacked','Same side · all messages on the left']].map(([v,l])=>choice('align',v,l,messageLayout())).join('')+'</select></label><label>Chat theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label><label>Discord sidebar<select name="desktop">'+[['core','Separate icon rail'],['air','Combined sidebar']].map(([v,l])=>choice('desktop',v,l,orbitAir()?'air':'core')).join('')+'</select></label><label>Desktop spacing<select name="density">'+[['standard','Default'],['dense','Compact'],['roomy','Spacious']].map(([v,l])=>choice('density',v,l,safeDensity())).join('')+'</select></label></div><p class="muted wa-setting-hint">Appearance is saved on this device. Profile and contact names follow your account.</p>',
   voice:'<label class="setting-check"><input name="noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Reduce background noise</label><p class="muted">RestCord uses your browser’s microphone permission and default input. Calls are audio only.</p>',
-  notifications:'<p class="muted">Browser permission: <strong>'+esc(window.Notification?.permission||'unavailable')+'</strong>. Push is managed per device.</p><div class="settings-actions"><button type="button" class="primary" data-act="enablePush">Enable push</button><button type="button" class="secondary" data-act="disablePush">Disable push</button></div>',
+  notifications:'<p class="muted">Browser permission: <strong>'+esc(window.Notification?.permission||'unavailable')+'</strong>. Push is managed per device.</p>'+ringtonePicker()+'<div class="settings-actions"><button type="button" class="primary" data-act="enablePush">Enable push</button><button type="button" class="secondary" data-act="disablePush">Disable push</button></div>',
   account:'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div><label class="field">Username<input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(user.username)+'"><small>3–24 letters, numbers, underscores or dots. Previous usernames stay reserved for you. Enter one here to switch back.</small></label><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
  };
  const editable=['profile','appearance','voice','account'].includes(section);
@@ -932,6 +941,17 @@ async function settingsDialog(section='profile'){
   render();notify('Settings saved.');
  });
  const settings=modal.querySelector('.dialog');settings.classList.add('settings-dialog');modal.classList.add('settings-workspace','orbit-settings');
+ if(section==='voice'){
+  const pane=settings.querySelector('[data-settings-page="voice"]');
+  pane.insertAdjacentHTML('beforeend','<section class="settings-choice"><h4>Call network</h4><p>Test whether this browser can connect through RestCord’s relay. This does not call anyone or use your microphone.</p><button type="button" class="secondary" data-test-relay>Test relay</button><p class="muted" role="status" data-relay-result></p></section>');
+  const button=pane.querySelector('[data-test-relay]'),result=pane.querySelector('[data-relay-result]');
+  button.onclick=async()=>{
+   button.disabled=true;result.textContent='Checking your relay connection…';
+   try{result.textContent=await testVoiceRelay()}
+   catch(e){result.textContent=e.message}
+   finally{button.disabled=false}
+  };
+ }
  settings.insertAdjacentHTML('afterbegin','<button type="button" class="settings-exit" data-act="closeModal" aria-label="Close settings">'+icon('close')+'<small>ESC</small></button>');
  settings.querySelector('.settings-exit').focus({preventScroll:true});
  if(section==='appearance'){
@@ -979,7 +999,8 @@ function renderChat(){
  if(conversationCache.has(key))paintMessages(chatCache,true);
  loadMessages().catch(()=>{});document.getElementById('messages').addEventListener('scroll',e=>{if(e.currentTarget.scrollTop<24&&e.currentTarget.scrollHeight>e.currentTarget.clientHeight+24)loadOlder()},{passive:true});
  const syncFile=()=>{const file=pendingFiles.get(key);chip.hidden=!file;chip.querySelector('span').textContent=file?.name||''};
- function addFile(file){if(!file||file.size>mediaLimit||!file.size){notify('Max file size is 2 MiB.');return}if(pendingFiles.size>=12&&!pendingFiles.has(key)){notify('Remove a pending attachment before adding another.');return}pendingFiles.set(key,file);if(f.isConnected)syncFile()}
+ function addFile(file){if(!file||file.size>mediaLimit||!file.size){notify('Max file size is 2 MiB.');return false}if(pendingFiles.size>=12&&!pendingFiles.has(key)){notify('Remove a pending attachment before adding another.');return false}pendingFiles.set(key,file);if(f.isConnected)syncFile();return true}
+ f.addPendingFile=addFile;
  syncFile();chip.querySelector('button').onclick=()=>{pendingFiles.delete(key);syncFile()};
  f.querySelector('.attach').onclick=()=>f.elements.media.click();
  f.elements.media.onchange=()=>{const file=f.elements.media.files[0];if(file){if(![...imageTypes,'application/pdf'].includes(file.type))notify('Choose a JPG, PNG, WebP or PDF.');else addFile(file)}f.elements.media.value=''};
@@ -1110,8 +1131,8 @@ function paintMessages(messages,force=false){
  if(pending)el.append(pending);
  el.scrollTop=scroll?el.scrollHeight:oldTop;
 }
-async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null}if(view.kind==='friends'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else if(view.kind!=='friends'&&!document.getElementById('messageform')?.elements.body.value)render()}}
-async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);else maybeInterfaceHint();let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
+async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null}if(view.kind==='friends'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else if(view.kind!=='friends'&&!document.getElementById('messageform')?.elements.body.value)render()}}
+async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);else maybeInterfaceHint();refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
 function goHome(t='all'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
 function goChats(){waScreen='list';serverId=null;view={kind:'friends',name:'Chats'};tab='all';filter='';navOpen=false;render()}
 function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c)view={kind:'channel',id:c.id,name:s.name};else view={kind:'friends',name:'Friends'};render()}
@@ -1128,6 +1149,9 @@ if(a==='focusComposer'){document.querySelector('#messageform input[name=body]')?
 if(a==='voiceMic'){const c=groupCall||call;if(c)toggleCallMic(c);return}
 if(a==='voiceExit'){if(groupCall)await leaveGroupCall();else if(call?.host)await endCall();else if(call?.paused||call?.failed)await endCall('leave',false);else if(call)await pauseCall(call,true);return}
 if(a==='voiceJump'){if(groupCall||call)(groupCall||call).minimized=false;if(groupCall)chooseServer(groupCall.id);else if(call&&state.friends.some(f=>f.id===call.peer&&f.accepted)){serverId=null;view={kind:'dm',id:call.peer,name:call.name};navOpen=false;render()}return}
+if(a==='callHistory'){await openCallHistory();return}
+if(a==='callHistoryRetry'){modal.hidden=true;await openCallHistory();return}
+if(a==='historyCallback'){const f=state.friends.find(x=>x.id===id&&x.accepted);if(f){await startCall(f.id,f.username);modal.hidden=true}return}
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username);return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
 if(a==='copyMessage'){const message=b.closest('.message')?.querySelector('.message-data > p')?.textContent;if(message){await navigator.clipboard.writeText(message);notify('Message copied.')}return}
@@ -1147,7 +1171,7 @@ function readVoice(){
 function rememberVoice(){
  const c=groupCall||call;
  if(!user||!c||c.failed||(!groupCall&&!c.answered)|| (groupCall&&!c.call))return;
- const v={uid:user.id,at:Date.now(),cursor:signalCursor,muted:c.muted,paused:!!c.paused};
+ const v={uid:user.id,at:Date.now(),cursor:signalCursor,muted:c.muted,paused:!!c.paused,startedAt:c.startedAt,deafened:!!c.deafened};
  Object.assign(v,groupCall?{group:c.id,room:c.call,lease:c.lease}:{peer:c.peer,room:c.id,peerPaused:!!c.peerPaused});
  try{sessionStorage.setItem(voiceKey,JSON.stringify(v))}catch{}
 }
@@ -1168,13 +1192,149 @@ async function restoreVoice(v){
   if(!status.active){clearVoice();return}
   if(!user||user.id!==v.uid||call||groupCall)return;
   const c=newCall(f.id,contactName(f),v.room,false);
-  Object.assign(c,{host:status.host,answered:true,paused:v.paused,peerPaused:v.peerPaused,recovering:true});call=c;
+  Object.assign(c,{host:status.host,answered:true,paused:v.paused,peerPaused:v.peerPaused,recovering:true,startedAt:v.startedAt,deafened:v.deafened});call=c;
   serverId=null;view={kind:'dm',id:f.id,name:f.username};render();callPanel(c);
   if(c.host)await reofferCall(c);
   else{recoveryTimeout(c);await signal(c,'recover',{epoch:crypto.randomUUID()})}
   restoreMic(c,v.muted);
  }catch(e){if(call?.id===v.room)await endCall('end',false);else clearVoice();if(e.status!==401)notify('Could not reconnect to the call.')}
 }
+/* Call audio UI: device preferences are local to this browser. */
+const rcVoiceSettingsKey='rc:voice-controls';
+function readVoiceControls(){
+ try{const data=JSON.parse(localStorage.getItem(rcVoiceSettingsKey))||{};return {input:typeof data.input==='string'?data.input:'',output:typeof data.output==='string'?data.output:'',volumes:data.volumes&&typeof data.volumes==='object'?data.volumes:{}}}catch{return {input:'',output:'',volumes:{}}}
+}
+const rcVoiceSettings=readVoiceControls();
+function persistVoiceControls(){try{localStorage.setItem(rcVoiceSettingsKey,JSON.stringify(rcVoiceSettings))}catch{}}
+const rcVoicePanel=c=>document.getElementById(groupCall===c?'group-voice-panel':'call-panel');
+function voiceElapsed(start,now=Date.now()){
+ if(!Number.isFinite(start)||start<0)return '';
+ const seconds=Math.max(0,Math.floor((now-start)/1000)),h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=String(seconds%60).padStart(2,'0');
+ return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+s;
+}
+function rcVoicePeers(c){return c.peers?[...c.peers.entries()].map(([id,p])=>[id,knownName(id,c.people.find(x=>x.uid===id)?.username||'Participant'),p.audio]):[[c.peer,c.name,document.getElementById('remote-audio')]]}
+function rcPlaybackPeers(c){return [...rcVoicePeers(c),...[...(c.screen?.in.values()||[])].filter(l=>l.video).map(l=>[l.peer.uid,screenName(l.peer),l.video])]}
+function rcVolume(id){const v=rcVoiceSettings.volumes[id];return typeof v==='number'&&Number.isFinite(v)?Math.min(1,Math.max(0,v)):1}
+async function applyVoicePlayback(c,el,id){
+ if(!el)return;
+ el.muted=!!(c.paused||c.deafened);
+ el.volume=rcVolume(id);
+ const output=rcVoiceSettings.output;
+ if(typeof el.setSinkId==='function'&&el.sinkId!==output){
+  try{await el.setSinkId(output)}catch{
+   if(rcVoiceSettings.output===output&&output){rcVoiceSettings.output='';persistVoiceControls();try{await el.setSinkId('')}catch{}}
+  }
+ }
+}
+async function changeVoiceInput(c,id){
+ if(!activeVoice(c)||c.micBusy)throw Error('Wait for the microphone check to finish.');
+ const old=c.stream,prior=rcVoiceSettings.input;
+ if(!old||!old.getAudioTracks().some(t=>t.readyState==='live')){rcVoiceSettings.input=id;persistVoiceControls();return}
+ c.micBusy=true;updateMicUI(c);
+ let fresh,track,switched=[];
+ try{
+  fresh=await grabMic(id);track=fresh.getAudioTracks().find(t=>t.readyState==='live');
+  if(!track||!activeVoice(c))throw Error('The call or microphone is unavailable.');
+  // Never send from a newly selected device while muted.
+  track.enabled=false;
+  const senderList=()=>c.peers?[...c.peers.values()].map(p=>p.sender).filter(Boolean):[c.sender].filter(Boolean);
+  // Keep future peer negotiations on the selected stream; rollback on any failure.
+  c.stream=fresh;
+  for(const sender of senderList()){
+   const previous=sender.track;
+   await sender.replaceTrack(track);switched.push([sender,previous]);
+  }
+  if(!activeVoice(c))throw Error('The call is no longer active.');
+  track.enabled=!c.muted;
+  track.addEventListener('ended',()=>{if(c.stream!==fresh)return;releaseMic(c);c.muted=true;c.micMissing=true;updateMicUI(c)},{once:true});
+  c.micMissing=false;old.getTracks().forEach(t=>t.stop());rcVoiceSettings.input=id;persistVoiceControls();
+ }catch(error){
+  if(activeVoice(c)&&fresh&&c.stream===fresh)c.stream=old;
+  else if(!activeVoice(c)&&fresh)old.getTracks().forEach(t=>t.stop());
+  for(const [sender,previous] of switched)try{await sender.replaceTrack(previous?.readyState==='live'?previous:null)}catch{}
+  fresh?.getTracks().forEach(t=>t.stop());rcVoiceSettings.input=prior;throw error;
+ }finally{c.micBusy=false;updateMicUI(c)}
+}
+function rcSelectOption(value,label){const option=document.createElement('option');option.value=value;option.textContent=label;return option}
+async function fillVoiceDevices(panel,c){
+ const input=panel.querySelector('[data-audio-input]'),output=panel.querySelector('[data-audio-output]'),info=panel.querySelector('.rc-audio-note'),pick=panel.querySelector('[data-audio-pick]');
+ if(!input||!output||!info||!pick)return;
+ const canInput=!!navigator.mediaDevices?.getUserMedia,canOutput=typeof HTMLMediaElement.prototype.setSinkId==='function';
+ let devices=[];try{devices=await navigator.mediaDevices?.enumerateDevices?.()||[]}catch{}
+ if(!panel.isConnected||!activeVoice(c))return;
+ for(const [select,kind,key,enabled,title] of [[input,'audioinput','input',canInput,'Default microphone'],[output,'audiooutput','output',canOutput,'System output']]){
+  select.replaceChildren(rcSelectOption('',title));let index=0;
+  if(enabled)for(const d of devices.filter(x=>x.kind===kind&&x.deviceId&&x.deviceId!=='default')){
+   select.append(rcSelectOption(d.deviceId,d.label||(key==='input'?'Microphone ':'Output ')+(++index)))
+  }
+  if(rcVoiceSettings[key]&&![...select.options].some(o=>o.value===rcVoiceSettings[key]))select.append(rcSelectOption(rcVoiceSettings[key],'Saved device'));
+  select.disabled=!enabled;select.value=rcVoiceSettings[key];
+ }
+ pick.hidden=!canOutput||typeof navigator.mediaDevices?.selectAudioOutput!=='function';
+ info.textContent=!canOutput?'Output follows your system settings on this browser.':devices.some(d=>d.kind==='audiooutput'&&d.deviceId&&d.deviceId!=='default')?'':'Only known outputs are listed. Your browser may need permission.';
+}
+function mountVoiceControls(panel,c){
+ if(c.incoming||c.failed||!panel)return;
+ let controls=panel.querySelector('.rc-call-controls');
+ if(!controls){
+  controls=document.createElement('div');controls.className='rc-call-controls';
+  controls.innerHTML='<div class="rc-call-tools"><time class="rc-call-clock" aria-label="Call duration" hidden></time><button type="button" class="pulse-secondary rc-deafen" aria-pressed="false">Deafen</button><button type="button" class="pulse-secondary rc-audio-settings" aria-expanded="false">Audio settings</button></div><div class="rc-audio-form" hidden><label>Microphone<select data-audio-input></select></label><label>Audio output<select data-audio-output></select></label><button type="button" class="pulse-secondary" data-audio-pick hidden>Choose output…</button><div class="rc-audio-volumes"></div><small class="rc-audio-note" role="status"></small></div>';
+  panel.querySelector('.call-actions')?.after(controls);
+  const deafen=controls.querySelector('.rc-deafen'),settings=controls.querySelector('.rc-audio-settings'),form=controls.querySelector('.rc-audio-form');
+  const input=controls.querySelector('[data-audio-input]'),output=controls.querySelector('[data-audio-output]'),pick=controls.querySelector('[data-audio-pick]'),info=controls.querySelector('.rc-audio-note');
+  deafen.onclick=()=>{c.deafened=!c.deafened;for(const [id,,el] of rcPlaybackPeers(c))void applyVoicePlayback(c,el,id);paintVoiceControls(panel,c);rememberVoice()};
+  settings.onclick=()=>{c.audioSettingsOpen=form.hidden;form.hidden=!c.audioSettingsOpen;settings.setAttribute('aria-expanded',String(c.audioSettingsOpen));if(!form.hidden)void fillVoiceDevices(panel,c)};
+  input.onchange=async()=>{input.disabled=true;try{await changeVoiceInput(c,input.value);info.textContent=c.stream?'Microphone updated.':'Microphone saved for when you unmute.'}catch{input.value=rcVoiceSettings.input;info.textContent='Could not switch microphone; the previous input was kept.'}finally{input.disabled=false}};
+  const selectOutput=async id=>{
+   const previous=rcVoiceSettings.output;rcVoiceSettings.output=id;
+   const els=rcPlaybackPeers(c).filter(([,,el])=>el&&(!el.hidden||el.srcObject));
+   try{
+    if(els.length)await Promise.all(els.map(([, ,el])=>el.setSinkId(id)));
+    else if(id){const check=new Audio();await check.setSinkId(id)}
+    persistVoiceControls();await fillVoiceDevices(panel,c);info.textContent='Audio output updated.';
+   }catch{rcVoiceSettings.output=previous;output.value=previous;for(const [uid,,el] of rcPlaybackPeers(c))void applyVoicePlayback(c,el,uid);info.textContent='Could not use that audio output.'}
+  };
+  output.onchange=()=>selectOutput(output.value);
+  pick.onclick=async()=>{try{const chosen=await navigator.mediaDevices.selectAudioOutput();if(chosen?.deviceId)await selectOutput(chosen.deviceId)}catch{info.textContent='No audio output selected.'}};
+  if(c.audioSettingsOpen){form.hidden=false;settings.setAttribute('aria-expanded','true');void fillVoiceDevices(panel,c)}
+ }
+ const rows=controls.querySelector('.rc-audio-volumes'),peers=c.peers?c.people.filter(p=>p.uid!==user?.id).map(p=>[p.uid,knownName(p.uid,p.username)]):[[c.peer,c.name]];
+ const key=JSON.stringify(peers);
+ if(rows.dataset.roster!==key){rows.dataset.roster=key;rows.replaceChildren();
+  for(const [id,name] of peers){
+   const label=document.createElement('label');label.textContent=name+' volume';
+   const range=document.createElement('input');range.type='range';range.min=0;range.max=100;range.value=Math.round(rcVolume(id)*100);
+   range.oninput=()=>{const values=rcVoiceSettings.volumes;values[id]=Number(range.value)/100;const keys=Object.keys(values);if(keys.length>100)delete values[keys[0]];for(const [uid,,target] of rcPlaybackPeers(c))if(uid===id&&target)target.volume=rcVolume(id);persistVoiceControls()};
+   label.append(range);rows.append(label)
+  }
+ }
+ for(const [id,,el] of rcPlaybackPeers(c))void applyVoicePlayback(c,el,id);
+ paintVoiceControls(panel,c);
+}
+function paintVoiceControls(panel,c){
+ const b=panel?.querySelector('.rc-deafen'),timer=panel?.querySelector('.rc-call-clock');
+ if(b){b.setAttribute('aria-pressed',String(!!c.deafened));b.textContent=c.deafened?'Undeafen':'Deafen';b.disabled=!!c.paused}
+ if(timer){timer.textContent=voiceElapsed(c.startedAt);timer.hidden=!timer.textContent}
+}
+function meterKey(pc,kind,width){
+ if(!pc?.getStats)return Promise.resolve(false);
+ return pc.getStats().then(entries=>{for(const item of entries.values())if(item.type===kind&&(item.kind==='audio'||item.mediaType==='audio')&&Number.isFinite(item.audioLevel)&&item.audioLevel>width)return true;return false}).catch(()=>false)
+}
+let rcVoiceMeterRunning=false;
+setInterval(async()=>{
+ const c=groupCall||call;if(!c||c.incoming||c.failed||document.hidden)return;
+ const panel=rcVoicePanel(c);if(!panel)return;paintVoiceControls(panel,c);
+ if(c.minimized||rcVoiceMeterRunning)return;
+ const peers=c.peers?[...c.peers.entries()].map(([id,p])=>[id,p.pc]):[[c.peer,c.pc]];
+ rcVoiceMeterRunning=true;
+ try{
+  const values=new Map(await Promise.all(peers.map(async([id,pc])=>[id,!c.paused&&!c.deafened&&await meterKey(pc,'inbound-rtp',.026)])));
+  values.set(user?.id,!c.paused&&!c.muted&&await meterKey(peers[0]?.[1],'media-source',.026));
+  if((groupCall||call)!==c||!panel.isConnected)return;
+  for(const node of panel.querySelectorAll('[data-voice-person]'))node.toggleAttribute('data-speaking',!!values.get(node.dataset.voicePerson));
+ }finally{rcVoiceMeterRunning=false}
+},650);
+
 paths.back='<path d="m14 6-6 6 6 6"/>';
 paths.mic='<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>';
 paths.micOff='<path d="M3 3l18 18M9 9v3a3 3 0 0 0 5 2M9 6.7V6a3 3 0 0 1 6 0v5m4 0v1a7 7 0 0 1-.8 3.3M5 11v1a7 7 0 0 0 10.3 6.2M12 19v3m-3 0h6"/>';
@@ -1190,7 +1350,7 @@ function pulseMic(button,c){
 }
 function pulseTile(id,name){
  const me=id===user?.id;
- return '<div class="call-tile'+(me?' pulse-self':'')+'"'+(me?' data-pulse-you':'')+'>'+av(name,'big',id)+'<span>'+esc(me?'You':name)+'</span>'+(me?'<i class="pulse-tile-state" title="Your microphone"></i>':'')+'</div>';
+ return '<div class="call-tile'+(me?' pulse-self':'')+'"'+(me?' data-pulse-you':'')+' data-voice-person="'+esc(id)+'">'+av(name,'big',id)+'<span>'+esc(me?'You':name)+'</span>'+(me?'<i class="pulse-tile-state" title="Your microphone"></i>':'')+'</div>';
 }
 function paintPulseMicState(c){
  const panel=groupCall===c?document.getElementById('group-voice-panel'):document.getElementById('call-panel');
@@ -1236,6 +1396,187 @@ async function refreshGroupCall(){
 setInterval(()=>{if(!document.hidden)refreshGroupCall()},4500);
 const gv=(c,op,data={})=>api('groupVoice',{id:c.id,op,lease:c.lease,call:c.call,...data});
 const relay=(c,p,kind,payload)=>gv(c,'signal',{to:p.uid,toLease:p.lease,kind,payload});
+// Screen sharing has its own peer per recipient and never renegotiates the voice channel.
+function screenState(c){return c.screen||(c.screen={local:null,out:new Map(),in:new Map(),opening:false,view:null,notice:''})}
+function screenCurrent(c){return c===groupCall&&Boolean(c.call)||c===call&&c.answered&&!c.incoming&&!c.paused&&!c.failed}
+function screenPeerKey(p){return p.uid+':'+(p.lease||'dm')}
+function screenName(p){return knownName(p.uid,p.username||'Participant')}
+function renderScreenShare(c){
+ if(!screenCurrent(c))return;
+ const panel=document.querySelector(c===groupCall?'#group-voice-panel':'#call-panel'),actions=panel?.querySelector('.call-actions');
+ if(!actions)return;
+ const s=screenState(c);
+ let btn=actions.querySelector('.screen-share-toggle');
+ if(!btn){btn=document.createElement('button');btn.className='pulse-secondary screen-share-toggle';btn.type='button';btn.onclick=()=>s.local?stopScreenShare(c,true):startScreenShare(c);actions.append(btn)}
+ const supported=typeof navigator.mediaDevices?.getDisplayMedia==='function';
+ btn.hidden=!supported;btn.disabled=s.opening||(c===call&&Boolean(c.peerPaused)&&!s.local);btn.textContent=s.local?'Stop sharing':s.opening?'Choose a screen…':'Share screen';btn.setAttribute('aria-pressed',String(!!s.local));
+ if(!s.view){s.view=document.createElement('div');s.view.className='screen-share-stage'}
+ if(s.view.parentNode!==panel)panel.insertBefore(s.view,actions);
+ let status=s.view.querySelector('.screen-share-status');
+ if(!status){status=document.createElement('p');status.className='screen-share-status';status.setAttribute('role','status');s.view.prepend(status)}
+ status.textContent=s.local?(s.notice||'You are sharing your screen'):s.notice;
+ status.hidden=!status.textContent;
+ const cards=[...s.in.values()].map(l=>l.card).filter(Boolean);
+ for(const card of s.view.querySelectorAll('.screen-share-card'))if(!cards.includes(card))card.remove();
+ for(const card of cards)if(card.parentNode!==s.view){
+  s.view.append(card);const video=card.querySelector('video');video.play().catch(()=>{video.muted=true;return video.play().catch(()=>{})});
+ }
+ s.view.hidden=!cards.length&&status.hidden;
+}
+function screenDraftMatches(c){
+ return screenCurrent(c)&&(c===call?view.kind==='dm'&&view.id===c.peer:view.kind==='channel'&&serverId===c.id&&selectedServer()?.channels[0]?.id===view.id);
+}
+function screenshotScreen(c,video,card){
+ const width=video.videoWidth,height=video.videoHeight;
+ if(!width||!height)return notify('Wait for the shared video to load.');
+ const k=Math.min(1,1920/width,1080/height),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*k));canvas.height=Math.max(1,Math.round(height*k));canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+ canvas.toBlob(blob=>{
+  if(!blob||!card.isConnected)return;
+  const preview=document.createElement('dialog');preview.className='screen-shot-preview';preview.setAttribute('aria-label','Screenshot preview');
+  const url=URL.createObjectURL(blob),close=document.createElement('button'),save=document.createElement('a'),attach=document.createElement('button'),img=document.createElement('img');
+  close.type='button';close.textContent='Discard';close.onclick=()=>preview.close();save.href=url;save.download='restcord-screenshot-'+Date.now()+'.png';save.textContent='Download PNG';img.alt='Screenshot preview';img.src=url;
+  attach.type='button';attach.textContent='Attach to chat';attach.hidden=!screenDraftMatches(c);attach.disabled=blob.size>mediaLimit;attach.title=attach.disabled?'PNG exceeds the 2 MiB attachment limit':'Adds a draft; does not send';
+  attach.onclick=()=>{
+   const form=document.getElementById('messageform');
+   if(!screenDraftMatches(c)||!form?.addPendingFile)return notify('Open the conversation for this call first.');
+   if(pendingFiles.has(view.kind+view.id))return notify('Remove the existing draft attachment first.');
+   if(form.addPendingFile(new File([blob],save.download,{type:'image/png'}))){preview.close();form.elements.body.focus();notify('Screenshot attached as a draft.')}
+  };
+  preview.append(img,save,attach,close);preview.addEventListener('close',()=>{URL.revokeObjectURL(url);preview.remove()},{once:true});card.append(preview);
+  if(typeof preview.showModal==='function')preview.showModal();else preview.setAttribute('open','');
+ },'image/png');
+}
+function screenCard(c,l){
+ if(l.card)return;
+ const card=document.createElement('figure');card.className='screen-share-card';const title=document.createElement('figcaption');title.textContent=screenName(l.peer)+' is sharing their screen';
+ const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;video.setAttribute('aria-label','Shared screen from '+screenName(l.peer));video.srcObject=l.stream;
+ const controls=document.createElement('div');controls.className='screen-share-view-controls';
+ const fullscreen=document.createElement('button'),shot=document.createElement('button');
+ fullscreen.type=shot.type='button';fullscreen.textContent='Fullscreen';shot.textContent='Screenshot';fullscreen.onclick=()=>{if(video.requestFullscreen)video.requestFullscreen().catch(()=>notify('Fullscreen is unavailable.'));else video.webkitEnterFullscreen?.()};fullscreen.hidden=!video.requestFullscreen&&!video.webkitEnterFullscreen;
+ shot.onclick=()=>screenshotScreen(c,video,card);controls.append(fullscreen,shot);card.append(title,video,controls);l.video=video;l.card=card;void applyVoicePlayback(c,video,l.peer.uid);renderScreenShare(c);
+}
+function sendScreenSignal(c,peer,kind,payload){
+ return c.peers?api('groupVoice',{id:c.id,op:'signal',lease:c.lease,call:c.call,to:peer.uid,toLease:peer.lease,kind,payload},typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined):signal(c,kind,payload);
+}
+function closeScreenLink(c,l,tell=false){
+ const s=c.screen;if(!s)return;
+ const links=l.sending?s.out:s.in;
+ if(links.get(l.key)!==l)return;
+ links.delete(l.key);clearTimeout(l.timer);clearTimeout(l.disconnect);l.pc.ontrack=null;l.pc.onicecandidate=null;l.pc.onconnectionstatechange=null;l.pc.close();
+ l.video?.pause();if(l.video)l.video.srcObject=null;
+ for(const preview of l.card?.querySelectorAll('.screen-shot-preview')||[])preview.close?.();
+ l.card?.remove();
+ // Send stop after an already in-flight offer, so the remote cannot receive a late offer after stop.
+ if(tell&&l.sending&&l.description)l.description.then(()=>sendScreenSignal(c,l.peer,'scrStop',{share:l.share})).catch(()=>{});
+}
+function stopScreenShare(c,tell=false,all=false){
+ const s=c.screen;if(!s)return;
+ const share=s.local;s.local=null;s.opening=false;s.capture=(s.capture||0)+1;
+ share?.stream.getTracks().forEach(t=>t.stop());
+ for(const l of s.out.values())closeScreenLink(c,l,tell);
+ if(all){for(const l of s.in.values())closeScreenLink(c,l);s.view?.remove();s.notice=''}
+ else renderScreenShare(c);
+}
+async function startScreenShare(c){
+ if(!screenCurrent(c))return;
+ const s=screenState(c);if(s.opening||s.local)return;
+ if(!navigator.mediaDevices?.getDisplayMedia)return notify('Screen sharing is not supported in this browser.');
+ s.opening=true;s.notice='';const token=s.capture=(s.capture||0)+1;renderScreenShare(c);
+ let stream;
+ try{
+  stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:20,max:30},width:{max:1920},height:{max:1080}},audio:true});
+  if(token!==s.capture||!screenCurrent(c)){stream.getTracks().forEach(t=>t.stop());return}
+  const video=stream.getVideoTracks()[0];if(!video||video.readyState!=='live')throw Error('Screen capture did not start.');
+  s.local={id:crypto.randomUUID(),stream,attempted:new Set()};
+  video.addEventListener('ended',()=>{if(s.local?.stream===stream)stopScreenShare(c,true)},{once:true});
+  screenRoster(c);
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());if(token===s.capture&&e.name!=='NotAllowedError')notify('Could not start screen sharing. Check your browser permissions.')}
+ finally{if(token===s.capture){s.opening=false;renderScreenShare(c)}}
+}
+function screenRoster(c){
+ if(!screenCurrent(c))return;
+ const s=c.screen;if(!s)return;
+ const peers=c.peers?(c.people||[]).filter(p=>p.uid!==user.id):(c.peerPaused?[]:[{uid:c.peer,username:c.name}]);
+ const roster=new Map(peers.map(p=>[screenPeerKey(p),p]));
+ for(const l of [...s.in.values(),...s.out.values()])if(!roster.has(l.key))closeScreenLink(c,l);
+ if(s.local)for(const [key,p] of roster)if(!s.local.attempted.has(key)){
+  const local=s.local;s.local.attempted.add(key);
+  offerScreen(c,p,local).catch(()=>{if(s.local===local){s.notice='A participant could not connect to the screen share.';renderScreenShare(c)}});
+ }
+ renderScreenShare(c);
+}
+async function openScreenLink(c,p,share,sending){
+ const s=screenState(c),key=screenPeerKey(p),links=sending?s.out:s.in,lease=c.lease;
+ const cfg=await iceConfig();
+ if(!screenCurrent(c)||c.lease!==lease||(sending&&s.local?.id!==share))return null;
+ if(c.peers&&!(c.people||[]).some(x=>screenPeerKey(x)===key))return null;
+ const old=links.get(key);if(old){if(old.share===share)return old;closeScreenLink(c,old)}
+ const pc=new RTCPeerConnection(voicePeerConfig(cfg,!!(c.preferRelay||c.forceRelay)));
+ const l={pc,key,peer:p,sending,share,incoming:[],outgoing:[],sent:false,stream:new MediaStream()};links.set(key,l);
+ const current=()=>screenCurrent(c)&&links.get(key)===l;
+ const failed=()=>{if(current()){closeScreenLink(c,l);s.notice='Screen share could not connect. Voice is not affected.';renderScreenShare(c)}};
+ l.timer=setTimeout(failed,28000);
+ pc.onconnectionstatechange=()=>{
+  if(!current())return;
+  clearTimeout(l.disconnect);
+  if(pc.connectionState==='connected')clearTimeout(l.timer);
+  else if(pc.connectionState==='failed')failed();
+  else if(pc.connectionState==='disconnected')l.disconnect=setTimeout(failed,6500);
+ };
+ pc.onicecandidate=e=>{
+  if(!e.candidate||!current())return;
+  const candidate=e.candidate.toJSON();
+  if(l.sent)sendScreenSignal(c,p,'scrIce',{share,candidate}).catch(()=>{});
+  else if(l.outgoing.length<64)l.outgoing.push(candidate);
+ };
+ if(!sending)pc.ontrack=e=>{
+  if(!current())return;l.stream.addTrack(e.track);
+  if(e.track.kind==='video'){screenCard(c,l);e.track.addEventListener('ended',()=>{if(current()){closeScreenLink(c,l);renderScreenShare(c)}},{once:true})}
+ };
+ return l;
+}
+async function sendScreenDescription(c,l,kind){
+ const s=c.screen,links=l.sending?s.out:s.in;
+ if(!screenCurrent(c)||links.get(l.key)!==l)return;
+ const task=sendScreenSignal(c,l.peer,kind,{share:l.share,sdp:l.pc.localDescription.toJSON()}).then(r=>{if(r?.ok===false||r?.closed)throw Error('Screen-share participant disconnected');return r});
+ l.description=task;await task;
+ if(links.get(l.key)!==l)return;
+ l.sent=true;
+ for(const candidate of l.outgoing.splice(0))sendScreenSignal(c,l.peer,'scrIce',{share:l.share,candidate}).catch(()=>{});
+}
+async function offerScreen(c,p,local){
+ const l=await openScreenLink(c,p,local.id,true);
+ if(!l)return;
+ try{
+  for(const track of local.stream.getTracks().filter(t=>t.readyState==='live'))l.pc.addTransceiver(track,{direction:'sendonly',streams:[local.stream]});
+  await l.pc.setLocalDescription(await l.pc.createOffer());await sendScreenDescription(c,l,'scrOffer');
+ }catch(e){closeScreenLink(c,l,true);throw e}
+}
+async function handleScreenSignal(c,p,kind,payload){
+ if(!screenCurrent(c)||!payload?.share)return;
+ const s=screenState(c),key=screenPeerKey(p),id=payload.share;
+ if(kind==='scrStop'){
+  const l=s.in.get(key);if(l?.share===id){closeScreenLink(c,l);renderScreenShare(c)}return;
+ }
+ if(kind==='scrOffer'){
+  if(s.in.get(key)?.share===id)return;
+  const l=await openScreenLink(c,p,id,false);if(!l)return;
+  try{
+   await l.pc.setRemoteDescription(payload.sdp);
+   for(const t of l.pc.getTransceivers())t.direction='recvonly';
+   await l.pc.setLocalDescription(await l.pc.createAnswer());await sendScreenDescription(c,l,'scrAnswer');
+  }catch{closeScreenLink(c,l);renderScreenShare(c)}
+  return;
+ }
+ const l=[s.in.get(key),s.out.get(key)].find(x=>x?.share===id);if(!l)return;
+ if(kind==='scrAnswer'&&l.sending&&!l.pc.remoteDescription){
+  try{await l.pc.setRemoteDescription(payload.sdp);for(const x of l.incoming.splice(0))await l.pc.addIceCandidate(x).catch(()=>{})}catch{closeScreenLink(c,l,true);renderScreenShare(c)}
+ }else if(kind==='scrIce'){
+  if(l.pc.remoteDescription)await l.pc.addIceCandidate(payload.candidate).catch(()=>{});
+  else if(l.incoming.length<64)l.incoming.push(payload.candidate);
+ }
+}
+
 function showGroupCall(c){
  let panel=document.getElementById('group-voice-panel');
  if(!panel){
@@ -1255,7 +1596,7 @@ function showGroupCall(c){
  const key=JSON.stringify(roster);
  if(tiles.dataset.roster!==key){tiles.dataset.roster=key;tiles.innerHTML=roster.map(([id,name])=>pulseTile(id,name)).join('')}
  panel.dataset.participants=String(roster.length);
- panel.toggleAttribute('data-warning',!!c.warning);
+ panel.toggleAttribute('data-warning',!!c.warning);mountVoiceControls(panel,c);renderScreenShare(c);
  paintPulseMicState(c);placeCallPanels();
 }
 const defaultIce=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
@@ -1277,6 +1618,50 @@ function voicePeerConfig(value,preferRelay=false){
  const config=value||{iceServers:defaultIce,relay:false};
  return {iceServers:config.iceServers,iceTransportPolicy:preferRelay&&config.relay?'relay':'all'};
 }
+// User-initiated local loopback through the project's authenticated TURN service.
+let relayProbeRunning=false;
+async function testVoiceRelay(){
+ if(relayProbeRunning)throw Error('A relay test is already running.');
+ if(!window.RTCPeerConnection)throw Error('This browser does not support the call network test.');
+ relayProbeRunning=true;
+ try{
+  const config=await iceConfig(true);
+  if(!config.relay)return 'The relay is not available to this browser right now.';
+  await relayLoopbackTest(config);
+  return 'Relay connection passed from this browser. A call on two different networks is still needed to verify audio.';
+ }finally{relayProbeRunning=false}
+}
+async function relayLoopbackTest(config,timeoutMs=15000){
+ const pcs=[];let timer,finished=false;
+ try{
+  const options=voicePeerConfig(config,true);
+  const a=new RTCPeerConnection(options);pcs.push(a);
+  const b=new RTCPeerConnection(options);pcs.push(b);
+  const forward=(from,to)=>{
+   const pending=[];
+   from.onicecandidate=e=>{
+    if(finished||!e.candidate)return;
+    if(to.remoteDescription)void to.addIceCandidate(e.candidate).catch(()=>{});
+    else pending.push(e.candidate);
+   };
+   return ()=>Promise.all(pending.splice(0).map(candidate=>to.addIceCandidate(candidate).catch(()=>{})));
+  };
+  const flushA=forward(a,b),flushB=forward(b,a);
+  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Relay test timed out on this network.')),timeoutMs)});
+  const channel=a.createDataChannel('restcord-relay-check');const nonce=crypto.randomUUID();
+  const pong=new Promise(resolve=>{channel.onmessage=e=>{if(e.data===nonce)resolve()}});
+  channel.onopen=()=>{if(!finished)channel.send(nonce)};
+  b.ondatachannel=e=>{e.channel.onmessage=m=>{if(!finished&&typeof m.data==='string'&&m.data.length<=40)e.channel.send(m.data)}};
+  const negotiate=async()=>{
+   await a.setLocalDescription(await a.createOffer());
+   await b.setRemoteDescription(a.localDescription);await flushA();
+   await b.setLocalDescription(await b.createAnswer());
+   await a.setRemoteDescription(b.localDescription);await flushB();
+   await pong;
+  };
+  await Promise.race([negotiate(),deadline]);
+ }finally{finished=true;clearTimeout(timer);for(const pc of pcs)pc.close()}
+}
 function dropGroupPeer(c,id){const p=c.peers.get(id);if(p){c.peers.delete(id);clearTimeout(p.failTimer);p.pc.close();p.audio?.remove()}}
 function groupPeer(c,p){
  const old=c.peers.get(p.uid);if(old?.lease===p.lease)return old;
@@ -1288,7 +1673,7 @@ function groupPeer(c,p){
   if(!e.candidate||groupCall!==c||c.peers.get(p.uid)!==link)return;
   if(!link.ready)link.outgoing.push(e.candidate.toJSON());else relay(c,p,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{});
  };
- pc.ontrack=e=>{if(groupCall!==c||c.peers.get(p.uid)!==link||e.track.kind!=='audio')return;if(!link.audio){link.audio=document.createElement('audio');link.audio.controls=true;link.audio.autoplay=true;link.audio.hidden=true;link.audio.setAttribute('aria-label',p.username);document.querySelector('.group-audio')?.append(link.audio)}link.audio.srcObject=e.streams[0]||new MediaStream([e.track]);link.audio.play().catch(()=>{link.audio.hidden=false;});};
+ pc.ontrack=e=>{if(groupCall!==c||c.peers.get(p.uid)!==link||e.track.kind!=='audio')return;if(!link.audio){link.audio=document.createElement('audio');link.audio.controls=true;link.audio.autoplay=true;link.audio.hidden=true;link.audio.setAttribute('aria-label',p.username);document.querySelector('.group-audio')?.append(link.audio)}link.audio.srcObject=e.streams[0]||new MediaStream([e.track]);void applyVoicePlayback(c,link.audio,p.uid);link.audio.play().catch(()=>{link.audio.hidden=false;});};
  pc.onconnectionstatechange=()=>{
   if(groupCall!==c||c.peers.get(p.uid)!==link)return;
   clearTimeout(link.failTimer);
@@ -1316,7 +1701,7 @@ async function recoverGroup(c,p){
   c.busy=true;const previousLease=c.lease,nextLease=crypto.randomUUID();
   const j=await gv(c,'reconnect',{previousLease,lease:nextLease});
   if(groupCall!==c)return;
-  if(!j.closed){c.lease=nextLease;c.cursor='0';for(const id of c.peers.keys())dropGroupPeer(c,id)}
+  if(!j.closed){stopScreenShare(c,false,true);c.lease=nextLease;c.cursor='0';for(const id of c.peers.keys())dropGroupPeer(c,id)}
   c.warning='';await syncGroupCall(c,j);
  }catch{if(groupCall===c){c.warning='Could not reconnect. Try leaving and rejoining.';showGroupCall(c)}}
  finally{c.retrying=false;c.busy=false}
@@ -1324,12 +1709,14 @@ async function recoverGroup(c,p){
 async function syncGroupCall(c,j){
  if(groupCall!==c)return;
  if(j.closed){await leaveGroupCall('leave',false);notify('Group call ended.');return}
- c.call=j.call;c.host=j.host;c.people=j.people;rememberVoice();if(c.warning==='Reconnecting…')c.warning='';showGroupCall(c);
+ c.call=j.call;c.host=j.host;c.people=j.people;c.startedAt||=Date.now();rememberVoice();if(c.warning==='Reconnecting…')c.warning='';showGroupCall(c);
  const people=new Map(c.people.filter(p=>p.uid!==user.id).map(p=>[p.uid,p]));
  for(const id of c.peers.keys())if(!people.has(id))dropGroupPeer(c,id);
  for(const p of people.values())groupPeer(c,p);
+ screenRoster(c);
  for(const m of j.signals){
   c.cursor=m.id;const p=people.get(m.src);if(!p)continue;
+  if(m.kind.startsWith('scr')){await handleScreenSignal(c,p,m.kind,m.payload);continue}
   const link=groupPeer(c,p),{pc,ice}=link;
   try{
    if(m.kind==='ice'){if(pc.remoteDescription)await pc.addIceCandidate(m.payload.candidate);else ice.push(m.payload.candidate)}
@@ -1350,19 +1737,19 @@ async function joinGroupCall(saved=null){
  openingGroupCall=true;let c;
  try{
   const iceJob=iceConfig();
-  c={id:g.id,name:g.name,lease:crypto.randomUUID(),stream:null,muted:true,call:saved?.room||null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
+  c={id:g.id,name:g.name,lease:crypto.randomUUID(),stream:null,muted:true,startedAt:saved?.startedAt,deafened:saved?.deafened,call:saved?.room||null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
   if(saved){c.warning='Reconnecting…';showGroupCall(c)}
   const micJob=saved?null:primeMic(c);
   c.ice=await iceJob;
   await micJob;if(groupCall!==c)return;
   await syncGroupCall(c,await gv(c,saved?'reconnect':'join',saved?{previousLease:saved.lease}:{}));
   if(groupCall===c&&saved)restoreMic(c,saved.muted);
-  if(groupCall===c)c.timer=setInterval(async()=>{if(c.busy||c.retrying)return;c.busy=true;try{await syncGroupCall(c,await gv(c,'poll',{cursor:c.cursor}))}catch{if(groupCall===c){c.warning='Reconnecting…';showGroupCall(c)}}finally{c.busy=false}},1800);
+  if(groupCall===c)c.timer=setInterval(async()=>{if(c.busy||c.retrying)return;c.busy=true;try{await syncGroupCall(c,await gv(c,'poll',{cursor:c.cursor}))}catch(e){if(groupCall===c){if(e.status===401||e.status===403){await leaveGroupCall('leave',false);notify('This group call is no longer accessible.')}else{c.warning='Reconnecting…';showGroupCall(c)}}}finally{c.busy=false}},1800);
  }catch(e){if(c&&groupCall===c)await leaveGroupCall('leave',false);throw e}finally{openingGroupCall=false}
 }
 async function leaveGroupCall(op='leave',tell=true){
  const c=groupCall;if(!c)return;
- groupCall=null;clearVoice();clearInterval(c.timer);for(const id of c.peers.keys())dropGroupPeer(c,id);
+ stopScreenShare(c,tell,true);groupCall=null;clearVoice();clearInterval(c.timer);for(const id of c.peers.keys())dropGroupPeer(c,id);
  releaseMic(c);document.getElementById('group-voice-panel')?.remove();placeCallPanels();
  if(tell&&c.call)await gv(c,op).catch(e=>notify(e.message));refreshGroupCall();
 }
@@ -1380,8 +1767,8 @@ function callPanel(c){
  p.innerHTML=waCallMinimize()+'<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div><audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
  (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.failed?'':c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button><button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
  (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused||c.failed?' hidden':'')+'>'+micStatus(c)+'</p>';
- document.body.append(p);placeCallPanels();
- const el=p.querySelector('audio');el.muted=c.paused;if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;})}
+ document.body.append(p);placeCallPanels();renderScreenShare(c);
+ const el=p.querySelector('#remote-audio');void applyVoicePlayback(c,el,c.peer);if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;})}mountVoiceControls(p,c);
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
  const close=p.querySelector('#close-call');if(close)close.onclick=()=>endCall('leave',false);
  if(hang)hang.onclick=()=>endCall(c.incoming?'decline':'end');
@@ -1391,12 +1778,65 @@ function callPanel(c){
  paintPulseMicState(c);
  if(noise)noise.onchange=async()=>{const on=noise.checked;try{if(c.stream)await c.stream.getAudioTracks()[0]?.applyConstraints({noiseSuppression:on});setPrefs({...preferences,noise:on})}catch{noise.checked=!on;notify('Noise reduction cannot be changed in this browser.')}};
 }
+const ringtonePatterns={classic:[440,0],soft:[523.25,659.25]};
+function ringtonePicker(){
+ const current=preferences.ringtone||'classic';
+ return '<label class="field">Incoming call ringtone<select name="callRingtone">'+[['classic','Classic'],['soft','Soft chime'],['off','Silent']].map(([k,t])=>'<option value="'+k+'"'+(current===k?' selected':'')+'>'+t+'</option>').join('')+'</select><small>Saved on this device. Incoming call banners still appear in silent mode.</small></label>';
+}
+document.addEventListener('change',e=>{
+ if(e.target.name!=='callRingtone'||!e.target.closest('[data-settings-page=notifications]'))return;
+ const mode=e.target.value;if(!['classic','soft','off'].includes(mode))return;
+ setPrefs({...preferences,ringtone:mode});if(call?.incoming){stopRing(call);ring(call)}
+});
+let missedCallCount=0,missedCallUid=null,callHistoryRefresh=null;
+function callHistoryButton(className='icon-button'){
+ const count=user?.id===missedCallUid?missedCallCount:0;
+ return '<button type="button" class="'+className+' call-history-launch" data-act="callHistory" aria-label="'+callHistoryTitle(count)+'" title="Call history">'+icon('phone')+'<span class="call-history-badge"'+(!count?' hidden':'')+'>'+callHistoryLabel(count)+'</span></button>';
+}
+const callHistoryLabel=n=>n>99?'99+':String(n||'');
+const callHistoryTitle=n=>n?'Call history, '+callHistoryLabel(n)+' missed calls':'Call history';
+function setMissedCallCount(owner,n){
+ if(user?.id!==owner)return;
+ missedCallUid=owner;missedCallCount=Number.isFinite(n)?Math.min(100,Math.max(0,n)):0;
+ for(const b of document.querySelectorAll('.call-history-launch')){b.setAttribute('aria-label',callHistoryTitle(missedCallCount));const badge=b.querySelector('.call-history-badge');if(badge){badge.textContent=callHistoryLabel(missedCallCount);badge.hidden=!missedCallCount}}
+}
+function historyAbort(){return typeof AbortSignal.timeout==='function'?AbortSignal.timeout(7500):undefined}
+function refreshCallHistoryCount(){
+ if(!user||document.hidden)return;
+ const owner=user.id;if(callHistoryRefresh?.owner===owner)return;
+ const job={owner};callHistoryRefresh=job;
+ api('callHistoryCount',{},historyAbort()).then(j=>{if(callHistoryRefresh===job)setMissedCallCount(owner,j.missed)}).catch(()=>{}).finally(()=>{if(callHistoryRefresh===job)callHistoryRefresh=null});
+}
+setInterval(refreshCallHistoryCount,9000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCallHistoryCount()});
+async function openCallHistory(){
+ const owner=user?.id;if(!owner)return;
+ dialog('Call history','Your most recent direct calls.','<p role="status">Loading calls…</p>',null,null);
+ const pending=modal.querySelector('.dialog');
+ let rows;
+ try{const data=await api('callHistory',{},historyAbort());rows=data.rows;if(user?.id!==owner)return;callHistoryRefresh=null;setMissedCallCount(owner,data.missed)}catch{
+  if(!modal.hidden&&pending?.isConnected)dialog('Call history','Your most recent direct calls.','<p role="status">Could not load call history.</p><button type="button" class="secondary" data-act="callHistoryRetry">Try again</button>',null,null);
+  return;
+ }
+ if(modal.hidden||!pending?.isConnected||user?.id!==owner)return;
+ const labels={missed:'Missed',decline:'Declined',busy:'Busy',completed:'Completed',answered:'Answered',ringing:'Ringing'};
+ const formatter=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
+ const list=rows.map(r=>{
+  const time=new Date(r.started),incoming=Boolean(r.incoming),name=knownName(r.peer,r.username);
+  const red=incoming&&r.status==='missed',mayCall=state.friends.some(f=>f.accepted&&f.id===r.peer);
+  return '<article class="call-history-row"'+(red?' data-missed':'')+'>'+av(name,'small',r.peer)+'<div><strong>'+esc(name)+'</strong><small>'+esc((incoming?'Incoming':'Outgoing')+' · '+(r.status==='missed'&&!incoming?'No answer':labels[r.status]||'Call')+(Number.isFinite(time.getTime())?' · '+formatter.format(time):''))+'</small></div>'+(mayCall?'<button type="button" class="secondary" data-act="historyCallback" data-id="'+esc(r.peer)+'" aria-label="Call '+esc(name)+' back">Call back</button>':'')+'</article>';
+ }).join('');
+ dialog('Call history','Most recent 30 direct calls from the past 30 days.',list?'<div class="call-history-list">'+list+'</div>':'<p class="muted">No recent calls.</p>',null,null);
+ modal.querySelector('[data-act=closeModal]')?.focus({preventScroll:true});
+ const ids=rows.filter(r=>r.incoming&&r.status==='missed'&&!r.seen).map(r=>r.id);
+ if(ids.length)try{await api('callHistorySeen',{ids},historyAbort());if(user?.id===owner){callHistoryRefresh=null;refreshCallHistoryCount()}}catch{}
+}
 const failedVoiceStatus=c=>c.relayAvailable?'Could not reconnect. End or close the call and try again.':'Could not connect directly. This network may need a relay.';
 const callStatus=t=>{const el=document.getElementById('call-status');if(el)el.textContent=t;paintVoiceDock()};
 function signal(c,type,payload={}){return api('callSignal',{id:c.peer,callId:c.id,signal:type,payload})}
-function ring(c){try{const audio=new (window.AudioContext||window.webkitAudioContext)();c.ring=audio;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=440;g.gain.value=0;o.connect(g).connect(audio.destination);o.start();c.ringTimer=setInterval(()=>{if(audio.state==='running'){const t=audio.currentTime;g.gain.setValueAtTime(.055,t);g.gain.setValueAtTime(0,t+.35)}},1200)}catch{}}
-function stopRing(c){clearInterval(c.ringTimer);c.ring?.close().catch(()=>{})}
-const grabMic=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:preferences.noise!==false},video:false});
+function ring(c){if(preferences.ringtone==='off')return;const [tone,alternate]=ringtonePatterns[preferences.ringtone]||ringtonePatterns.classic;try{const audio=new (window.AudioContext||window.webkitAudioContext)();c.ring=audio;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=tone;g.gain.value=0;o.connect(g).connect(audio.destination);o.start();c.ringTimer=setInterval(()=>{if(audio.state==='running'){const t=audio.currentTime;o.frequency.setValueAtTime(tone,t);g.gain.setValueAtTime(.045,t);if(alternate){g.gain.setValueAtTime(0,t+.12);o.frequency.setValueAtTime(alternate,t+.2);g.gain.setValueAtTime(.035,t+.2)}g.gain.setValueAtTime(0,t+.35)}},1200)}catch{}}
+function stopRing(c){clearInterval(c.ringTimer);const audio=c.ring;c.ring=null;audio?.close().catch(()=>{})}
+const grabMic=(id=rcVoiceSettings.input)=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:preferences.noise!==false,...(id?{deviceId:{exact:id}}:{})},video:false});
 const releaseMic=c=>{c.stream?.getTracks().forEach(t=>t.stop());c.stream=null};
 // Keep the original addTrack negotiation when a real microphone is ready.
 async function configureVoiceSender(c,link,offerer){
@@ -1440,7 +1880,11 @@ async function enableCallMic(c){
  c.micBusy=true;updateMicUI(c);let stream;
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error('No microphone input');
-  stream=await grabMic();const track=stream.getAudioTracks().find(t=>t.readyState==='live');
+  try{stream=await grabMic()}catch(e){
+   if(!rcVoiceSettings.input||!['NotFoundError','OverconstrainedError'].includes(e.name))throw e;
+   stream=await grabMic('');rcVoiceSettings.input='';persistVoiceControls();
+  }
+  const track=stream.getAudioTracks().find(t=>t.readyState==='live');
   if(!track)throw Error('No microphone track');
   if(!mayCaptureMic(c)){stream.getTracks().forEach(t=>t.stop());return}
   // A late permission grant attaches to the already negotiated sender without reconnecting.
@@ -1472,11 +1916,11 @@ async function rtc(c){
  c.relayAvailable=config.relay;
  const pc=new RTCPeerConnection(voicePeerConfig(config,c.preferRelay));c.pc=pc;
  pc.onicecandidate=e=>{if(!e.candidate||call!==c||c.pc!==pc)return;const candidate=e.candidate.toJSON();if(!c.sentDescription)c.outIce.push(candidate);else signal(c,'ice',{candidate,epoch:c.epoch}).catch(()=>{})};
- pc.ontrack=e=>{if(call!==c||c.pc!==pc||e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;callStatus('Connected · press play for audio')})}};
+ pc.ontrack=e=>{if(call!==c||c.pc!==pc||e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;void applyVoicePlayback(c,el,c.peer);if(!c.paused)el.play().catch(()=>{el.hidden=false;callStatus('Connected · press play for audio')})}};
  pc.onconnectionstatechange=()=>{
   if(call!==c||c.pc!==pc||c.failed)return;
   if(pc.connectionState==='connected'){
-   c.recovering=false;c.networkRetry=false;rememberVoice();clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);callPanel(c);
+   c.recovering=false;c.networkRetry=false;c.startedAt||=Date.now();rememberVoice();clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);callPanel(c);
   }else if(pc.connectionState==='disconnected'){
    if(!c.paused)callStatus('Reconnecting…');
    clearTimeout(c.disconnect);c.disconnect=setTimeout(()=>{if(call===c&&c.pc===pc&&pc.connectionState==='disconnected')retryCallNetwork(c)},3500);
@@ -1510,7 +1954,7 @@ async function acceptCall(c){
 }
 function failCallNetwork(c){
  if(call!==c)return;
- clearTimeout(c.timeout);clearTimeout(c.disconnect);c.recovering=false;c.failed=true;c.muted=true;const pc=c.pc;c.pc=null;c.sender=null;c.remote=null;pc?.close();releaseMic(c);clearVoice();callPanel(c);
+ clearTimeout(c.timeout);clearTimeout(c.disconnect);c.recovering=false;c.failed=true;c.muted=true;if(c.screen)stopScreenShare(c,true,true);const pc=c.pc;c.pc=null;c.sender=null;c.remote=null;pc?.close();releaseMic(c);clearVoice();callPanel(c);
 }
 async function retryCallNetwork(c){
  if(call!==c||!c.answered||c.incoming||c.failed)return;
@@ -1546,7 +1990,7 @@ async function pauseCall(c,paused){
  if(!paused&&recording)throw Error('Finish your voice note before returning to the call.');
  c.updating=true;
  try{
-  if(paused){await c.sender.replaceTrack(null);releaseMic(c);c.paused=true;callPanel(c);await signal(c,c.host?'hold':'leave')}
+  if(paused){if(c.screen)stopScreenShare(c,true,true);await c.sender.replaceTrack(null);releaseMic(c);c.paused=true;callPanel(c);await signal(c,c.host?'hold':'leave')}
   else{
    if(!c.pc||c.pc.connectionState==='failed')throw Error('Connection lost. Start a new call.');
    const reopen=!c.muted;
@@ -1556,7 +2000,7 @@ async function pauseCall(c,paused){
   }
  }finally{c.updating=false;if(call===c)rememberVoice()}
 }
-async function endCall(kind='end',tell=true){const c=call;if(!c)return;call=null;clearVoice();clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);c.pc?.close();releaseMic(c);document.getElementById('call-panel')?.remove();placeCallPanels();if(tell)await signal(c,kind).catch(()=>{})}
+async function endCall(kind='end',tell=true){const c=call;if(!c)return;if(c.screen)stopScreenShare(c,tell,true);call=null;clearVoice();clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);c.pc?.close();releaseMic(c);document.getElementById('call-panel')?.remove();placeCallPanels();if(tell)await signal(c,kind).catch(()=>{});refreshCallHistoryCount()}
 async function handleSignal(s){
  const p=s.payload;
  if(s.kind==='offer'){
@@ -1567,12 +2011,13 @@ async function handleSignal(s){
    if(call.host&&call.peer===s.caller&&call.id>s.call_id)await endCall('end');
    else {await api('callSignal',{id:s.caller,callId:s.call_id,signal:'busy'}).catch(()=>{});return}
   }
-  const c=newCall(s.caller,knownName(s.caller,s.username),s.call_id,true);c.offer=p.sdp;call=c;callPanel(c);ring(c);c.timeout=setTimeout(()=>{if(call===c&&c.incoming)endCall('decline')},40000);return;
+  const c=newCall(s.caller,knownName(s.caller,s.username),s.call_id,true);c.offer=p.sdp;call=c;callPanel(c);ring(c);c.timeout=setTimeout(()=>{if(call===c&&c.incoming){endCall('decline',false);refreshCallHistoryCount()}},40000);return;
  }
  const c=call;if(!c||c.id!==s.call_id||c.peer!==s.caller)return;
  if(['end','decline','busy'].includes(s.kind)){notify(s.kind==='busy'?'User is busy':s.kind==='decline'?'Call declined':'Call ended');await endCall('end',false);return}
- if(['leave','hold','join','resume'].includes(s.kind)){c.peerPaused=s.kind==='leave'||s.kind==='hold';rememberVoice();callPanel(c);return}
+ if(['leave','hold','join','resume'].includes(s.kind)){c.peerPaused=s.kind==='leave'||s.kind==='hold';if(c.peerPaused&&c.screen)stopScreenShare(c,true,true);rememberVoice();callPanel(c);return}
  if(c.failed)return;
+ if(s.kind.startsWith('scr')){await handleScreenSignal(c,{uid:c.peer,username:c.name},s.kind,p);return}
  if(s.kind==='recover'&&c.host&&c.answered){if(p.relay===true&&c.recovering&&c.networkRetry)return;if(p.relay===true)c.networkRetry=true;try{await reofferCall(c,p.relay===true)}catch{failCallNetwork(c)}return}
  if(s.kind==='reoffer'&&!c.host&&c.answered){
   if(p.epoch===c.epoch)return;

@@ -50,7 +50,15 @@ async function fixture(overrides={}){
    if(stmt.startsWith('INSERT INTO limits'))return [{affectedRows:1}];
    if(stmt.startsWith('SELECT count FROM limits'))return [[{count:1}]];
    if(stmt.startsWith('select initiator,guest from rc_calls'))return [state.room?[state.room]:[]];
-   if(stmt.startsWith('insert into call_signals'))return [{affectedRows:1}];
+   if(stmt.startsWith('insert into call_signals')||stmt.startsWith('insert into rc_group_voice_signals'))return [{affectedRows:1}];
+   if(stmt.startsWith('insert into rc_calls')||stmt.startsWith('insert into rc_call_history')){assert.ok(inTx);return [{affectedRows:1}]}
+   if(stmt.startsWith('update rc_call_history set callee_seen'))return [{affectedRows:1}];
+   if(stmt.startsWith('delete from rc_call_history where started'))return [{affectedRows:0}];
+   if(stmt.startsWith('update rc_call_history set')){assert.ok(inTx);return [{affectedRows:1}]}
+   if(stmt.startsWith('delete from rc_calls where id=')){assert.ok(inTx);return [{affectedRows:1}]}
+   if(stmt.startsWith('delete from call_signals')||stmt.startsWith('delete from rc_calls where expires'))return [{affectedRows:0}];
+   if(stmt.startsWith('select h.id,h.started'))return [state.history||[]];
+   if(stmt.startsWith('select count(*) n from (select h.id from rc_call_history'))return [[{n:state.missed||0}]];
    if(stmt.startsWith('select 1 from members'))return [state.member?[{uid:actor}]:[]];
    if(stmt.startsWith('select g.server from rc_groups'))return [state.member?[{server:peer}]:[]];
    if(stmt.startsWith('select call_id,host from rc_group_voice'))return [state.group?[state.group]:[]];
@@ -217,4 +225,90 @@ test('group recovery rotates only the signed-in member’s current lease, never 
  assert.equal((await f.post('groupVoice',params)).statusCode,403);
  assert.equal(f.sql.filter(({stmt})=>stmt.startsWith('update rc_group_voice_people set lease=')).length,1);
  assert.ok(!f.sql.some(({stmt})=>stmt.startsWith('insert into rc_group_voice')));
+});
+
+test('direct call history only queries the signed-in caller or callee and caps both lists',async()=>{
+ const room='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+ const row={id:room,peer,username:'friend',started:'2026-12-05T12:00:00.000Z',status:'missed',incoming:1,seen:0};
+ const f=await fixture({history:[row],missed:1});
+ const out=await f.post('callHistory',{id:peer,uid:peer});
+ assert.equal(out.statusCode,200);assert.deepEqual(JSON.parse(out.body),{rows:[row],missed:1});
+ const list=f.sql.find(x=>x.stmt.startsWith('select h.id,h.started'));
+ assert.match(list.stmt,/where caller=\?.*union all.*where callee=\?/);
+ assert.match(list.stmt,/case when h.callee=\? then h.callee_seen else false end/);
+ assert.match(list.stmt,/INTERVAL 30 DAY/);
+ assert.match(list.stmt,/desc,h.id desc limit 30$/);
+ assert.ok(list.args.every(id=>id===actor));
+ const count=f.sql.find(x=>x.stmt.startsWith('select count(*) n from (select h.id'));
+ assert.match(count.stmt,/where h.callee=\? and not h.callee_seen/);
+ assert.match(count.stmt,/limit 100/);
+ assert.deepEqual([...count.args],[actor]);
+ f.state.session=false;
+ assert.equal((await f.post('callHistory')).statusCode,401);
+});
+test('opening history can only mark explicit authorized incoming missed calls seen',async()=>{
+ const room='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+ const f=await fixture();
+ assert.equal((await f.post('callHistorySeen',{uid:peer,ids:[room,room]})).statusCode,200);
+ const save=f.sql.find(x=>x.stmt.startsWith('update rc_call_history set callee_seen'));
+ assert.match(save.stmt,/callee=\? and id in \(\?\)/);
+ assert.match(save.stmt,/outcome='missed'.*answered is null/);
+ assert.deepEqual([...save.args],[actor,room]);
+ assert.equal((await f.post('callHistorySeen',{ids:['not-a-call']})).statusCode,400);
+ assert.equal(f.sql.filter(x=>x.stmt.startsWith('update rc_call_history set callee_seen')).length,1);
+});
+test('call history records the authorized room peers and timestamps in the signaling transaction',async()=>{
+ const room='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+ const starter=await fixture();
+ const offer={type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111'};
+ assert.equal((await starter.post('callSignal',{id:peer,callId:room,signal:'offer',payload:{sdp:offer}})).statusCode,200);
+ assert.deepEqual([...starter.sql.find(x=>x.stmt.startsWith('insert into rc_call_history')).args],[room,actor,peer]);
+ assert.match(starter.sql.find(x=>x.stmt.startsWith('delete from rc_call_history')).stmt,/where started<.*order by started limit 200$/);
+ starter.state.room={initiator:actor,guest:peer};
+ assert.equal((await starter.post('callSignal',{id:peer,callId:room,signal:'end'})).statusCode,200);
+ assert.match(starter.sql.find(x=>x.stmt.startsWith('update rc_call_history set finished')).stmt,/when answered is not null then 'completed' when \?='end' then 'missed'/);
+ const receiver=await fixture({room:{initiator:peer,guest:actor}});
+ const answer={...offer,type:'answer'};
+ assert.equal((await receiver.post('callSignal',{id:peer,callId:room,signal:'answer',payload:{sdp:answer}})).statusCode,200);
+ assert.deepEqual([...receiver.sql.find(x=>x.stmt.startsWith('update rc_call_history set answered')).args],[room]);
+ assert.equal((await receiver.post('callSignal',{id:peer,callId:room,signal:'end'})).statusCode,403);
+ assert.ok(!receiver.sql.some(x=>x.stmt.startsWith('update rc_call_history set finished')));
+});
+
+const scrRoom='cccccccc-cccc-4ccc-8ccc-cccccccccccc',scrId='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const txLease='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',rxLease='ffffffff-ffff-4fff-8fff-ffffffffffff';
+const scrSDP=(type,direction,extra='')=>({share:scrId,sdp:{type,sdp:'v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\na='+direction+'\r\n'+extra}});
+test('DM screen shares require an active call; normal voice still rejects screen video',async()=>{
+ const f=await fixture({room:{initiator:actor,guest:peer}});
+ const route=(signal,payload)=>f.post('callSignal',{signal,payload,callId:scrRoom});
+ const offer=scrSDP('offer','sendonly','m=audio 9 UDP/TLS/RTP/SAVPF 111\r\na=sendonly\r\n');
+ assert.equal((await route('scrOffer',offer)).statusCode,200);
+ assert.equal((await route('offer',offer)).statusCode,400);
+ assert.equal((await route('scrOffer',scrSDP('offer','sendrecv'))).statusCode,400);
+ assert.equal((await route('scrOffer',scrSDP('offer','sendonly','m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n'))).statusCode,400);
+ assert.equal((await route('scrAnswer',scrSDP('answer','recvonly'))).statusCode,200);
+ assert.equal((await route('scrAnswer',scrSDP('answer','sendrecv'))).statusCode,400);
+ assert.equal((await route('scrIce',{share:scrId,candidate:{sdpMid:'0',sdpMLineIndex:0,candidate:'candidate:1 1 udp 1 192.0.2.1 10000 typ host'}})).statusCode,200);
+ assert.equal((await route('scrIce',{share:scrId,candidate:{sdpMLineIndex:10,candidate:'candidate:invalid'}})).statusCode,400);
+ assert.equal((await route('scrStop',{share:scrId,surplus:'not persisted'})).statusCode,200);
+ const inserted=f.sql.filter(x=>x.stmt.startsWith('insert into call_signals'));
+ assert.deepEqual(inserted.map(x=>x.args.at(-2)),['scrOffer','scrAnswer','scrIce','scrStop']);
+ assert.deepEqual(JSON.parse(inserted.at(-1).args.at(-1)),{share:scrId});
+ f.state.room=null;
+ assert.equal((await route('scrOffer',offer)).statusCode,403);
+ f.state.room={initiator:actor,guest:peer};f.state.allowed=false;
+ assert.equal((await route('scrOffer',offer)).statusCode,403);
+});
+test('group screen signals need current call and both matching participant leases',async()=>{
+ const f=await fixture({member:true,group:{call_id:scrRoom,host:actor},people:[{uid:actor,lease:txLease},{uid:peer,lease:rxLease}]});
+ const params={op:'signal',lease:txLease,call:scrRoom,to:peer,toLease:rxLease,kind:'scrOffer',payload:scrSDP('offer','sendonly')};
+ const req=async (extra={})=>JSON.parse((await f.post('groupVoice',{...params,...extra})).body);
+ assert.deepEqual(await req(),{ok:true});
+ assert.deepEqual(await req({toLease:txLease}),{ok:false});
+ assert.deepEqual(await req({lease:rxLease}),{closed:true});
+ assert.deepEqual(await req({call:scrId}),{closed:true});
+ assert.equal((await f.post('groupVoice',{...params,kind:'offer'})).statusCode,400);
+ f.state.member=false;
+ assert.equal((await f.post('groupVoice',params)).statusCode,403);
+ assert.equal(f.sql.filter(x=>x.stmt.startsWith('insert into rc_group_voice_signals')).length,1);
 });

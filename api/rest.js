@@ -9,7 +9,7 @@ import { randomBytes, randomInt, createHash, createHmac, createECDH, scrypt, tim
 import { promisify } from 'node:util';
 const derive=promisify(scrypt), hash=s=>createHash('sha256').update(s).digest('hex');
 const fail=(status,message)=>Object.assign(new Error(message),{status});
-let pool, init;
+let pool, init, nextCallHistorySweep=0;
 const schema=[
 "CREATE TABLE IF NOT EXISTS users(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, username VARCHAR(24) UNIQUE NOT NULL, email VARCHAR(254) UNIQUE NOT NULL, password VARCHAR(200) NOT NULL, verified BOOLEAN NOT NULL DEFAULT FALSE, code CHAR(64), expires DATETIME(3), sent DATETIME(3), attempts INT NOT NULL DEFAULT 0, created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS push_subscriptions(endpoint_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,subscription TEXT NOT NULL,updated DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE,INDEX(uid)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
@@ -26,6 +26,7 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS rc_avatars(uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, mime VARCHAR(80) NOT NULL, content MEDIUMBLOB NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 "CREATE TABLE IF NOT EXISTS rc_calls(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, initiator CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, guest CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, expires DATETIME(3) NOT NULL, INDEX(expires)) ENGINE=InnoDB",
 
+"CREATE TABLE IF NOT EXISTS rc_call_history(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, caller CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, callee CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, started DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), answered DATETIME(3), finished DATETIME(3), outcome VARCHAR(10), callee_seen BOOLEAN NOT NULL DEFAULT FALSE, INDEX(caller,started,id), INDEX(callee,started,id), INDEX(callee,callee_seen,started), INDEX(started), FOREIGN KEY(caller) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY(callee) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB",
 "CREATE TABLE IF NOT EXISTS rc_groups(server CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, channel CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE, FOREIGN KEY(server) REFERENCES servers(id) ON DELETE CASCADE, FOREIGN KEY(channel) REFERENCES channels(id) ON DELETE CASCADE) ENGINE=InnoDB",
 "CREATE TABLE IF NOT EXISTS rc_group_voice(gid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, host CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, call_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE, FOREIGN KEY(gid) REFERENCES rc_groups(server) ON DELETE CASCADE) ENGINE=InnoDB",
 "CREATE TABLE IF NOT EXISTS rc_group_voice_people(call_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, lease CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, touched DATETIME(3) NOT NULL, PRIMARY KEY(call_id,uid), FOREIGN KEY(call_id) REFERENCES rc_group_voice(call_id) ON DELETE CASCADE, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB",
@@ -37,7 +38,7 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS limits(rate_key VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,count INT NOT NULL,until_at DATETIME(3) NOT NULL,INDEX(until_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
 ];
 function adapter(raw){return {async query(sql,values=[]){const args=[];const text=sql.replace(/restcord\./g,'').replace(/::uuid/g,'').replace(/\$(\d+)/g,(_,n)=>{args.push(values[Number(n)-1]);return '?'});const [rows]=await raw.query(text,args);return Array.isArray(rows)?{rows,rowCount:rows.length}:{rows:[],rowCount:rows.affectedRows,insertId:String(rows.insertId)}},async connect(){const conn=await raw.getConnection();return {...adapter(conn),release:()=>conn.release()}}}}
-async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=9")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_usernames(handle,uid) SELECT LOWER(TRIM(username)),id FROM users");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(9)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
+async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=10")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_usernames(handle,uid) SELECT LOWER(TRIM(username)),id FROM users");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(10)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
 const uid=()=>crypto.randomUUID(), validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const emailOf=s=>String(s||'').trim().toLowerCase(), nameOf=s=>typeof s==='string'?s.trim().toLowerCase():'';
 const validUsername=s=>/^[a-z0-9_.]{3,24}$/.test(s);
@@ -65,6 +66,33 @@ function validSubscription(s){try{const u=new URL(s.endpoint),h=u.hostname;retur
 function defer(p){waitUntil(p.catch(e=>console.error('RestCord async task:',e.code||e.name)))}
 async function sendPush(c,where,params,payload,ttl=90){const rows=(await c.query('select p.endpoint_hash,p.subscription from push_subscriptions p '+where,params)).rows;const details=vapid();for(let i=0;i<rows.length;i+=20)await Promise.allSettled(rows.slice(i,i+20).map(async r=>{try{const s=JSON.parse(r.subscription);if(!validSubscription(s))return;await webpush.sendNotification(s,JSON.stringify(payload),{vapidDetails:details,TTL:ttl,urgency:'high',timeout:5000})}catch(e){if(e.statusCode===404||e.statusCode===410)await c.query('delete from push_subscriptions where endpoint_hash=$1',[r.endpoint_hash]);else console.error('RestCord push failed:',e.statusCode||e.code||e.name)}}))}
 async function signals(c,id,after){const cursor=/^\d{1,20}$/.test(String(after))?String(after):'0';return (await c.query("select s.id,s.caller,s.call_id,s.kind,s.payload,u.username from call_signals s join users u on u.id=s.caller where s.recipient=$1 and s.id>$2 and s.created>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) and (s.kind<>'offer' or exists(select 1 from rc_calls r where r.id=s.call_id and r.expires>UTC_TIMESTAMP(3))) order by s.id asc limit 100",[id,cursor])).rows.map(x=>({...x,payload:JSON.parse(x.payload)}))}
+const screenSignals=new Set(['scrOffer','scrAnswer','scrIce','scrStop']);
+function screenPayload(kind,p){
+ if(!validId(p?.share))throw fail(400,'Invalid screen-share ID.');
+ if(kind==='scrStop')return {share:p.share};
+ if(kind==='scrIce'){
+  const x=p.candidate;
+  if(typeof x?.candidate!=='string'||!x.candidate.startsWith('candidate:')||x.candidate.length>2000||
+     (x.sdpMid!=null&&(typeof x.sdpMid!=='string'||!/^[a-zA-Z0-9_-]{1,32}$/.test(x.sdpMid)))||
+     (x.sdpMLineIndex!=null&&(!Number.isInteger(x.sdpMLineIndex)||x.sdpMLineIndex<0||x.sdpMLineIndex>1))||
+     (x.sdpMid==null&&x.sdpMLineIndex==null)||
+     (x.usernameFragment!=null&&(typeof x.usernameFragment!=='string'||!/^[a-zA-Z0-9+/]{1,256}$/.test(x.usernameFragment))))throw fail(400,'Invalid screen-share candidate.');
+  const candidate={candidate:x.candidate,sdpMid:x.sdpMid??null,sdpMLineIndex:x.sdpMLineIndex??null};
+  if(x.usernameFragment!=null)candidate.usernameFragment=x.usernameFragment;
+  return {share:p.share,candidate};
+ }
+ const offer=kind==='scrOffer',type=offer?'offer':'answer',text=p.sdp?.sdp;
+ if(p.sdp?.type!==type||typeof text!=='string'||!/^v=0(?:\r?\n)/.test(text)||text.length>12500)throw fail(400,'Invalid screen-share description.');
+ const sections=[],lines=text.split(/\r?\n/);let section;
+ for(const line of lines){
+  if(line.startsWith('m=')){const m=/^m=(audio|video) ([0-9]{1,5}) [A-Z/0-9]+ /.exec(line);if(!m)throw fail(400,'Invalid screen-share media.');section={type:m[1],port:Number(m[2]),directions:[]};sections.push(section)}
+  else if(section&&/^a=(sendonly|recvonly|sendrecv|inactive)$/.test(line))section.directions.push(line.slice(2));
+ }
+ if(sections.length>2||sections.filter(x=>x.type==='video').length!==1||sections[0]?.port===0||
+    sections.some(x=>x.directions.length!==1||(offer?x.directions[0]!=='sendonly':!['recvonly','inactive'].includes(x.directions[0])))||
+    !sections.some(x=>x.type==='video'&&x.port>0&&x.directions[0]===(offer?'sendonly':'recvonly')))throw fail(400,'Screen shares must be one-way video with optional audio.');
+ return {share:p.share,sdp:{type,sdp:text}};
+}
 const voiceStun=Object.freeze([{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]);
 const turnTtl=4*60*60;
 const turnUrl=/^turns?:[a-z0-9.-]+(?::[0-9]{1,5})?(?:\?transport=(?:udp|tcp))?$/i;
@@ -344,33 +372,55 @@ else if(a==='pushKey'){result={key:vapid().publicKey}}
 else if(a==='pushSubscribe'){const s=b.subscription;if(!validSubscription(s))throw fail(400,'Unsupported push subscription.');await limit(c,'push:'+id,20,3600);await q('insert into push_subscriptions(endpoint_hash,uid,subscription) values($1,$2,$3) ON DUPLICATE KEY UPDATE uid=VALUES(uid),subscription=VALUES(subscription),updated=UTC_TIMESTAMP(3)',[hash(s.endpoint),id,JSON.stringify({endpoint:s.endpoint,keys:s.keys})]);result={ok:true}}
 else if(a==='pushUnsubscribe'){if(typeof b.endpoint==='string'&&b.endpoint.length<=2048)await q('delete from push_subscriptions where uid=$1 and endpoint_hash=$2',[id,hash(b.endpoint)]);result={ok:true}}
 else if(a==='signals'){result={signals:await signals(c,id,b.cursor)}}
+else if(a==='callHistory'||a==='callHistoryCount'){
+ const rows=a==='callHistory'?(await q("select h.id,h.started,h.answered,h.finished,case when h.outcome is not null then h.outcome when h.answered is not null then 'answered' when h.started<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) then 'missed' else 'ringing' end status,(h.callee=$1) incoming,case when h.callee=$1 then h.callee_seen else false end as seen,u.id peer,u.username from (select * from (select * from rc_call_history where caller=$1 and started>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 30 DAY) order by started desc,id desc limit 30) history_out union all select * from (select * from rc_call_history where callee=$1 and caller<>$1 and started>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 30 DAY) order by started desc,id desc limit 30) history_in) h join users u on u.id=case when h.caller=$1 then h.callee else h.caller end order by h.started desc,h.id desc limit 30",[id])).rows:[];
+ const unread=(await q("select count(*) n from (select h.id from rc_call_history h where h.callee=$1 and not h.callee_seen and h.started>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 30 DAY) and (h.outcome='missed' or (h.answered is null and h.finished is null and h.started<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND))) limit 100) limited",[id])).rows[0];
+ result={rows,missed:Number(unread?.n||0)};
+}
+else if(a==='callHistorySeen'){
+ if(!Array.isArray(b.ids)||b.ids.length>30||b.ids.some(x=>!validId(x)))throw fail(400,'Invalid call history selection.');
+ const ids=[...new Set(b.ids)];
+ if(ids.length)await q("update rc_call_history set callee_seen=true where callee=$1 and id in ("+ids.map((_,i)=>'$'+(i+2)).join(',')+") and (outcome='missed' or (answered is null and finished is null and started<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND)))",[id,...ids]);
+ result={ok:true};
+}
 else if(a==='callStatus'){
  if(!u.allowed||!validId(b.callId))throw fail(403,'Call access denied.');
  const room=(await q('select initiator,guest from rc_calls where id=$1 and expires>UTC_TIMESTAMP(3)',[b.callId])).rows[0];
  result={active:(room?.initiator===id&&room.guest===target)||(room?.guest===id&&room.initiator===target),host:room?.initiator===id&&room.guest===target};
 }
 else if(a==='callSignal'){
-const kind=b.signal,callId=b.callId,payload=b.payload||{};
-if(!validId(target)||!validId(callId)||!['offer','answer','ice','end','decline','busy','leave','join','hold','resume','recover','reoffer','reanswer'].includes(kind)||!u.allowed)throw fail(403,'Call access denied.');
+const kind=b.signal,callId=b.callId;let payload=b.payload||{};
+if(!validId(target)||target===id||!validId(callId)||(!['offer','answer','ice','end','decline','busy','leave','join','hold','resume','recover','reoffer','reanswer'].includes(kind)&&!screenSignals.has(kind))||!u.allowed)throw fail(403,'Call access denied.');
 if(JSON.stringify(payload).length>14000)throw fail(400,'Invalid call payload.');
+if(screenSignals.has(kind))payload=screenPayload(kind,payload);
 if(kind==='offer'||kind==='answer'){if(payload.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0'))throw fail(400,'Invalid call description.')}
 if(['recover','reoffer','reanswer'].includes(kind)&&(!validId(payload.epoch)||
  (kind!=='recover'&&(payload.sdp?.type!==(kind==='reoffer'?'offer':'answer')||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0')||/^m=video /m.test(payload.sdp.sdp)))))throw fail(400,'Invalid call recovery payload.');
 if(kind==='answer'&&/^m=video /m.test(payload.sdp.sdp))throw fail(400,'RestCord calls are audio-only.');
 if(kind==='ice'&&(typeof payload.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid ICE candidate.');
-await limit(c,'signal:'+id,240,60);
+await limit(c,(screenSignals.has(kind)?'screen-signal:':'signal:')+id,240,60);
 await tx(c,async t=>{
  if(kind==='offer'){
    if(payload.video||/^m=video /m.test(payload.sdp.sdp))throw fail(400,'RestCord calls are audio-only.');
    await t.query('insert into rc_calls values($1,$2,$3,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 8 HOUR))',[callId,id,target]);
+   await t.query('insert into rc_call_history(id,caller,callee) values($1,$2,$3)',[callId,id,target]);
  }else{
    const room=(await t.query('select initiator,guest from rc_calls where id=$1 and expires>UTC_TIMESTAMP(3) for update',[callId])).rows[0];
    const host=room?.initiator===id&&room.guest===target, guest=room?.guest===id&&room.initiator===target;
    if(!(host||guest)||(['end','reoffer'].includes(kind)&&!host)||(['decline','busy','answer','leave','join','recover','reanswer'].includes(kind)&&!guest))throw fail(403,'Call action not permitted.');
-   if(['end','decline','busy'].includes(kind))await t.query('delete from rc_calls where id=$1',[callId]);
+   if(kind==='answer')await t.query('update rc_call_history set answered=coalesce(answered,UTC_TIMESTAMP(3)) where id=$1 and finished is null',[callId]);
+   if(['end','decline','busy'].includes(kind)){
+    await t.query("update rc_call_history set finished=UTC_TIMESTAMP(3),outcome=case when answered is not null then 'completed' when $2='end' then 'missed' else $2 end where id=$1 and finished is null",[callId,kind]);
+    await t.query('delete from rc_calls where id=$1',[callId]);
+   }
  }
  await t.query('insert into call_signals(caller,recipient,call_id,kind,payload) values($1,$2,$3,$4,$5)',[id,target,callId,kind,JSON.stringify(payload)]);
 });
+if(kind==='offer'&&Date.now()>=nextCallHistorySweep){
+ nextCallHistorySweep=Date.now()+300000;
+ // Keep this new metadata to a rolling 30 days; sweep only a bounded indexed batch.
+ defer(q('delete from rc_call_history where started<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 30 DAY) order by started limit 200'));
+}
 if(kind==='offer'){defer(q('delete from rc_calls where expires<UTC_TIMESTAMP(3)'));defer(q('delete from call_signals where created<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 5 MINUTE)'));defer(sendPush(c,'where p.uid=$1',[target],{title:'Incoming '+(payload.video?'video':'voice')+' call',body:u.username+' is calling you',tag:'call-'+callId,dm:id,call:true},40))}
 result={ok:true};
 }
@@ -424,7 +474,7 @@ const r=a==='acceptFriend'?await q('update restcord.friends set accepted=true wh
    const r=(await q("select v.call_id,count(p.uid) as participants from rc_group_voice v join rc_group_voice_people p on p.call_id=v.call_id and p.touched>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 75 SECOND) where v.gid=$1 group by v.call_id",[target])).rows[0];
    result={call:r?.call_id||null,count:Number(r?.participants||0)};
  }else{
- if(['join','reconnect','signal'].includes(op))await limit(c,'group-voice:'+op+':'+id,op==='signal'?200:40,60);
+ if(['join','reconnect','signal'].includes(op))await limit(c,'group-voice:'+(op==='signal'&&screenSignals.has(b.kind)?'screen':op)+':'+id,op==='signal'?200:40,60);
  result=await tx(c,async t=>{
    const group=(await t.query('select g.server from rc_groups g join members m on m.server=g.server and m.uid=$2 where g.server=$1 for update',[target,id])).rows[0];
    if(!group)throw fail(403,'Not a group member.');
@@ -448,11 +498,12 @@ const r=a==='acceptFriend'?await q('update restcord.friends set accepted=true wh
      await t.query('delete from rc_group_voice_people where call_id=$1 and uid=$2 and lease=$3',[v.call_id,id,lease]);return {closed:true};
    }
    if(op==='signal'){
-     const {to,toLease,kind,payload}=b;
+     const {to,toLease,kind}=b;let {payload}=b;
      const peer=active.find(x=>x.uid===to&&x.lease===toLease);
-     if(!peer||to===id||!['offer','answer','ice'].includes(kind)||JSON.stringify(payload||{}).length>14000)return {ok:false};
-     if(kind==='ice'&&(typeof payload?.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid call candidate.');
-     if(kind!=='ice'&&(payload?.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0')||/^m=video /m.test(payload.sdp.sdp)))throw fail(400,'Invalid audio-only call description.');
+     if(!peer||to===id||(!['offer','answer','ice'].includes(kind)&&!screenSignals.has(kind))||JSON.stringify(payload||{}).length>14000)return {ok:false};
+     if(screenSignals.has(kind))payload=screenPayload(kind,payload);
+     else if(kind==='ice'&&(typeof payload?.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid call candidate.');
+     else if(kind!=='ice'&&(payload?.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0')||/^m=video /m.test(payload.sdp.sdp)))throw fail(400,'Invalid audio-only call description.');
      await t.query('insert into rc_group_voice_signals(call_id,src,src_lease,dest,dest_lease,kind,payload) values($1,$2,$3,$4,$5,$6,$7)',[v.call_id,id,lease,to,toLease,kind,JSON.stringify(payload)]);return {ok:true};
    }
    if(op==='poll')await t.query('update rc_group_voice_people set touched=UTC_TIMESTAMP(3) where call_id=$1 and uid=$2 and lease=$3',[v.call_id,id,lease]);
