@@ -18,10 +18,14 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS members(server CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,PRIMARY KEY(server,uid),FOREIGN KEY(server) REFERENCES servers(id) ON DELETE CASCADE,FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE,INDEX(uid)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS channels(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,server CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,name VARCHAR(40) NOT NULL,UNIQUE(server,name),FOREIGN KEY(server) REFERENCES servers(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS messages(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,sender CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,recipient CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,channel CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,body TEXT NOT NULL,created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),FOREIGN KEY(sender) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(recipient) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(channel) REFERENCES channels(id) ON DELETE CASCADE,INDEX(channel,id),INDEX(sender,recipient,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+"CREATE TABLE IF NOT EXISTS rc_media(message_id BIGINT UNSIGNED PRIMARY KEY, mime VARCHAR(80) NOT NULL, filename VARCHAR(100) NOT NULL, content MEDIUMBLOB NOT NULL, FOREIGN KEY(message_id) REFERENCES messages(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+"CREATE TABLE IF NOT EXISTS rc_avatars(uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, mime VARCHAR(80) NOT NULL, content MEDIUMBLOB NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+"CREATE TABLE IF NOT EXISTS rc_calls(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, initiator CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, guest CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, expires DATETIME(3) NOT NULL, INDEX(expires)) ENGINE=InnoDB",
+
 "CREATE TABLE IF NOT EXISTS limits(rate_key VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,count INT NOT NULL,until_at DATETIME(3) NOT NULL,INDEX(until_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
 ];
-function adapter(raw){return {async query(sql,values=[]){const args=[];const text=sql.replace(/restcord\./g,'').replace(/::uuid/g,'').replace(/\$(\d+)/g,(_,n)=>{args.push(values[Number(n)-1]);return '?'});const [rows]=await raw.query(text,args);return Array.isArray(rows)?{rows,rowCount:rows.length}:{rows:[],rowCount:rows.affectedRows}},async connect(){const conn=await raw.getConnection();return {...adapter(conn),release:()=>conn.release()}}}}
-async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=3")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(3)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
+function adapter(raw){return {async query(sql,values=[]){const args=[];const text=sql.replace(/restcord\./g,'').replace(/::uuid/g,'').replace(/\$(\d+)/g,(_,n)=>{args.push(values[Number(n)-1]);return '?'});const [rows]=await raw.query(text,args);return Array.isArray(rows)?{rows,rowCount:rows.length}:{rows:[],rowCount:rows.affectedRows,insertId:String(rows.insertId)}},async connect(){const conn=await raw.getConnection();return {...adapter(conn),release:()=>conn.release()}}}}
+async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=4")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(4)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
 const uid=()=>crypto.randomUUID(), validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const emailOf=s=>String(s||'').trim().toLowerCase(), nameOf=s=>String(s||'').trim().toLowerCase();
 const otpHash=(email,code)=>createHmac('sha256',process.env.AUTH_SECRET).update(email+':'+code).digest('hex');
@@ -31,7 +35,7 @@ async function limit(c,key,max,seconds){const count=await tx(c,async t=>{await t
 async function send(email,code,purpose="verification"){const {SMTP_HOST='smtp.gmail.com',SMTP_PORT='465',SMTP_USER,SMTP_PASS}=process.env;const SMTP_FROM=process.env.SMTP_FROM||('RestCord <'+SMTP_USER+'>');if(!SMTP_USER||!SMTP_PASS)throw fail(503,'Email verification is not configured yet.');const port=Number(SMTP_PORT||587);const t=nodemailer.createTransport({host:SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});try{await t.sendMail({from:SMTP_FROM,to:email,subject:'Your RestCord '+purpose+' code',text:'Your RestCord '+purpose+' code is '+code+'. It expires in 10 minutes. Never share this code.'})}catch{throw fail(502,'Could not deliver your verification email. Please try again.')}}
 async function issue(c,u){if(u.sent&&Date.now()-new Date(u.sent).getTime()<60000)throw fail(429,'Wait 60 seconds before requesting another code.');const code=String(randomInt(100000,1000000));await c.query("update restcord.users set code=$1,expires=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE),sent=UTC_TIMESTAMP(3),attempts=0 where id=$2",[otpHash(u.email,code),u.id]);await send(u.email,code)}
 function cookie(token,age){return 'rc_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age}
-async function session(c,res,u){const token=randomBytes(32).toString('hex');await c.query("insert into restcord.sessions values($1,$2,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 30 DAY))",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token,2592000));return {id:u.id,username:u.username,email:u.email}}
+async function session(c,res,u){const token=randomBytes(32).toString('hex');await c.query("insert into restcord.sessions values($1,$2,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 30 DAY))",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token,2592000));return {id:u.id,username:u.username,email:u.email,has_avatar:Boolean(u.has_avatar)}}
 function vapid(){
 const ec=createECDH('prime256v1');let n=0;while(true){try{ec.setPrivateKey(createHmac('sha256',process.env.AUTH_SECRET).update('restcord-webpush-v1:'+n++).digest());break}catch{}}
 return {subject:'https://restcord-muzammilmonis1.vercel.app',publicKey:ec.getPublicKey().toString('base64url'),privateKey:ec.getPrivateKey().toString('base64url')};
@@ -40,11 +44,55 @@ function validSubscription(s){try{const u=new URL(s.endpoint),h=u.hostname;retur
 function defer(p){waitUntil(p.catch(e=>console.error('RestCord async task:',e.code||e.name)))}
 async function sendPush(c,where,params,payload,ttl=90){const rows=(await c.query('select p.endpoint_hash,p.subscription from push_subscriptions p '+where,params)).rows;const details=vapid();for(let i=0;i<rows.length;i+=20)await Promise.allSettled(rows.slice(i,i+20).map(async r=>{try{const s=JSON.parse(r.subscription);if(!validSubscription(s))return;await webpush.sendNotification(s,JSON.stringify(payload),{vapidDetails:details,TTL:ttl,urgency:'high',timeout:5000})}catch(e){if(e.statusCode===404||e.statusCode===410)await c.query('delete from push_subscriptions where endpoint_hash=$1',[r.endpoint_hash]);else console.error('RestCord push failed:',e.statusCode||e.code||e.name)}}))}
 async function signals(c,id,after){const cursor=/^\d{1,20}$/.test(String(after))?String(after):'0';return (await c.query("select s.id,s.caller,s.call_id,s.kind,s.payload,u.username from call_signals s join users u on u.id=s.caller where s.recipient=$1 and s.id>$2 and s.created>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) order by s.id asc limit 100",[id,cursor])).rows.map(x=>({...x,payload:JSON.parse(x.payload)}))}
-const safeUser=u=>({id:u.id,username:u.username,email:u.email});
+const safeUser=u=>({id:u.id,username:u.username,email:u.email,has_avatar:Boolean(u.has_avatar)});
 async function tx(c,fn){const conn=await c.connect();try{await conn.query('begin');const r=await fn(conn);await conn.query('commit');return r}catch(e){await conn.query('rollback');throw e}finally{conn.release()}}
+const sessionToken=req=>(req.headers.cookie||'').match(/(?:^|;\s*)rc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+const MAX_MEDIA=2*1024*1024;
+function decodeMedia(input,avatar=false){
+ const mime=String(input?.mime||'').toLowerCase().split(';')[0];
+ const max=avatar?384*1024:MAX_MEDIA, raw=input?.data;
+ if(typeof raw!=='string'||!raw.length||raw.length>4*Math.ceil(max/3)||!/^[A-Za-z0-9+/]+={0,2}$/.test(raw))throw fail(400,'Unsupported or oversized attachment.');
+ const bytes=Buffer.from(raw,'base64');if(bytes.length>max||bytes.toString('base64')!==raw)throw fail(400,'Invalid attachment.');
+ const is=(prefix,offset=0)=>bytes.subarray(offset,offset+prefix.length).toString('latin1')===prefix;
+ const img={'image/jpeg':bytes[0]===255&&bytes[1]===216&&bytes[2]===255,'image/png':is('\x89PNG\r\n\x1a\n'),'image/webp':is('RIFF')&&is('WEBP',8)};
+ const audio={'audio/webm':is('\x1a\x45\xdf\xa3'),'audio/ogg':is('OggS'),'audio/mp4':is('ftyp',4)};
+ if(img[mime]!==true&&(avatar||(audio[mime]!==true&&!(mime==='application/pdf'&&is('%PDF-')))))throw fail(400,'Choose a valid JPG, PNG, WebP, PDF or supported voice note.');
+ const name=String(input.name||'Attachment').replace(/[^a-z0-9_. ()-]/gi,'_').slice(0,100)||'Attachment';
+ return {mime,bytes,name};
+}
+async function readMedia(req,res){
+ const token=sessionToken(req);if(!token)throw fail(401,'Sign in to continue.');
+ const c=await db(),q=(s,v)=>c.query(s,v);
+ const u=(await q('select u.id from sessions s join users u on u.id=s.uid where s.token=$1 and s.expires>UTC_TIMESTAMP(3) and u.verified',[hash(token)])).rows[0];
+ if(!u)throw fail(401,'Sign in to continue.');
+ const {avatar,media}=req.query||{};let row;
+ if(validId(avatar)){
+ row=(await q('select a.mime,a.content from rc_avatars a where a.uid=$2 and (a.uid=$1 or exists(select 1 from friends f where f.a=least($1,a.uid) and f.b=greatest($1,a.uid) and f.accepted) or exists(select 1 from members mine join members theirs on theirs.server=mine.server where mine.uid=$1 and theirs.uid=a.uid))',[u.id,avatar])).rows[0];
+ }else if(typeof media==='string'&&/^\d{1,20}$/.test(media)){
+ row=(await q('select a.mime,a.filename,a.content from rc_media a join messages m on m.id=a.message_id where m.id=$2 and ((m.channel is not null and exists(select 1 from channels ch join members mem on mem.server=ch.server where ch.id=m.channel and mem.uid=$1)) or (m.channel is null and (m.recipient=$1 or m.sender=$1) and exists(select 1 from friends f where f.a=least(m.sender,m.recipient) and f.b=greatest(m.sender,m.recipient) and f.accepted)))',[u.id,media])).rows[0];
+ }
+ if(!row)throw fail(404,'File not found.');
+ res.setHeader('Content-Type',row.mime);res.setHeader('Cross-Origin-Resource-Policy','same-origin');
+ if(row.mime==='application/pdf')res.setHeader('Content-Disposition','attachment; filename="'+row.filename.replace(/[^a-z0-9_. ()-]/gi,'_')+'"');
+ if(row.mime.startsWith('audio/')){
+  const bytes=row.content,total=bytes.length;res.setHeader('Accept-Ranges','bytes');
+  if(req.headers.range){
+   const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+   let start=m&&m[1]?Number(m[1]):m&&m[2]?Math.max(0,total-Number(m[2])):NaN;
+   let end=m&&m[1]&&m[2]?Math.min(total-1,Number(m[2])):total-1;
+   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=total||start>end){
+    res.setHeader('Content-Range','bytes */'+total);return res.status(416).end();
+   }
+   res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+total);
+   return res.status(206).send(bytes.subarray(start,end+1));
+  }
+ }
+ return res.status(200).send(row.content);
+}
 export default async function handler(req,res){
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
 if(req.method==='GET'&&req.query?.health==='1'){try{const c=await db();await c.query('SELECT 1');const tls=await c.query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");return res.status(200).json({database:'connected',encrypted:Boolean(tls.rows[0]?.Value),smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}catch(e){console.error('RestCord database health:',e.code||e.name,String(e.message||'').replaceAll(process.env.DB_PASSWORD||'__none__','[redacted]').slice(0,300));return res.status(503).json({database:'unavailable',smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}}
+if(req.method==='GET'&&(req.query?.media||req.query?.avatar)){try{return await readMedia(req,res)}catch(e){return res.status(e.status||500).json({error:e.status?e.message:'Unable to load file.'})}}
 if(req.method!=='POST')return res.status(405).json({error:'POST required'});
 if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return res.status(403).json({error:'Invalid origin'});
 try{
@@ -80,7 +128,7 @@ if(!/^[a-z0-9_.]{3,24}$/.test(username)||typeof p!=='string'||p.length<8||p.leng
 const pass=await passwordHash(p);
 result=await tx(c,async t=>{const u={id:uid(),email,username};await t.query('insert into restcord.users(id,username,email,password) values($1,$2,$3,$4)',[u.id,username,email,pass]);await issue(t,u);return {verify:true,email}});
 }else if(a==='login'){
-const u=(await q('select * from restcord.users where email=$1',[email])).rows[0];
+const u=(await q('select u.*,exists(select 1 from rc_avatars a where a.uid=u.id) as has_avatar from restcord.users u where u.email=$1',[email])).rows[0];
 if(!u||!await checkPassword(p,u.password))throw fail(401,'Incorrect email or password.');
 result=u.verified?{user:await session(c,res,u)}:{verify:true,email};
 }else if(a==='resend'){
@@ -95,30 +143,48 @@ const token=(req.headers.cookie||'').match(/(?:^|;\s*)rc_session=([a-f0-9]{64})(
 if(!token)throw fail(401,'Sign in to continue.');
 const access=validId(b.id)&&(['send','messages','callSignal'].includes(a));const dmAccess=access&&(b.kind==='dm'||a==='callSignal'),channelAccess=access&&b.kind==='channel'&&!dmAccess;
 const accessSQL=dmAccess?', EXISTS(SELECT 1 FROM friends f WHERE f.a=LEAST(u.id,$2) AND f.b=GREATEST(u.id,$2) AND f.accepted) AS allowed':channelAccess?', EXISTS(SELECT 1 FROM channels ch JOIN members m ON m.server=ch.server WHERE ch.id=$2 AND m.uid=u.id) AS allowed':'';
-const u=(await q('select u.id,u.username,u.email'+accessSQL+' from sessions s join users u on u.id=s.uid where s.token=$1 and s.expires>UTC_TIMESTAMP(3) and u.verified',access?[hash(token),b.id]:[hash(token)])).rows[0];
+const u=(await q('select u.id,u.username,u.email'+(a==='bootstrap'||a==='me'?', exists(select 1 from rc_avatars avatar where avatar.uid=u.id) as has_avatar':'')+accessSQL+' from sessions s join users u on u.id=s.uid where s.token=$1 and s.expires>UTC_TIMESTAMP(3) and u.verified',access?[hash(token),b.id]:[hash(token)])).rows[0];
 if(!u)throw fail(401,'Session expired. Sign in again.');
 const id=u.id, target=b.id;
 const member=async server=>validId(server)&&(await q('select 1 from restcord.members where server=$1 and uid=$2',[server,id])).rowCount>0;
 const friend=async other=>validId(other)&&(await q('select 1 from restcord.friends where a=least($1::uuid,$2::uuid) and b=greatest($1::uuid,$2::uuid) and accepted',[id,other])).rowCount>0;
 if(a==='me')result={user:safeUser(u)};
+else if(a==='setAvatar'){
+ await limit(c,'avatar:'+id,10,3600);
+ if(b.remove)await q('delete from rc_avatars where uid=$1',[id]);
+ else{const f=decodeMedia(b.attachment,true);await q('insert into rc_avatars(uid,mime,content) values($1,$2,$3) ON DUPLICATE KEY UPDATE mime=VALUES(mime),content=VALUES(content)',[id,f.mime,f.bytes]);}
+ result={ok:true};
+}
 else if(a==='pushKey'){result={key:vapid().publicKey}}
 else if(a==='pushSubscribe'){const s=b.subscription;if(!validSubscription(s))throw fail(400,'Unsupported push subscription.');await limit(c,'push:'+id,20,3600);await q('insert into push_subscriptions(endpoint_hash,uid,subscription) values($1,$2,$3) ON DUPLICATE KEY UPDATE uid=VALUES(uid),subscription=VALUES(subscription),updated=UTC_TIMESTAMP(3)',[hash(s.endpoint),id,JSON.stringify({endpoint:s.endpoint,keys:s.keys})]);result={ok:true}}
 else if(a==='pushUnsubscribe'){if(typeof b.endpoint==='string'&&b.endpoint.length<=2048)await q('delete from push_subscriptions where uid=$1 and endpoint_hash=$2',[id,hash(b.endpoint)]);result={ok:true}}
 else if(a==='signals'){result={signals:await signals(c,id,b.cursor)}}
 else if(a==='callSignal'){
 const kind=b.signal,callId=b.callId,payload=b.payload||{};
-if(!validId(target)||!validId(callId)||!['offer','answer','ice','end','decline','busy'].includes(kind)||!u.allowed)throw fail(403,'Call access denied.');
+if(!validId(target)||!validId(callId)||!['offer','answer','ice','end','decline','busy','leave','join','hold','resume'].includes(kind)||!u.allowed)throw fail(403,'Call access denied.');
 if(JSON.stringify(payload).length>14000)throw fail(400,'Invalid call payload.');
 if(kind==='offer'||kind==='answer'){if(payload.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0'))throw fail(400,'Invalid call description.')}
+if(kind==='answer'&&/^m=video /m.test(payload.sdp.sdp))throw fail(400,'RestCord calls are audio-only.');
 if(kind==='ice'&&(typeof payload.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid ICE candidate.');
 await limit(c,'signal:'+id,240,60);
-await q('insert into call_signals(caller,recipient,call_id,kind,payload) values($1,$2,$3,$4,$5)',[id,target,callId,kind,JSON.stringify(payload)]);
-if(kind==='offer'){defer(q('delete from call_signals where created<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 5 MINUTE)'));defer(sendPush(c,'where p.uid=$1',[target],{title:'Incoming '+(payload.video?'video':'voice')+' call',body:u.username+' is calling you',tag:'call-'+callId,dm:id,call:true},40))}
+await tx(c,async t=>{
+ if(kind==='offer'){
+   if(payload.video||/^m=video /m.test(payload.sdp.sdp))throw fail(400,'RestCord calls are audio-only.');
+   await t.query('insert into rc_calls values($1,$2,$3,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 8 HOUR))',[callId,id,target]);
+ }else{
+   const room=(await t.query('select initiator,guest from rc_calls where id=$1 and expires>UTC_TIMESTAMP(3) for update',[callId])).rows[0];
+   const host=room?.initiator===id&&room.guest===target, guest=room?.guest===id&&room.initiator===target;
+   if(!(host||guest)||(kind==='end'&&!host)||(['decline','busy','answer','leave','join'].includes(kind)&&!guest))throw fail(403,'Call action not permitted.');
+   if(['end','decline','busy'].includes(kind))await t.query('delete from rc_calls where id=$1',[callId]);
+ }
+ await t.query('insert into call_signals(caller,recipient,call_id,kind,payload) values($1,$2,$3,$4,$5)',[id,target,callId,kind,JSON.stringify(payload)]);
+});
+if(kind==='offer'){defer(q('delete from rc_calls where expires<UTC_TIMESTAMP(3)'));defer(q('delete from call_signals where created<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 5 MINUTE)'));defer(sendPush(c,'where p.uid=$1',[target],{title:'Incoming '+(payload.video?'video':'voice')+' call',body:u.username+' is calling you',tag:'call-'+callId,dm:id,call:true},40))}
 result={ok:true};
 }
 else if(a==='logout'){await q('delete from restcord.sessions where token=$1',[hash(token)]);res.setHeader('Set-Cookie',cookie('',0));result={ok:true}}
 else if(a==='state'||a==='bootstrap'){
-const [f,s]=await Promise.all([q('select u.id,u.username,f.accepted,f.requester from friends f join users u on u.id=case when f.a=$1 then f.b else f.a end where f.a=$1 or f.b=$1 order by u.username',[id]),q('select s.id,s.name,s.owner,case when s.owner=$1 then s.invite else null end as invite,ch.id as channel_id,ch.name as channel_name from servers s join members m on m.server=s.id left join channels ch on ch.server=s.id where m.uid=$1 order by s.name,ch.name',[id])]);const servers=new Map();for(const row of s.rows){if(!servers.has(row.id))servers.set(row.id,{id:row.id,name:row.name,owner:row.owner,invite:row.invite,channels:[]});if(row.channel_id)servers.get(row.id).channels.push({id:row.channel_id,name:row.channel_name})}result={friends:f.rows.map(x=>({...x,accepted:Boolean(x.accepted)})),servers:[...servers.values()]};if(a==='bootstrap')result.user=safeUser(u);
+const [f,s]=await Promise.all([q('select u.id,u.username,f.accepted,f.requester,exists(select 1 from rc_avatars avatar where avatar.uid=u.id) as has_avatar from friends f join users u on u.id=case when f.a=$1 then f.b else f.a end where f.a=$1 or f.b=$1 order by u.username',[id]),q('select s.id,s.name,s.owner,case when s.owner=$1 then s.invite else null end as invite,ch.id as channel_id,ch.name as channel_name from servers s join members m on m.server=s.id left join channels ch on ch.server=s.id where m.uid=$1 order by s.name,ch.name',[id])]);const servers=new Map();for(const row of s.rows){if(!servers.has(row.id))servers.set(row.id,{id:row.id,name:row.name,owner:row.owner,invite:row.invite,channels:[]});if(row.channel_id)servers.get(row.id).channels.push({id:row.channel_id,name:row.channel_name})}result={friends:f.rows.map(x=>({...x,accepted:Boolean(x.accepted)})),servers:[...servers.values()]};if(a==='bootstrap')result.user=safeUser(u);
 }else if(a==='addFriend'){
 await limit(c,'friend:'+id,30,3600);
 const other=(await q('select id from restcord.users where username=$1 and verified',[nameOf(b.username)])).rows[0];if(!other||other.id===id)throw fail(404,'Could not find that username.');
@@ -139,8 +205,15 @@ if(!await member(target))throw fail(403,'Not a member of this server.');result={
 }else if(a==='messages'||a==='send'){
 if(!validId(target)||!['dm','channel'].includes(b.kind))throw fail(400,'Invalid conversation.');
 if(!u.allowed)throw fail(403,b.kind==='dm'?'You can only message accepted friends.':'Channel access denied.');
-if(a==='send'){await limit(c,'msg:'+id,40,60);const body=String(b.body||'').trim();if(!body||body.length>2000)throw fail(400,'Messages must be 1–2000 characters.');await q('insert into restcord.messages(sender,recipient,channel,body) values($1,$2,$3,$4)',[id,b.kind==='dm'?target:null,b.kind==='channel'?target:null,body]);if(b.kind==='dm')defer(sendPush(c,'where p.uid=$1',[target],{title:'RestCord · '+u.username,body:'New direct message',dm:id,tag:'dm-'+id}));else defer(sendPush(c,'join members mm on mm.uid=p.uid join channels ch on ch.server=mm.server where ch.id=$1 and p.uid<>$2',[target,id],{title:'RestCord · '+u.username,body:'New channel message',channel:target,tag:'channel-'+target}));result={ok:true}}
-else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const after=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0';const [r,sg]=await Promise.all([q('select m.id,m.sender,u.username,m.body,m.created from messages m join users u on u.id=m.sender where ('+sql+') and m.id>$3 order by m.id '+(after==='0'?'desc':'asc')+' limit 100',[id,target,after]),b.sync?signals(c,id,b.cursor):[]]);result={messages:after==='0'?r.rows.reverse():r.rows,signals:sg}}
+if(a==='send'){
+ await limit(c,'msg:'+id,40,60);
+ const body=String(b.body||'').trim(),file=b.attachment?decodeMedia(b.attachment):null;
+ if(body.length>2000||(!body&&!file))throw fail(400,'Enter a message or attach a file.');
+ if(file)await limit(c,'media:'+id,30,3600);
+ const save=(t)=>t.query('insert into restcord.messages(sender,recipient,channel,body) values($1,$2,$3,$4)',[id,b.kind==='dm'?target:null,b.kind==='channel'?target:null,body]);
+ if(file)await tx(c,async t=>{const saved=await save(t);await t.query('insert into rc_media values($1,$2,$3,$4)',[saved.insertId,file.mime,file.name,file.bytes])});else await save(c);
+ if(b.kind==='dm')defer(sendPush(c,'where p.uid=$1',[target],{title:'RestCord · '+u.username,body:'New direct message',dm:id,tag:'dm-'+id}));else defer(sendPush(c,'join members mm on mm.uid=p.uid join channels ch on ch.server=mm.server where ch.id=$1 and p.uid<>$2',[target,id],{title:'RestCord · '+u.username,body:'New channel message',channel:target,tag:'channel-'+target}));result={ok:true}}
+else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const after=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0';const [r,sg]=await Promise.all([q('select m.id,m.sender,u.username,m.body,m.created,a.mime AS media_mime,a.filename AS media_name from messages m join users u on u.id=m.sender left join rc_media a on a.message_id=m.id where ('+sql+') and m.id>$3 order by m.id '+(after==='0'?'desc':'asc')+' limit 100',[id,target,after]),b.sync?signals(c,id,b.cursor):[]]);result={messages:after==='0'?r.rows.reverse():r.rows,signals:sg}}
 }else throw fail(400,'Unknown action.');
 }
 return res.status(200).json(result);

@@ -1,13 +1,14 @@
 # RestCord
 
-Discord-inspired messaging application with real accounts, six-digit email verification, friend requests, DMs, servers, invites and text channels. MySQL 8 or MariaDB with InnoDB and utf8mb4_unicode_ci is required. Messages refresh via polling; voice/video, uploads, presence, roles and moderation are not implemented yet.
+Browser messaging with email verification, unique usernames, accepted friend requests, DMs, servers, text channels, and audio-only calls. Users can choose a compact feed or chat bubbles with a doodle background. Appearance and noise-reduction preferences are stored per browser; the profile picture is account-wide.
 
-## Setup
-1. Create a dedicated MySQL database and a restricted user with permission to create tables and read/write only that database. Configure remote access on port 3306 and TLS with a trusted certificate (optionally provide `DB_SSL_CA`). TLS is required by default; do not disable encryption over public networks.
-2. Add `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `AUTH_SECRET` (unique random 32+ characters) in Vercel environment variables. Keep credentials server-side.
-3. For Google SMTP set only `SMTP_USER` (Gmail address) and `SMTP_PASS` (Google App Password, not your normal account password). Enable two-step verification in the Google account first. `SMTP_HOST` defaults to smtp.gmail.com, port 465, sender RestCord <SMTP_USER>. Redeploy after updating variables.
-4. Run `npm install` and `node scripts/build.mjs` for syntax checks. Vercel uses this build automatically. Cookies require HTTPS.
-5. POST `{ "action": "health" }` to `/api/rest` to check database connectivity and whether SMTP credentials are present. This does not verify actual email delivery.
-6. Test two accounts with real email delivery, accepted friend requests, DMs, server invites, channel messaging and unauthorized access before launch.
+- Messages can include JPG, PNG, WebP, PDF, or a recorded voice note, up to 2 MiB each. Avatar uploads are limited to 384 KiB. Audio codec support depends on the browser. Files are stored in MySQL, not a public bucket, and are available only alongside the corresponding authorized conversation. They are not end-to-end encrypted.
+- The caller can pause/resume or end the call. A joined guest can leave and rejoin on the same open page as long as the live peer connection remains available. Leaving or pausing releases the microphone. Reloading is not guaranteed to reconnect. WebRTC currently uses STUN; restrictive networks may require TURN.
+- Schema v4 adds tables for attachments, avatars, and call ownership. There are no destructive migrations. Use a separate preview database, and back up production before enabling the upgrade.
 
-Tables are created on the first configured API request. Missing configuration returns HTTP 503. No fake users or messages are created.
+## Setup and smoke tests
+
+1. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and a random 32+ character `AUTH_SECRET` in Vercel. Use a dedicated MySQL 8/MariaDB database with TLS and a trusted certificate (optionally `DB_SSL_CA`). The DB user needs permission to create tables and read/write this database only.
+2. Set `SMTP_USER` and `SMTP_PASS` (Google App Password) for verification and reset mail. Enable Google 2-Step Verification first. Never check in credentials.
+3. Run `npm install` and `node scripts/build.mjs`. The Vercel production build publishes the resulting static client and `/api/rest`. Use HTTPS for media devices and session cookies.
+4. Verify two signed-in test accounts: friend requests, text, image, PDF, recorded voice, avatar, layout selection, and caller/guest pause/rejoin/end. Use a third account to confirm it cannot read either DM attachments or member-only channel files. Test a supported iOS Safari and Android Chromium device before calling cross-device playback verified.
