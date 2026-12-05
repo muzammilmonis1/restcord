@@ -1347,12 +1347,14 @@ async function joinGroupCall(saved=null){
  const g=selectedServer();if(!g||!window.RTCPeerConnection)throw Error('Group calling is unavailable here.');
  openingGroupCall=true;let c;
  try{
-  const ice=await iceConfig();
-  if(!user)return;
-  c={id:g.id,name:g.name,ice,lease:crypto.randomUUID(),stream:null,muted:true,call:saved?.room||null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
+  const iceJob=iceConfig();
+  c={id:g.id,name:g.name,lease:crypto.randomUUID(),stream:null,muted:true,call:saved?.room||null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
   if(saved){c.warning='Reconnecting…';showGroupCall(c)}
+  const micJob=saved?null:primeMic(c);
+  c.ice=await iceJob;
+  await micJob;if(groupCall!==c)return;
   await syncGroupCall(c,await gv(c,saved?'reconnect':'join',saved?{previousLease:saved.lease}:{}));
-  if(groupCall===c){if(saved)restoreMic(c,saved.muted);else enableCallMic(c)}
+  if(groupCall===c&&saved)restoreMic(c,saved.muted);
   if(groupCall===c)c.timer=setInterval(async()=>{if(c.busy||c.retrying)return;c.busy=true;try{await syncGroupCall(c,await gv(c,'poll',{cursor:c.cursor}))}catch{if(groupCall===c){c.warning='Reconnecting…';showGroupCall(c)}}finally{c.busy=false}},1800);
  }catch(e){if(c&&groupCall===c)await leaveGroupCall('leave',false);throw e}finally{openingGroupCall=false}
 }
@@ -1394,18 +1396,29 @@ function ring(c){try{const audio=new (window.AudioContext||window.webkitAudioCon
 function stopRing(c){clearInterval(c.ringTimer);c.ring?.close().catch(()=>{})}
 const grabMic=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:preferences.noise!==false},video:false});
 const releaseMic=c=>{c.stream?.getTracks().forEach(t=>t.stop());c.stream=null};
-// Always negotiate an audio lane, even if this side has no microphone.
+// Keep the original addTrack negotiation when a real microphone is ready.
 async function configureVoiceSender(c,link,offerer){
- const pc=link.pc;
- const audio=offerer?pc.addTransceiver('audio',{direction:'sendrecv'}):pc.getTransceivers().find(t=>!t.stopped&&t.receiver.track.kind==='audio');
+ const pc=link.pc,track=!c.paused?c.stream?.getAudioTracks().find(t=>t.readyState==='live'):null;
+ if(offerer){
+  link.sender=track?pc.addTrack(track,c.stream):pc.addTransceiver('audio',{direction:'sendrecv'}).sender;
+  return;
+ }
+ const audio=pc.getTransceivers().find(t=>!t.stopped&&t.receiver.track.kind==='audio');
  if(!audio)throw Error('This call has no audio channel.');
- if(!offerer)audio.direction='sendrecv';
- link.sender=audio.sender;
- const track=c.stream?.getAudioTracks().find(t=>t.readyState==='live');
- if(track&&!c.paused)await link.sender.replaceTrack(track);
+ audio.direction='sendrecv';link.sender=audio.sender;
+ if(track&&link.sender.track!==track){
+  link.sender.setStreams?.(c.stream);
+  await link.sender.replaceTrack(track);
+ }
 }
 const micStatus=c=>c.micBusy?'Checking microphone…':c.micMissing?'Mic unavailable · listen-only':c.muted?'Mic muted':'';
 const activeVoice=c=>((call===c&&!c.failed&&!c.incoming&&!c.paused)||groupCall===c);
+const mayCaptureMic=c=>activeVoice(c)||(call===c&&c.incoming&&c.accepting&&!c.failed);
+async function primeMic(c){
+ let timer;
+ try{await Promise.race([enableCallMic(c),new Promise(resolve=>{timer=setTimeout(resolve,1100)})])}
+ finally{clearTimeout(timer)}
+}
 function updateMicUI(c){
  if(!activeVoice(c))return;
  const button=groupCall===c?document.querySelector('[data-gv=mute]'):document.getElementById('mute-call');
@@ -1414,23 +1427,27 @@ function updateMicUI(c){
  if(status){status.textContent=micStatus(c);status.hidden=!status.textContent}
 }
 async function enableCallMic(c){
- if(!activeVoice(c)||c.micBusy)return;
+ if(!mayCaptureMic(c)||c.micBusy||c.stream?.getAudioTracks().some(t=>t.readyState==='live'))return;
  c.micBusy=true;updateMicUI(c);let stream;
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error('No microphone input');
   stream=await grabMic();const track=stream.getAudioTracks().find(t=>t.readyState==='live');
   if(!track)throw Error('No microphone track');
-  if(!activeVoice(c)){stream.getTracks().forEach(t=>t.stop());return}
-  // Commit a live mic only after negotiating senders, without restarting the call.
+  if(!mayCaptureMic(c)){stream.getTracks().forEach(t=>t.stop());return}
+  // A late permission grant attaches to the already negotiated sender without reconnecting.
   track.enabled=false;c.stream=stream;
   const senders=c.peers?[...c.peers.values()].map(p=>p.sender).filter(Boolean):[c.sender].filter(Boolean);
-  await Promise.all(senders.map(sender=>sender.replaceTrack(track)));
-  if(!activeVoice(c)){stream.getTracks().forEach(t=>t.stop());if(c.stream===stream)c.stream=null;return}
+  await Promise.all(senders.map(sender=>{
+   if(sender.track===track)return;
+   sender.setStreams?.(stream);
+   return sender.replaceTrack(track);
+  }));
+  if(!mayCaptureMic(c)){stream.getTracks().forEach(t=>t.stop());if(c.stream===stream)c.stream=null;return}
   track.enabled=true;c.muted=false;c.micMissing=false;
   track.addEventListener('ended',()=>{if(c.stream!==stream)return;releaseMic(c);c.muted=true;c.micMissing=true;updateMicUI(c)},{once:true});
  }catch{
   stream?.getTracks().forEach(t=>t.stop());if(c.stream===stream)c.stream=null;
-  if(activeVoice(c)){c.micMissing=true;c.muted=true}
+  if(mayCaptureMic(c)){c.micMissing=true;c.muted=true}
  }finally{c.micBusy=false;updateMicUI(c)}
 }
 function toggleCallMic(c){
@@ -1463,13 +1480,13 @@ function newCall(peer,name,id,incoming){return {peer,name,id,incoming,host:!inco
 async function startCall(peer,name){
  if(call||groupCall||openingGroupCall)throw Error('Leave your current call first.');if(recording)throw Error('Finish the voice note before calling.');
  const c=newCall(peer,knownName(peer,name),crypto.randomUUID(),false);call=c;callPanel(c);
- try{const pc=await rtc(c);await configureVoiceSender(c,c,true);await pc.setLocalDescription(await pc.createOffer());await signal(c,'offer',{sdp:pc.localDescription.toJSON()});await flushIce(c);callStatus('Ringing…');c.timeout=setTimeout(()=>{if(call===c&&!c.answered){notify('No answer.');endCall('end')}},40000);enableCallMic(c)}
+ try{const mic=primeMic(c),pc=await rtc(c);await mic;if(call!==c)return;await configureVoiceSender(c,c,true);await pc.setLocalDescription(await pc.createOffer());await signal(c,'offer',{sdp:pc.localDescription.toJSON()});await flushIce(c);callStatus('Ringing…');c.timeout=setTimeout(()=>{if(call===c&&!c.answered){notify('No answer.');endCall('end')}},40000)}
  catch(e){if(call===c)await endCall('end');throw e}
 }
 async function acceptCall(c){
  if(call!==c||!c.incoming||c.accepting)return;if(recording){notify('Finish recording before joining.');return}
  c.accepting=true;stopRing(c);clearTimeout(c.timeout);
- try{const pc=await rtc(c);await pc.setRemoteDescription(c.offer);await configureVoiceSender(c,c,false);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;c.answered=true;rememberVoice();callPanel(c);await flushIce(c);enableCallMic(c)}
+ try{const mic=primeMic(c),pc=await rtc(c);await pc.setRemoteDescription(c.offer);await mic;if(call!==c)return;await configureVoiceSender(c,c,false);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;c.answered=true;rememberVoice();callPanel(c);await flushIce(c)}
  catch(e){notify(e.message);await endCall('decline')}
 }
 function failCallNetwork(c){
