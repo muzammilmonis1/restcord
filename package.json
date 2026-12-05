@@ -10,9 +10,11 @@
     "mysql2": "3.15.3",
     "nodemailer": "7.0.12",
     "web-push": "3.6.7",
-    "@vercel/functions": "3.7.6"
+    "@vercel/functions": "3.7.6",
+    "@vercel/blob": "2.9.0"
   },
   "scripts": {
-    "check": "node --check api/rest.js"
+    "check": "node --check api/rest.js",
+    "test:storage": "node --experimental-vm-modules --test scripts/test-attachment-storage.mjs"
   }
 }

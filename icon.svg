@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="108" fill="#211b1a"/><g transform="translate(60 60) scale(16.3333)" fill="none" stroke="#edb78b" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13V9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4h-4l-4 3v-3H7"/><path d="M7 11h3l2-3 2 5 2-2h1"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RestCord">
+  <defs>
+    <linearGradient id="shell" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#081f61"/><stop offset=".56" stop-color="#091531"/><stop offset="1" stop-color="#050b1b"/></linearGradient>
+    <linearGradient id="orbit" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#9fc2ff"/><stop offset=".5" stop-color="#669cff"/><stop offset="1" stop-color="#1462fe"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#shell)"/>
+  <rect x="9" y="9" width="494" height="494" rx="99" fill="none" stroke="#2668fa" stroke-opacity=".45" stroke-width="4"/>
+  <g fill="none" stroke="url(#orbit)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M337 168a115 115 0 0 0-178 141l-18 56 54-15a115 115 0 0 0 174-85" stroke-width="24"/>
+    <path d="M141 303c-31 31-45 60-32 73 18 20 92-4 161-51s113-102 97-126" stroke-width="17"/>
+  </g>
+  <circle cx="364" cy="173" r="24" fill="#b6d0ff" stroke="#3679ff" stroke-width="8"/>
+</svg>

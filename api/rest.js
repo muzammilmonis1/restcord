@@ -2,6 +2,9 @@ import mysql from 'mysql2/promise';
 import nodemailer from 'nodemailer';
 import webpush from 'web-push';
 import { waitUntil } from '@vercel/functions';
+import { put, get, del } from '@vercel/blob';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { randomBytes, randomInt, createHash, createHmac, createECDH, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 const derive=promisify(scrypt), hash=s=>createHash('sha256').update(s).digest('hex');
@@ -19,6 +22,7 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS channels(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,server CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,name VARCHAR(40) NOT NULL,UNIQUE(server,name),FOREIGN KEY(server) REFERENCES servers(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS messages(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,sender CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,recipient CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,channel CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,body TEXT NOT NULL,created DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),FOREIGN KEY(sender) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(recipient) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(channel) REFERENCES channels(id) ON DELETE CASCADE,INDEX(channel,id),INDEX(sender,recipient,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 "CREATE TABLE IF NOT EXISTS rc_media(message_id BIGINT UNSIGNED PRIMARY KEY, mime VARCHAR(80) NOT NULL, filename VARCHAR(100) NOT NULL, content MEDIUMBLOB NOT NULL, FOREIGN KEY(message_id) REFERENCES messages(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+"CREATE TABLE IF NOT EXISTS rc_media_objects(message_id BIGINT UNSIGNED PRIMARY KEY, mime VARCHAR(80) NOT NULL, filename VARCHAR(100) NOT NULL, object_key VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE, byte_length INT UNSIGNED NOT NULL, FOREIGN KEY(message_id) REFERENCES messages(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 "CREATE TABLE IF NOT EXISTS rc_avatars(uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, mime VARCHAR(80) NOT NULL, content MEDIUMBLOB NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 "CREATE TABLE IF NOT EXISTS rc_calls(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, initiator CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, guest CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, expires DATETIME(3) NOT NULL, INDEX(expires)) ENGINE=InnoDB",
 
@@ -30,7 +34,7 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS limits(rate_key VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,count INT NOT NULL,until_at DATETIME(3) NOT NULL,INDEX(until_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
 ];
 function adapter(raw){return {async query(sql,values=[]){const args=[];const text=sql.replace(/restcord\./g,'').replace(/::uuid/g,'').replace(/\$(\d+)/g,(_,n)=>{args.push(values[Number(n)-1]);return '?'});const [rows]=await raw.query(text,args);return Array.isArray(rows)?{rows,rowCount:rows.length}:{rows:[],rowCount:rows.affectedRows,insertId:String(rows.insertId)}},async connect(){const conn=await raw.getConnection();return {...adapter(conn),release:()=>conn.release()}}}}
-async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=7")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(7)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
+async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=8")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(8)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
 const uid=()=>crypto.randomUUID(), validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const emailOf=s=>String(s||'').trim().toLowerCase(), nameOf=s=>String(s||'').trim().toLowerCase();
 const otpHash=(email,code)=>createHmac('sha256',process.env.AUTH_SECRET).update(email+':'+code).digest('hex');
@@ -65,6 +69,48 @@ function decodeMedia(input,avatar=false){
  const name=String(input.name||'Attachment').replace(/[^a-z0-9_. ()-]/gi,'_').slice(0,100)||'Attachment';
  return {mime,bytes,name};
 }
+const MEDIA_ACCESS='((m.channel is not null and exists(select 1 from channels ch join members mem on mem.server=ch.server where ch.id=m.channel and mem.uid=$1)) or (m.channel is null and (m.recipient=$1 or m.sender=$1) and exists(select 1 from friends f where f.a=least(m.sender,m.recipient) and f.b=greatest(m.sender,m.recipient) and f.accepted)))';
+const mediaObjectKey=/^restcord\/attachments\/[a-f0-9]{48}$/;
+function storageOptions(){
+ const token=process.env.BLOB_READ_WRITE_TOKEN;
+ if(!token)throw fail(503,'File storage is not available yet. Text messages still work.');
+ return {access:'private',token};
+}
+async function storeMessageFile(c,save,file){
+ const options=storageOptions(),key='restcord/attachments/'+randomBytes(24).toString('hex');
+ try{await put(key,file.bytes,{...options,contentType:file.mime,addRandomSuffix:false})}
+ catch(e){console.error('RestCord file upload:',e.code||e.name);throw fail(503,'Could not store the attachment. Please try again.')}
+ let bodyDone=false;
+ try{
+  await tx(c,async t=>{
+   const saved=await save(t);
+   await t.query('insert into rc_media_objects(message_id,mime,filename,object_key,byte_length) values($1,$2,$3,$4,$5)',[saved.insertId,file.mime,file.name,key,file.bytes.length]);
+   bodyDone=true;
+  });
+ }catch(e){
+  // Do not delete after an ambiguous COMMIT outcome: a saved message may now reference the object.
+  if(!bodyDone)try{await del(key,{token:options.token})}catch(cleanup){console.error('RestCord file cleanup:',cleanup.code||cleanup.name)}
+  throw e;
+ }
+}
+function resolveByteRange(value,total){
+ const match=typeof value==='string'&&/^bytes=(\d*)-(\d*)$/.exec(value);
+ if(!match||(!match[1]&&!match[2]))return null;
+ const first=match[1]&&Number(match[1]),last=match[2]&&Number(match[2]);
+ if((match[1]&&!Number.isSafeInteger(first))||(match[2]&&!Number.isSafeInteger(last)))return null;
+ const start=match[1]?first:Math.max(0,total-last),end=match[1]&&match[2]?Math.min(total-1,last):total-1;
+ return start>=0&&start<total&&end>=start?{start,end}:null;
+}
+async function* streamWindow(stream,range){
+ let offset=0;
+ for await(const bytes of stream){
+  const start=Math.max(0,range.start-offset),end=Math.min(bytes.length,range.end+1-offset);
+  if(start<end)yield bytes.subarray(start,end);
+  offset+=bytes.length;
+  if(offset>range.end)break;
+ }
+ if(offset<=range.end)throw Error('Attachment stream ended prematurely.');
+}
 async function readMedia(req,res){
  const token=sessionToken(req);if(!token)throw fail(401,'Sign in to continue.');
  const c=await db(),q=(s,v)=>c.query(s,v);
@@ -72,27 +118,42 @@ async function readMedia(req,res){
  if(!u)throw fail(401,'Sign in to continue.');
  const {avatar,media}=req.query||{};let row;
  if(validId(avatar)){
- row=(await q('select a.mime,a.content from rc_avatars a where a.uid=$2 and (a.uid=$1 or exists(select 1 from friends f where f.a=least($1,a.uid) and f.b=greatest($1,a.uid) and f.accepted) or exists(select 1 from members mine join members theirs on theirs.server=mine.server where mine.uid=$1 and theirs.uid=a.uid))',[u.id,avatar])).rows[0];
+  row=(await q('select a.mime,a.content from rc_avatars a where a.uid=$2 and (a.uid=$1 or exists(select 1 from friends f where f.a=least($1,a.uid) and f.b=greatest($1,a.uid) and f.accepted) or exists(select 1 from members mine join members theirs on theirs.server=mine.server where mine.uid=$1 and theirs.uid=a.uid))',[u.id,avatar])).rows[0];
  }else if(typeof media==='string'&&/^\d{1,20}$/.test(media)){
- row=(await q('select a.mime,a.filename,a.content from rc_media a join messages m on m.id=a.message_id where m.id=$2 and ((m.channel is not null and exists(select 1 from channels ch join members mem on mem.server=ch.server where ch.id=m.channel and mem.uid=$1)) or (m.channel is null and (m.recipient=$1 or m.sender=$1) and exists(select 1 from friends f where f.a=least(m.sender,m.recipient) and f.b=greatest(m.sender,m.recipient) and f.accepted)))',[u.id,media])).rows[0];
+  row=(await q('select o.mime,o.filename,o.object_key,o.byte_length from rc_media_objects o join messages m on m.id=o.message_id where m.id=$2 and '+MEDIA_ACCESS,[u.id,media])).rows[0];
+  if(!row)row=(await q('select a.mime,a.filename,a.content from rc_media a join messages m on m.id=a.message_id where m.id=$2 and '+MEDIA_ACCESS,[u.id,media])).rows[0];
  }
  if(!row)throw fail(404,'File not found.');
+ const total=row.object_key?Number(row.byte_length):row.content.length;
+ if(row.object_key&&(!mediaObjectKey.test(row.object_key)||!Number.isSafeInteger(total)||total<1||total>MAX_MEDIA))throw fail(502,'Unable to load file.');
+ const audio=row.mime.startsWith('audio/'),range=audio&&req.headers.range?resolveByteRange(req.headers.range,total):null;
+ if(audio){
+  res.setHeader('Accept-Ranges','bytes');
+  if(req.headers.range&&!range){res.setHeader('Content-Range','bytes */'+total);return res.status(416).end();}
+ }
+ let source,sourceContainsOnlyRange=false;
+ if(row.object_key){
+  const options=storageOptions();let object;
+  if(range)options.headers={Range:'bytes='+range.start+'-'+range.end};
+  try{object=await get(row.object_key,options)}catch(e){console.error('RestCord file read:',e.code||e.name);throw fail(503,'File storage is temporarily unavailable. Please try again.')}
+  if(!object||object.statusCode!==200||!object.stream)throw fail(404,'File not found.');
+  const providerRange=object.headers?.get('content-range'),providerSize=object.blob?.size;
+  sourceContainsOnlyRange=Boolean(range&&providerRange==='bytes '+range.start+'-'+range.end+'/'+total);
+  const expected=sourceContainsOnlyRange?range.end-range.start+1:total;
+  if((providerRange&&!sourceContainsOnlyRange)||(providerSize>0&&providerSize!==expected)){
+   await object.stream.cancel().catch(()=>{});
+   throw fail(502,'Unable to load file.');
+  }
+  source=Readable.fromWeb(object.stream);
+ }
  res.setHeader('Content-Type',row.mime);res.setHeader('Cross-Origin-Resource-Policy','same-origin');
  if(row.mime==='application/pdf')res.setHeader('Content-Disposition','attachment; filename="'+row.filename.replace(/[^a-z0-9_. ()-]/gi,'_')+'"');
- if(row.mime.startsWith('audio/')){
-  const bytes=row.content,total=bytes.length;res.setHeader('Accept-Ranges','bytes');
-  if(req.headers.range){
-   const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
-   let start=m&&m[1]?Number(m[1]):m&&m[2]?Math.max(0,total-Number(m[2])):NaN;
-   let end=m&&m[1]&&m[2]?Math.min(total-1,Number(m[2])):total-1;
-   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=total||start>end){
-    res.setHeader('Content-Range','bytes */'+total);return res.status(416).end();
-   }
-   res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+total);
-   return res.status(206).send(bytes.subarray(start,end+1));
-  }
- }
- return res.status(200).send(row.content);
+ if(range)res.setHeader('Content-Range','bytes '+range.start+'-'+range.end+'/'+total);
+ res.setHeader('Content-Length',String(range?range.end-range.start+1:total));
+ if(!source)return res.status(range?206:200).send(range?row.content.subarray(range.start,range.end+1):row.content);
+ res.status(range?206:200);
+ try{await pipeline(range&&!sourceContainsOnlyRange?Readable.from(streamWindow(source,range)):source,res)}
+ catch(e){if(e.code!=='ERR_STREAM_PREMATURE_CLOSE')console.error('RestCord file stream:',e.code||e.name)}
 }
 export default async function handler(req,res){
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -297,9 +358,9 @@ if(a==='send'){
  if(body.length>2000||(!body&&!file))throw fail(400,'Enter a message or attach a file.');
  if(file)await limit(c,'media:'+id,30,3600);
  const save=(t)=>t.query('insert into restcord.messages(sender,recipient,channel,body) values($1,$2,$3,$4)',[id,b.kind==='dm'?target:null,b.kind==='channel'?target:null,body]);
- if(file)await tx(c,async t=>{const saved=await save(t);await t.query('insert into rc_media values($1,$2,$3,$4)',[saved.insertId,file.mime,file.name,file.bytes])});else await save(c);
+ if(file)await storeMessageFile(c,save,file);else await save(c);
  if(b.kind==='dm')defer(sendPush(c,'where p.uid=$1',[target],{title:'RestCord · '+u.username,body:'New direct message',dm:id,tag:'dm-'+id}));else defer(sendPush(c,'join members mm on mm.uid=p.uid join channels ch on ch.server=mm.server where ch.id=$1 and p.uid<>$2',[target,id],{title:'RestCord · '+u.username,body:'New group message',channel:target,tag:'channel-'+target}));result={ok:true}}
-else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const after=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0';const before=/^[1-9]\d{0,19}$/.test(String(b.before))?String(b.before):null;const descending=before||after==='0';const [r,sg]=await Promise.all([q('select m.id,m.sender,u.username,m.body,m.created,a.mime AS media_mime,a.filename AS media_name from messages m join users u on u.id=m.sender left join rc_media a on a.message_id=m.id where ('+sql+') and m.id'+(before?'<':'>')+'$3 order by m.id '+(descending?'desc':'asc')+' limit '+(descending?'26':'100'),[id,target,before||after]),b.sync?signals(c,id,b.cursor):[]]);result={messages:descending?r.rows.slice(0,25).reverse():r.rows,hasOlder:descending?r.rows.length>25:undefined,signals:sg}}
+else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const after=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0';const before=/^[1-9]\d{0,19}$/.test(String(b.before))?String(b.before):null;const descending=before||after==='0';const [r,sg]=await Promise.all([q('select m.id,m.sender,u.username,m.body,m.created,coalesce(o.mime,a.mime) AS media_mime,coalesce(o.filename,a.filename) AS media_name,o.byte_length AS media_size from messages m join users u on u.id=m.sender left join rc_media a on a.message_id=m.id left join rc_media_objects o on o.message_id=m.id where ('+sql+') and m.id'+(before?'<':'>')+'$3 order by m.id '+(descending?'desc':'asc')+' limit '+(descending?'26':'100'),[id,target,before||after]),b.sync?signals(c,id,b.cursor):[]]);result={messages:descending?r.rows.slice(0,25).reverse():r.rows,hasOlder:descending?r.rows.length>25:undefined,signals:sg}}
 }else throw fail(400,'Unknown action.');
 }
 return res.status(200).json(result);
