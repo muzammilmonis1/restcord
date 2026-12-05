@@ -49,6 +49,20 @@ async function fixture(overrides={}){
    }
    if(stmt.startsWith('INSERT INTO limits'))return [{affectedRows:1}];
    if(stmt.startsWith('SELECT count FROM limits'))return [[{count:1}]];
+   if(stmt.startsWith('select initiator,guest from rc_calls'))return [state.room?[state.room]:[]];
+   if(stmt.startsWith('insert into call_signals'))return [{affectedRows:1}];
+   if(stmt.startsWith('select 1 from members'))return [state.member?[{uid:actor}]:[]];
+   if(stmt.startsWith('select g.server from rc_groups'))return [state.member?[{server:peer}]:[]];
+   if(stmt.startsWith('select call_id,host from rc_group_voice'))return [state.group?[state.group]:[]];
+   if(stmt.startsWith('select uid,lease from rc_group_voice_people'))return [state.people||[]];
+   if(stmt.startsWith('update rc_group_voice_people set lease=')){
+    assert.ok(inTx);
+    assert.deepEqual([...args.slice(1)],[state.group.call_id,actor,state.people[0].lease]);
+    state.people[0].lease=args[0];
+    return [{affectedRows:1}];
+   }
+   if(stmt.startsWith('select p.uid,p.lease,u.username'))return [state.people||[]];
+   if(stmt.includes('from rc_group_voice_signals'))return [[]];
    if(stmt.startsWith('insert into messages')){if(inTx)savePending=true;else messagesSaved++;return [{insertId:state.id}]}
    if(stmt.startsWith('insert into rc_media_objects')){
     assert.ok(inTx);
@@ -169,4 +183,38 @@ test('confirmed metadata failure cleans up the staged object, ambiguous commit k
   assert.equal(f.objects.size,overrides.commitFails?1:0);
   assert.deepEqual(f.requests.map(r=>r.action),overrides.commitFails?['put']:['put','del']);
  }
+});
+
+
+test('direct recovery confirms room participants and enforces host/guest signaling',async()=>{
+ const callId='cccccccc-cccc-4ccc-8ccc-cccccccccccc',epoch='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+ const f=await fixture({room:{initiator:actor,guest:peer}});
+ const first=await f.post('callStatus',{callId});
+ assert.deepEqual(JSON.parse(first.body),{active:true,host:true});
+ const offer=await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0'}}});
+ assert.equal(offer.statusCode,200);
+ assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,403);
+ f.state.room={initiator:peer,guest:actor};
+ assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,200);
+ assert.equal((await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0'}}})).statusCode,403);
+ assert.equal((await f.post('callSignal',{callId,signal:'reanswer',payload:{epoch:'bad'}})).statusCode,400);
+ f.state.room=null;
+ assert.equal(JSON.parse((await f.post('callStatus',{callId})).body).active,false);
+ f.state.allowed=false;
+ assert.equal((await f.post('callStatus',{callId})).statusCode,403);
+});
+
+test('group recovery rotates only the signed-in member’s current lease, never creates a call',async()=>{
+ const room='cccccccc-cccc-4ccc-8ccc-cccccccccccc',previousLease='dddddddd-dddd-4ddd-8ddd-dddddddddddd',lease='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+ const f=await fixture({member:true,group:{call_id:room,host:actor},people:[{uid:actor,lease:previousLease}]});
+ const params={op:'reconnect',call:room,previousLease,lease};
+ const first=JSON.parse((await f.post('groupVoice',params)).body);
+ assert.equal(first.call,room);assert.equal(first.people[0].lease,lease);
+ assert.equal(JSON.parse((await f.post('groupVoice',params)).body).closed,true);
+ f.state.group=null;
+ assert.equal(JSON.parse((await f.post('groupVoice',params)).body).closed,true);
+ f.state.member=false;
+ assert.equal((await f.post('groupVoice',params)).statusCode,403);
+ assert.equal(f.sql.filter(({stmt})=>stmt.startsWith('update rc_group_voice_people set lease=')).length,1);
+ assert.ok(!f.sql.some(({stmt})=>stmt.startsWith('insert into rc_group_voice')));
 });

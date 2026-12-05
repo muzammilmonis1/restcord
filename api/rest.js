@@ -52,7 +52,7 @@ return {subject:'https://restcord-muzammilmonis1.vercel.app',publicKey:ec.getPub
 function validSubscription(s){try{const u=new URL(s.endpoint),h=u.hostname;return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&s.endpoint.length<=2048&&(h==='fcm.googleapis.com'||h==='updates.push.services.mozilla.com'||h==='web.push.apple.com'||h.endsWith('.push.apple.com')||h.endsWith('.notify.windows.com'))&&/^[A-Za-z0-9_-]{87}$/.test(s.keys?.p256dh||'')&&/^[A-Za-z0-9_-]{22}$/.test(s.keys?.auth||'')}catch{return false}}
 function defer(p){waitUntil(p.catch(e=>console.error('RestCord async task:',e.code||e.name)))}
 async function sendPush(c,where,params,payload,ttl=90){const rows=(await c.query('select p.endpoint_hash,p.subscription from push_subscriptions p '+where,params)).rows;const details=vapid();for(let i=0;i<rows.length;i+=20)await Promise.allSettled(rows.slice(i,i+20).map(async r=>{try{const s=JSON.parse(r.subscription);if(!validSubscription(s))return;await webpush.sendNotification(s,JSON.stringify(payload),{vapidDetails:details,TTL:ttl,urgency:'high',timeout:5000})}catch(e){if(e.statusCode===404||e.statusCode===410)await c.query('delete from push_subscriptions where endpoint_hash=$1',[r.endpoint_hash]);else console.error('RestCord push failed:',e.statusCode||e.code||e.name)}}))}
-async function signals(c,id,after){const cursor=/^\d{1,20}$/.test(String(after))?String(after):'0';return (await c.query("select s.id,s.caller,s.call_id,s.kind,s.payload,u.username from call_signals s join users u on u.id=s.caller where s.recipient=$1 and s.id>$2 and s.created>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) order by s.id asc limit 100",[id,cursor])).rows.map(x=>({...x,payload:JSON.parse(x.payload)}))}
+async function signals(c,id,after){const cursor=/^\d{1,20}$/.test(String(after))?String(after):'0';return (await c.query("select s.id,s.caller,s.call_id,s.kind,s.payload,u.username from call_signals s join users u on u.id=s.caller where s.recipient=$1 and s.id>$2 and s.created>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) and (s.kind<>'offer' or exists(select 1 from rc_calls r where r.id=s.call_id and r.expires>UTC_TIMESTAMP(3))) order by s.id asc limit 100",[id,cursor])).rows.map(x=>({...x,payload:JSON.parse(x.payload)}))}
 const safeUser=u=>({id:u.id,username:u.username,email:u.email,has_avatar:Boolean(u.has_avatar)});
 async function tx(c,fn){const conn=await c.connect();try{await conn.query('begin');const r=await fn(conn);await conn.query('commit');return r}catch(e){await conn.query('rollback');throw e}finally{conn.release()}}
 const sessionToken=req=>(req.headers.cookie||'').match(/(?:^|;\s*)rc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -207,7 +207,7 @@ if(result.invalid)throw fail(400,'Invalid or expired code. Request a new one if 
 }else{
 const token=(req.headers.cookie||'').match(/(?:^|;\s*)rc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
 if(!token)throw fail(401,'Sign in to continue.');
-const access=validId(b.id)&&(['send','messages','callSignal'].includes(a));const dmAccess=access&&(b.kind==='dm'||a==='callSignal'),channelAccess=access&&b.kind==='channel'&&!dmAccess;
+const access=validId(b.id)&&(['send','messages','callSignal','callStatus'].includes(a));const dmAccess=access&&(b.kind==='dm'||a==='callSignal'||a==='callStatus'),channelAccess=access&&b.kind==='channel'&&!dmAccess;
 const accessSQL=dmAccess?', EXISTS(SELECT 1 FROM friends f WHERE f.a=LEAST(u.id,$2) AND f.b=GREATEST(u.id,$2) AND f.accepted) AS allowed':channelAccess?', EXISTS(SELECT 1 FROM channels ch JOIN members m ON m.server=ch.server WHERE ch.id=$2 AND m.uid=u.id) AS allowed':'';
 const u=(await q('select u.id,u.username,u.email'+(a==='bootstrap'||a==='me'?', exists(select 1 from rc_avatars avatar where avatar.uid=u.id) as has_avatar':'')+accessSQL+' from sessions s join users u on u.id=s.uid where s.token=$1 and s.expires>UTC_TIMESTAMP(3) and u.verified',access?[hash(token),b.id]:[hash(token)])).rows[0];
 if(!u)throw fail(401,'Session expired. Sign in again.');
@@ -239,11 +239,18 @@ else if(a==='pushKey'){result={key:vapid().publicKey}}
 else if(a==='pushSubscribe'){const s=b.subscription;if(!validSubscription(s))throw fail(400,'Unsupported push subscription.');await limit(c,'push:'+id,20,3600);await q('insert into push_subscriptions(endpoint_hash,uid,subscription) values($1,$2,$3) ON DUPLICATE KEY UPDATE uid=VALUES(uid),subscription=VALUES(subscription),updated=UTC_TIMESTAMP(3)',[hash(s.endpoint),id,JSON.stringify({endpoint:s.endpoint,keys:s.keys})]);result={ok:true}}
 else if(a==='pushUnsubscribe'){if(typeof b.endpoint==='string'&&b.endpoint.length<=2048)await q('delete from push_subscriptions where uid=$1 and endpoint_hash=$2',[id,hash(b.endpoint)]);result={ok:true}}
 else if(a==='signals'){result={signals:await signals(c,id,b.cursor)}}
+else if(a==='callStatus'){
+ if(!u.allowed||!validId(b.callId))throw fail(403,'Call access denied.');
+ const room=(await q('select initiator,guest from rc_calls where id=$1 and expires>UTC_TIMESTAMP(3)',[b.callId])).rows[0];
+ result={active:(room?.initiator===id&&room.guest===target)||(room?.guest===id&&room.initiator===target),host:room?.initiator===id&&room.guest===target};
+}
 else if(a==='callSignal'){
 const kind=b.signal,callId=b.callId,payload=b.payload||{};
-if(!validId(target)||!validId(callId)||!['offer','answer','ice','end','decline','busy','leave','join','hold','resume'].includes(kind)||!u.allowed)throw fail(403,'Call access denied.');
+if(!validId(target)||!validId(callId)||!['offer','answer','ice','end','decline','busy','leave','join','hold','resume','recover','reoffer','reanswer'].includes(kind)||!u.allowed)throw fail(403,'Call access denied.');
 if(JSON.stringify(payload).length>14000)throw fail(400,'Invalid call payload.');
 if(kind==='offer'||kind==='answer'){if(payload.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0'))throw fail(400,'Invalid call description.')}
+if(['recover','reoffer','reanswer'].includes(kind)&&(!validId(payload.epoch)||
+ (kind!=='recover'&&(payload.sdp?.type!==(kind==='reoffer'?'offer':'answer')||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0')||/^m=video /m.test(payload.sdp.sdp)))))throw fail(400,'Invalid call recovery payload.');
 if(kind==='answer'&&/^m=video /m.test(payload.sdp.sdp))throw fail(400,'RestCord calls are audio-only.');
 if(kind==='ice'&&(typeof payload.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid ICE candidate.');
 await limit(c,'signal:'+id,240,60);
@@ -254,7 +261,7 @@ await tx(c,async t=>{
  }else{
    const room=(await t.query('select initiator,guest from rc_calls where id=$1 and expires>UTC_TIMESTAMP(3) for update',[callId])).rows[0];
    const host=room?.initiator===id&&room.guest===target, guest=room?.guest===id&&room.initiator===target;
-   if(!(host||guest)||(kind==='end'&&!host)||(['decline','busy','answer','leave','join'].includes(kind)&&!guest))throw fail(403,'Call action not permitted.');
+   if(!(host||guest)||(['end','reoffer'].includes(kind)&&!host)||(['decline','busy','answer','leave','join','recover','reanswer'].includes(kind)&&!guest))throw fail(403,'Call action not permitted.');
    if(['end','decline','busy'].includes(kind))await t.query('delete from rc_calls where id=$1',[callId]);
  }
  await t.query('insert into call_signals(caller,recipient,call_id,kind,payload) values($1,$2,$3,$4,$5)',[id,target,callId,kind,JSON.stringify(payload)]);
@@ -305,12 +312,12 @@ const r=a==='acceptFriend'?await q('update restcord.friends set accepted=true wh
 }else if(a==='groupVoice'){
  if(!validId(target)||!await member(target))throw fail(403,'Not a group member.');
  const op=b.op,lease=b.lease;
- if(!['status','join','poll','leave','end','signal'].includes(op)||(op!=='status'&&!validId(lease)))throw fail(400,'Invalid group call action.');
+ if(!['status','join','reconnect','poll','leave','end','signal'].includes(op)||(op!=='status'&&!validId(lease)))throw fail(400,'Invalid group call action.');
  if(op==='status'){
    const r=(await q("select v.call_id,count(p.uid) as participants from rc_group_voice v join rc_group_voice_people p on p.call_id=v.call_id and p.touched>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 75 SECOND) where v.gid=$1 group by v.call_id",[target])).rows[0];
    result={call:r?.call_id||null,count:Number(r?.participants||0)};
  }else{
- if(op==='join'||op==='signal')await limit(c,'group-voice:'+op+':'+id,op==='join'?40:200,60);
+ if(['join','reconnect','signal'].includes(op))await limit(c,'group-voice:'+op+':'+id,op==='signal'?200:40,60);
  result=await tx(c,async t=>{
    const group=(await t.query('select g.server from rc_groups g join members m on m.server=g.server and m.uid=$2 where g.server=$1 for update',[target,id])).rows[0];
    if(!group)throw fail(403,'Not a group member.');
@@ -322,6 +329,9 @@ const r=a==='acceptFriend'?await q('update restcord.friends set accepted=true wh
      if(active.some(x=>x.uid===id&&x.lease!==lease))throw fail(409,'This account already joined from another tab.');
      if(active.length>=6&&!active.some(x=>x.uid===id))throw fail(409,'This call is full (6 people).');
      await t.query('insert into rc_group_voice_people values($1,$2,$3,UTC_TIMESTAMP(3)) on duplicate key update lease=values(lease),touched=values(touched)',[v.call_id,id,lease]);
+   }else if(op==='reconnect'){
+     if(!v||v.call_id!==b.call||!validId(b.previousLease)||!active.some(x=>x.uid===id&&x.lease===b.previousLease))return {closed:true};
+     await t.query('update rc_group_voice_people set lease=$1,touched=UTC_TIMESTAMP(3) where call_id=$2 and uid=$3 and lease=$4',[lease,v.call_id,id,b.previousLease]);
    }else if(!v||v.call_id!==b.call||!active.some(x=>x.uid===id&&x.lease===lease)){return {closed:true}}
    if(op==='end'){
      if(v.host!==id)throw fail(403,'Only the person who started the call can end it.');
