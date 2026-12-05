@@ -18,3 +18,7 @@ Browser messaging with email verification, unique usernames, accepted friend req
 The app lists private group chats instead of servers or channels. Each group has one conversation. The creator can add accepted friends, up to 25 members total. Legacy servers, channels and their history are not deleted or automatically migrated. The first history request loads the latest 25 messages; older pages load on scroll or using the history button.
 
 Group calls support up to six participants, with explicit Join and Leave and a separate host-only End action. The live call is announced inside the open group. Signaling uses polling and audio uses peer-to-peer WebRTC; TURN is not included. Validate with multiple real devices and an isolated MySQL database before release. Files still use the existing storage; this branch does not implement storage migration or viewport virtualization.
+
+## Desktop and settings
+
+By default the desktop uses an avatar-and-timestamp feed with a right-side profile card on wide screens, while mobile uses chat bubbles. The layout and theme can be overridden in Settings. Display name, About me, profile color, profile photo, and manually chosen status are account-wide. The username remains unique and unchanged. Peer profiles are limited to accepted friends or members of a shared group; email is shown only in the user's own account settings. In-chat search applies to messages loaded in the current conversation.
