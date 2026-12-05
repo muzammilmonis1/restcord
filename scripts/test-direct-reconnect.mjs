@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const answerSetup=html.slice(html.indexOf('async function configureVoiceSender'),html.indexOf('const micStatus='));
 const code=html.slice(html.indexOf('async function rtc(c)'),html.indexOf('function queueSignals('));
 function fixture(host=true){
  let now=0,seq=0;
@@ -21,7 +22,7 @@ function fixture(host=true){
   setTimeout:(f,n)=>{const id=++seq;timers.set(id,[now+n,f]);return id},
   clearTimeout:id=>timers.delete(id),callPanel:()=>{},stopRing:()=>{},
   rememberVoice:()=>{},clearVoice:()=>{},releaseMic:()=>{},callStatus:()=>{},
-  configureVoiceSender:async()=>{},signal:(c,kind,payload)=>{sent.push({kind,payload});return result.slow===kind?new Promise(()=>{}):Promise.resolve()}});
+  prepareDirectAnswer:async(c,pc,sdp)=>pc.setRemoteDescription(sdp),configureVoiceSender:async()=>{},signal:(c,kind,payload)=>{sent.push({kind,payload});return result.slow===kind?new Promise(()=>{}):Promise.resolve()}});
  vm.runInContext(code,context);
  context.call=context.newCall('peer','Peer','room',false);Object.assign(context.call,{host,answered:true});
  const tick=ms=>{const target=now+ms;while(true){const next=[...timers].sort((a,b)=>a[1][0]-b[1][0])[0];if(!next||next[1][0]>target)break;const [key,[at,fn]]=next;timers.delete(key);now=at;fn()}now=target};
@@ -64,3 +65,23 @@ test('remote ICE buffered before SDP survives the local offer flush',async()=>{
  pc.remoteDescription={type:'answer'};await x.flushIce(c);
  assert.deepEqual(played,['early']);
 });
+
+for(const [name,ready,paused] of [['ready',true,false],['no device',false,false],['paused',true,true]]){
+ test('direct answer keeps one sendrecv audio channel with '+name,async()=>{
+  const actions=[],track={kind:'audio',readyState:'live'};
+  const sender={track:null,replaceTrack:async value=>{sender.track=value;actions.push('replace')}};
+  const audio={direction:'recvonly',receiver:{track:{kind:'audio'}},sender};
+  const pc={
+   addTrack(t){actions.push('mic added');sender.track=t;return sender},
+   async setRemoteDescription(){actions.push('remote offer')},
+   getTransceivers:()=>[audio]
+  };
+  const stream=ready?{getAudioTracks:()=>[track]}:null;
+  const c={stream,paused,pc};
+  const fn=vm.runInNewContext(answerSetup+'\nprepareDirectAnswer');
+  await fn(c,pc,{type:'offer'});
+  assert.deepEqual(actions,ready&&!paused?['mic added','remote offer']:['remote offer']);
+  assert.equal(audio.direction,'sendrecv');assert.equal(c.sender,sender);
+  assert.equal(sender.track,ready&&!paused?track:null);
+ });
+}

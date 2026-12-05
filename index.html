@@ -1376,10 +1376,10 @@ function waCallMinimize(){return ib('back','Minimize call','voiceMinimize').repl
 function callPanel(c){
  document.getElementById('call-panel')?.remove();
  const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');p.dataset.participants='2';p.toggleAttribute('data-incoming',!!c.incoming);p.toggleAttribute('data-connecting',c.pc?.connectionState!=='connected'||!!c.peerPaused||!!c.paused);
- const status=c.incoming?'Incoming voice call':c.paused?(c.host?'Call paused':'You left the call'):(c.recovering||c.pc?.connectionState==='disconnected')?'Reconnecting…':c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
+ const status=c.failed?failedVoiceStatus(c):c.incoming?'Incoming voice call':c.paused?(c.host?'Call paused':'You left the call'):(c.recovering||c.pc?.connectionState==='disconnected')?'Reconnecting…':c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
  p.innerHTML=waCallMinimize()+'<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div><audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
- (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button><button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
- (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused?' hidden':'')+'>'+micStatus(c)+'</p>';
+ (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.failed?'':c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button><button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
+ (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused||c.failed?' hidden':'')+'>'+micStatus(c)+'</p>';
  document.body.append(p);placeCallPanels();
  const el=p.querySelector('audio');el.muted=c.paused;if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;})}
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
@@ -1389,9 +1389,9 @@ function callPanel(c){
  if(pause)pause.onclick=()=>pauseCall(c,!c.paused).catch(e=>notify(e.message));
  if(mute){pulseMic(mute,c);mute.onclick=()=>toggleCallMic(c)}
  paintPulseMicState(c);
- if(c.failed)callStatus(c.relayAvailable?'Could not reconnect. End or close the call and try again.':'Could not connect directly. This network may need a relay.');
  if(noise)noise.onchange=async()=>{const on=noise.checked;try{if(c.stream)await c.stream.getAudioTracks()[0]?.applyConstraints({noiseSuppression:on});setPrefs({...preferences,noise:on})}catch{noise.checked=!on;notify('Noise reduction cannot be changed in this browser.')}};
 }
+const failedVoiceStatus=c=>c.relayAvailable?'Could not reconnect. End or close the call and try again.':'Could not connect directly. This network may need a relay.';
 const callStatus=t=>{const el=document.getElementById('call-status');if(el)el.textContent=t;paintVoiceDock()};
 function signal(c,type,payload={}){return api('callSignal',{id:c.peer,callId:c.id,signal:type,payload})}
 function ring(c){try{const audio=new (window.AudioContext||window.webkitAudioContext)();c.ring=audio;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=440;g.gain.value=0;o.connect(g).connect(audio.destination);o.start();c.ringTimer=setInterval(()=>{if(audio.state==='running'){const t=audio.currentTime;g.gain.setValueAtTime(.055,t);g.gain.setValueAtTime(0,t+.35)}},1200)}catch{}}
@@ -1412,6 +1412,13 @@ async function configureVoiceSender(c,link,offerer){
   link.sender.setStreams?.(c.stream);
   await link.sender.replaceTrack(track);
  }
+}
+// With a ready mic, keep the proven pre-listen-only answer ordering.
+async function prepareDirectAnswer(c,pc,offer){
+ const track=!c.paused?c.stream?.getAudioTracks().find(t=>t.readyState==='live'):null;
+ if(track)c.sender=pc.addTrack(track,c.stream);
+ await pc.setRemoteDescription(offer);
+ await configureVoiceSender(c,c,false);
 }
 const micStatus=c=>c.micBusy?'Checking microphone…':c.micMissing?'Mic unavailable · listen-only':c.muted?'Mic muted':'';
 const activeVoice=c=>((call===c&&!c.failed&&!c.incoming&&!c.paused)||groupCall===c);
@@ -1498,13 +1505,12 @@ async function startCall(peer,name){
 async function acceptCall(c){
  if(call!==c||!c.incoming||c.accepting)return;if(recording){notify('Finish recording before joining.');return}
  c.accepting=true;stopRing(c);clearTimeout(c.timeout);
- try{const mic=primeMic(c),pc=await rtc(c);await pc.setRemoteDescription(c.offer);await mic;if(call!==c)return;await configureVoiceSender(c,c,false);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;c.answered=true;rememberVoice();callPanel(c);watchDirectConnection(c);await flushIce(c)}
+ try{const mic=primeMic(c),pc=await rtc(c);await mic;if(call!==c||c.pc!==pc)return;await prepareDirectAnswer(c,pc,c.offer);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;c.answered=true;rememberVoice();callPanel(c);watchDirectConnection(c);await flushIce(c)}
  catch(e){notify(e.message);await endCall('decline')}
 }
 function failCallNetwork(c){
  if(call!==c)return;
  clearTimeout(c.timeout);clearTimeout(c.disconnect);c.recovering=false;c.failed=true;c.muted=true;const pc=c.pc;c.pc=null;c.sender=null;c.remote=null;pc?.close();releaseMic(c);clearVoice();callPanel(c);
- callStatus(c.relayAvailable?'Could not reconnect. Close the call and try again.':'Could not connect on this network. Try another network.');
 }
 async function retryCallNetwork(c){
  if(call!==c||!c.answered||c.incoming||c.failed)return;
@@ -1572,7 +1578,7 @@ async function handleSignal(s){
   if(p.epoch===c.epoch)return;
   try{
    const pc=await recoveryPeer(c,p.epoch,p.relay===true);
-   await pc.setRemoteDescription(p.sdp);await configureVoiceSender(c,c,false);await pc.setLocalDescription(await pc.createAnswer());
+   await prepareDirectAnswer(c,pc,p.sdp);await pc.setLocalDescription(await pc.createAnswer());
    if(call!==c||pc!==c.pc)return;
    await signal(c,'reanswer',{epoch:c.epoch,sdp:pc.localDescription.toJSON()});if(c.pc===pc)await flushIce(c);
   }catch{if(c.epoch===p.epoch&&!c.failed)failCallNetwork(c)}
