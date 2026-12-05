@@ -54,7 +54,44 @@ const otpHash=(email,code)=>createHmac('sha256',process.env.AUTH_SECRET).update(
 async function passwordHash(p){const salt=randomBytes(16).toString('hex');return salt+':'+(await derive(p,salt,64)).toString('hex')}
 async function checkPassword(p,stored){if(typeof p!=='string'||p.length>128)return false;const [salt,h]=stored.split(':');const b=await derive(p,salt,64);return timingSafeEqual(b,Buffer.from(h,'hex'))}
 async function limit(c,key,max,seconds){const count=await tx(c,async t=>{await t.query("INSERT INTO limits(rate_key,count,until_at) VALUES($1,1,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL $2 SECOND)) ON DUPLICATE KEY UPDATE count=IF(until_at<UTC_TIMESTAMP(3),1,count+1),until_at=IF(until_at<UTC_TIMESTAMP(3),VALUES(until_at),until_at)",[key,seconds]);return (await t.query("SELECT count FROM limits WHERE rate_key=$1",[key])).rows[0].count});if(count>max)throw fail(429,'Too many attempts. Try again later.')}
-async function send(email,code,purpose="verification"){const {SMTP_HOST='smtp.gmail.com',SMTP_PORT='465',SMTP_USER,SMTP_PASS}=process.env;const SMTP_FROM=process.env.SMTP_FROM||('RestCord <'+SMTP_USER+'>');if(!SMTP_USER||!SMTP_PASS)throw fail(503,'Email verification is not configured yet.');const port=Number(SMTP_PORT||587);const t=nodemailer.createTransport({host:SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});try{await t.sendMail({from:SMTP_FROM,to:email,subject:'Your RestCord '+purpose+' code',text:'Your RestCord '+purpose+' code is '+code+'. It expires in 10 minutes. Never share this code.'})}catch{throw fail(502,'Could not deliver your verification email. Please try again.')}}
+function restcordAccountEmail(code,purpose='verification'){
+ if(!/^\d{6}$/.test(code))throw Error('Invalid account email code.');
+ const reset=purpose==='password reset';
+ const subject=reset?'Reset your RestCord password':'Verify your RestCord email';
+ const action=reset?'Enter this code on the RestCord password reset page.':'Enter this code on the RestCord verification screen.';
+ const ignore=reset?'If you did not request a password reset, you can ignore this email. Your password has not changed.':'If you did not create a RestCord account, you can ignore this email.';
+ const safety='This code expires in 10 minutes. Do not share it with anyone.';
+ const text=[subject,action,code,safety,ignore,'RestCord'].join('\n\n');
+ const html=`<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${subject}</title></head>
+<body style="margin:0;padding:24px 12px;background:#f4f7f8;color:#15252c">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:540px;background:#ffffff;border:1px solid #dbe6e9;border-radius:14px">
+<tr><td style="padding:28px;font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#15252c">
+<p style="margin:0 0 12px;color:#19584d;font-size:14px;font-weight:bold">RestCord</p>
+<h1 style="margin:0 0 14px;font-size:24px;line-height:1.25">${subject}</h1>
+<p style="margin:0 0 16px">${action}</p>
+<p style="margin:0 0 16px;background:#eff8f5;border:1px solid #d3e8e1;border-radius:8px;text-align:center;padding:16px 12px"><strong style="font-family:monospace;font-size:30px;letter-spacing:.14em">${code}</strong></p>
+<p style="margin:0 0 20px">${safety}</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #dbe6e9;color:#43555c;font-size:14px">${ignore}</p>
+</td></tr></table></td></tr></table>
+</body>
+</html>`;
+ return {subject,text,html};
+}
+async function send(email,code,purpose='verification'){
+ const {SMTP_HOST='smtp.gmail.com',SMTP_PORT='465',SMTP_USER,SMTP_PASS}=process.env;
+ if(!SMTP_USER||!SMTP_PASS)throw fail(503,'Account email is not configured yet.');
+ const port=Number(SMTP_PORT||465);
+ // Keep the sender aligned with the authenticated SMTP identity unless an operator configured an authorized From.
+ const from=process.env.SMTP_FROM||{name:'RestCord',address:SMTP_USER};
+ const transport=nodemailer.createTransport({host:SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000,disableUrlAccess:true,disableFileAccess:true});
+ try{
+  const result=await transport.sendMail({from,to:{address:email},...restcordAccountEmail(code,purpose)});
+  if(result?.accepted?.length===0)throw Error('SMTP rejected the recipient.');
+ }catch{throw fail(502,'Could not deliver your account email. Please try again.')}
+}
 async function issue(c,u){if(u.sent&&Date.now()-new Date(u.sent).getTime()<60000)throw fail(429,'Wait 60 seconds before requesting another code.');const code=String(randomInt(100000,1000000));await c.query("update restcord.users set code=$1,expires=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE),sent=UTC_TIMESTAMP(3),attempts=0 where id=$2",[otpHash(u.email,code),u.id]);await send(u.email,code)}
 function cookie(token,age){return 'rc_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age}
 async function session(c,res,u){const token=randomBytes(32).toString('hex');await c.query("insert into restcord.sessions values($1,$2,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 30 DAY))",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token,2592000));return {id:u.id,username:u.username,email:u.email,has_avatar:Boolean(u.has_avatar),has_banner:Boolean(u.has_banner)}}
