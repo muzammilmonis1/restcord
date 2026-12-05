@@ -222,13 +222,140 @@
  .conversation-start{animation:rc-settle .22s ease-out both}
  @keyframes rc-settle{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* Desktop app, not a landing page. Distinct chrome and working panels. */
+#voice-stage:empty,.call-tiles,.settings-exit,.search-conversation span,.message-tools{display:none}
+@media(min-width:800px){
+ .app{--rail-width:68px;--side-width:clamp(218px,20.5vw,282px);--head-height:48px;--chat-font:15px;--message-pad:6px;--accent:#9195ff;grid-template-columns:var(--rail-width) var(--side-width) minmax(0,1fr);grid-template-rows:32px minmax(0,1fr)}
+ .app[data-density=dense]{--rail-width:60px;--side-width:clamp(201px,18vw,246px);--head-height:44px;--chat-font:14px;--message-pad:3px}
+ .app[data-density=roomy]{--head-height:56px;--chat-font:16px;--message-pad:10px}
+ .app[data-theme=night]{--rail:#18191c;--side:#202125;--bg:#292a30;--line:#ffffff12;--dim:#a9aab6;--muted:#e0e1e7;--input:#222329;--brand:#6b70ef;--text:#f5f5f8;--hover:#ffffff09;background:#18191c;color:var(--text)}
+ .desktop-title{background:#18191c;grid-column:1/-1;padding:0 12px;border:0;color:#e7e7ec}
+ .desktop-brand,.desktop-settings{color:#babcc8;font-weight:650}
+ .desktop-brand .icon{color:#a9adff}
+ .desktop-context{display:flex;align-items:center;gap:7px;color:#dddfe9;font-weight:700;min-width:0}
+ .desktop-context .icon{width:15px;height:15px;color:#a5a8b8}
+ .desktop-settings:hover{background:#ffffff12}
+ .app[data-theme=night] :is(.rail,.sidebar,.main,.account,.topbar,.sidebar-top,.rightbar){background-image:none}
+ .app[data-theme=night] .rail{background:#18191c;border:0}
+ .app[data-theme=night] .sidebar{background:#212226;border:1px solid var(--line);border-radius:10px 0 0 0}
+ .app[data-theme=night] .main{background:#292a30;border-top:1px solid var(--line)}
+ .app[data-theme=night] .topbar{background:#292a30}
+ .app[data-theme=night] .sidebar-top{background:#212226}
+ .sidebar-top,.topbar{height:var(--head-height);gap:7px;padding:0 12px}
+ .app[data-theme=night] .sidebar-search{height:32px;min-height:32px;background:#1b1c20;color:#bac0cf;border-color:#ffffff12}
+ .app[data-theme=night] .sidebar-search kbd{color:#aeb1c0;border-color:#ffffff20}
+ .rail{padding:4px 0 66px;gap:8px;overflow-y:auto;scrollbar-width:none}
+ .app[data-theme=night] .rail-button{flex:none;border:1px solid #ffffff08;background:#25272d;color:#d4d6e2;border-radius:13px}
+ .app[data-theme=night] .rail-button.active{background:#6369ec;color:white;border-color:transparent;border-radius:12px;box-shadow:none}
+ .app[data-theme=night] .rail-button:not(.active):hover{background:#40456c;color:#fff}
+ .rail-button.add .icon{color:#a7e0be}
+ .side-scroll{padding:7px 8px 66px}
+ .side-scroll .row{min-height:42px;border-radius:7px;font-weight:560}
+ .app[data-density=dense] .side-scroll .row{min-height:35px}
+ .side-scroll .row:hover{background:#ffffff08}
+ .app[data-theme=night] .side-scroll .row.selected{background:#373942;box-shadow:none;color:#f6f6fa}
+ .side-label{margin-top:14px;letter-spacing:.015em;font-size:12px;text-transform:none}
+ .account{position:absolute;z-index:3;left:7px;bottom:7px;width:calc(var(--rail-width) + var(--side-width) - 14px);height:49px;border-radius:9px;box-sizing:border-box}
+ .app[data-theme=night] .account{background:#27292f;border:1px solid #ffffff0b}
+ .topbar .title{font-size:15px;gap:9px}
+ .topbar .title .avatar{width:29px;height:29px}
+ .topbar .grow{min-width:0}
+ .topbar .icon-button,.topbar .call-button.voice{height:33px;min-height:33px;width:33px;padding:0;border-radius:6px;color:#c3c5cf}
+ .app[data-theme=night] .topbar .call-button.voice{background:none;border:0;color:#c3c5cf}
+ .app[data-theme=night] .topbar :is(.icon-button,.call-button.voice):hover{background:#ffffff0e;color:#fff}
+ .topbar .call-button.voice span{display:none}
+ .topbar .call-button.voice[aria-label="Join group call"]{width:auto;min-width:80px;padding:0 9px}
+ .topbar .call-button.voice[aria-label="Join group call"] span{display:inline;font-size:12px}
+ .app[data-theme=night] .topbar .call-button.voice[aria-label="Join group call"]{background:#2b543c;color:#e5fff0}
+ .app[data-theme=night] .topbar .split-toolbar[aria-pressed=true]{color:#fff;background:#ffffff10}
+ .app[data-theme=night] .composer{background:#30323a;border-color:#ffffff13;box-shadow:none;color:#e6e7ee}
+ .app[data-theme=night] .composer:focus-within{border-color:#858af2;box-shadow:none}
+ .app[data-theme=night] .composer .send{background:#6167df;color:white}
+ .app[data-theme=night] .composer input::placeholder{color:#b5b8c6}
+ .composer-wrap{padding:3px 14px 13px}
+ .composer{min-height:47px;border-radius:9px}
+ .app[data-theme=night] .chat::before{display:none}
+ .chat .conversation-start.with-history{display:flex;align-items:flex-start;margin-top:auto;flex-direction:column;gap:9px;padding:20px 17px 12px}
+ .chat .conversation-start .avatar{width:54px;height:54px}
+ .chat .conversation-start h1{font-size:29px;letter-spacing:-.035em;margin:0}
+ .chat .conversation-start small{display:none}
+ .chat .conversation-start p{font-size:13px}
+ .app[data-theme=night] .date-divider{color:#b6b8c5}
+ .messages{padding:13px 0 10px}
+ .app[data-style=compact] .message{position:relative;padding:var(--message-pad) 17px;gap:12px}
+ .app[data-style=compact] .message.is-grouped{padding-top:2px;padding-bottom:2px}
+ .app[data-style=compact] .message.is-grouped .message-data{margin-left:48px}
+ .app[data-style=compact] .messages .message .avatar.big{width:36px;height:36px}
+ .app[data-style=compact] .messages .message p{font-size:var(--chat-font);line-height:1.45}
+ .app[data-theme=night][data-style=compact] .messages .message p{color:#e6e7ee}
+ .app[data-theme=night] .message.is-own .message-meta strong{color:#f3f3f8}
+ .app[data-theme=night] .message.search-hit{background:#555a9d66}
+ .message-tools{position:absolute;z-index:1;right:12px;top:-14px;background:#24252c;border:1px solid #ffffff17;border-radius:6px;opacity:0;pointer-events:none}
+ .app[data-style=compact] .message-tools{display:block}
+ .message:is(:hover,:focus-within) .message-tools{opacity:1;pointer-events:auto}
+ .message-tools .icon-button{width:34px;height:29px}
+ .message-tools .icon{width:16px}
+ .app[data-theme=night] .voice-play{background:#6167df;color:white}
+ .app[data-theme=night] .voice-seek{background:linear-gradient(90deg,#9298ff var(--played,0%),#ffffff45 var(--played,0%))}
+ .app[data-theme=night] .rightbar{background:#222329}
+ .rightbar{width:clamp(216px,20vw,288px);padding:0;overflow:auto}
+ .app[data-theme=night] .rightbar .rc-profile{background:transparent;border:0;border-radius:0}
+ .app[data-theme=night] .rightbar .profile-avatar{background:#222329}
+ .rightbar .rc-profile .profile-banner{height:116px}
+ .rightbar .profile-content{padding-inline:15px}
+ .app[data-theme=night] .rc-profile .profile-open{background:#31333d;border-color:#ffffff12;color:#eeeef8}
+ .rightbar .group-add,.rightbar .member-label,.rightbar #members{margin-inline:11px}
+ .rightbar .member-label{margin-top:16px}
+ .app[data-theme=night] .home-quick{padding:20px 14px;background:transparent;border:0}
+ .app[data-theme=night] .home-quick :is(.home-kicker,button .icon){color:#a6aaff}
+ .app[data-theme=night] .tabs .tab.active:not(.add){background:#3b3d47;color:#f8f8ff}
+ .app[data-theme=night] .tabs .tab.add{background:#6067e9;color:white}
+ .app[data-theme=night] :is(button,input):focus-visible,.settings-dialog :is(button,input,select,textarea):focus-visible{outline-color:#a5a9ff}
+ .settings-workspace{padding:0;background:#282a31}
+ .settings-dialog{display:flex;flex-direction:column;width:100vw!important;max-width:none;height:100dvh;max-height:none;overflow:auto;border:0;border-radius:0;padding:27px max(24px,calc((100vw - 1090px) / 2));background:linear-gradient(90deg,#202126 0 calc(max(24px,(100vw - 1090px) / 2) + 208px),#282a31 0);box-shadow:none}
+ .settings-dialog >h2{font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:#babdcc;margin-bottom:12px}
+ .settings-dialog >p:empty{display:none}
+ .settings-dialog #dialogform{grid-template-columns:190px minmax(0,1fr);gap:16px 35px}
+ .settings-nav{padding:0 12px 0 0;border:0;background:none}
+ .settings-nav button{min-height:38px;color:#c2c4cf}
+ .settings-nav button[aria-pressed=true]{background:#383a47;box-shadow:none;color:#fff}
+ .settings-dialog .primary{background:#6369ef;color:#fff}
+ .settings-dialog .settings-pane{padding-right:43px}
+ .settings-dialog .settings-pane h3{font-size:24px}
+ .settings-dialog .rc-profile,.settings-dialog .profile-avatar{background:#202229}
+ .settings-dialog .preview-label{color:#b7bac9}
+ .settings-dialog .dialog-actions{margin-right:43px}
+ .settings-exit{display:grid;place-items:center;gap:5px;position:absolute;right:max(15px,calc((100vw - 1090px) / 2));top:25px;color:#d4d6e3}
+ .settings-exit .icon{width:34px;height:34px;border:1px solid #7f8395;border-radius:50%;padding:6px}
+ .settings-exit small{font-size:10px;letter-spacing:.08em}
+ .settings-dialog ::file-selector-button{background:#373a48!important;border-color:#565a70!important;color:#f0f0ff!important}
+ #voice-stage:not(:empty){flex:none}
+ #voice-stage .call-panel{position:static;transform:none;width:100%;max-height:min(310px,40dvh);overflow:auto;border-radius:0;border:0;border-bottom:1px solid #ffffff17;box-shadow:none;padding:12px 18px;background:#181a22}
+ #voice-stage .call-head{flex-direction:row;justify-content:center;gap:6px;margin-bottom:9px}
+ #voice-stage .call-head :is(.brandmark,.avatar){display:none}
+ #voice-stage .call-head h3{font-size:14px;margin:0}
+ #voice-stage .call-head p{font-size:12px}
+ #voice-stage audio:not([hidden]){display:block;width:min(280px,100%);height:26px;margin:6px auto}
+ #voice-stage .call-tiles{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+ #voice-stage .call-tile{display:grid;place-items:center;gap:4px;min-width:100px;max-width:158px;min-height:72px;padding:6px 11px;flex:1;border-radius:7px;background:#303340;color:#eef0fb}
+ #voice-stage .call-tile .avatar{width:34px;height:34px}
+ #voice-stage .call-tile span{font-size:12px;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+ #voice-stage .call-actions{margin-top:8px}
+ #voice-stage .call-actions label{width:auto;max-width:100%;align-content:center}
+}
+@media(min-width:1150px){
+ .topbar .search-conversation{width:154px;height:30px;display:flex;justify-content:space-between;align-items:center;gap:7px;padding:0 8px;margin-left:3px;border:1px solid #ffffff16;background:#1f2027}
+ .search-conversation span{display:inline;font-size:12px;white-space:nowrap}
+ .search-conversation .icon{width:15px}
+}
 </style></head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
 <script>
 'use strict';
 const root=document.getElementById('root'), modal=document.getElementById('modal'), toast=document.getElementById('toast');
 const paths={logo:'<path d="M4 13V9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4h-4l-4 3v-3H7"/><path d="M7 11h3l2-3 2 5 2-2h1"/>',friends:'<circle cx="9" cy="8" r="3"/><path d="M2.5 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3.5 4v2"/>',plus:'<path d="M12 5v14M5 12h14"/>',hash:'<path d="m9 3-4 18M19 3l-4 18M3 9h18M2 15h18"/>',chat:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.1A8.5 8.5 0 1 1 21 11.5Z"/>',check:'<path d="m5 12 4 4L19 6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-.5 2.2-2 .9-2-.9-2 3.4L5 10v2.1l-1.5 1.5 2 3.5 2-.9 2 .9L10 20h4l.5-2.9 2-.9 2 .9 2-3.5L19 12v-2l1.5-1.4-2-3.4-2 .9-2-.9L14 3Z"/>',logout:'<path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/>',send:'<path d="m3 3 18 9-18 9 3-9-3-9Zm3 9h15"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chevron:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',link:'<path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 10a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1"/>',server:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.1M7 17.5h.1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'};
-paths.phone='<path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72l.54 3.37a2 2 0 0 1-.57 2.1L7.8 10.46a16 16 0 0 0 5.74 5.74l1.27-1.27a2 2 0 0 1 2.1-.57l3.37.54A2 2 0 0 1 22 16.9z"/>';paths.video='<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>';
+paths.profile='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 16a2.5 2.5 0 0 1 5 0"/>';paths.invite='<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m4-12v8m-4-4h8"/>';paths.copy='<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>';paths.phone='<path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72l.54 3.37a2 2 0 0 1-.57 2.1L7.8 10.46a16 16 0 0 0 5.74 5.74l1.27-1.27a2 2 0 0 1 2.1-.57l3.37.54A2 2 0 0 1 22 16.9z"/>';paths.video='<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>';
 const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[n]||paths.chat)+'</svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const avatarIds=new Set();
@@ -239,6 +366,7 @@ const preferredLayout=()=>['compact','bubbles'].includes(preferences.style)?pref
 const safeStyle=()=>preferredLayout()==='adaptive'?(desktopChat.matches?'compact':'bubbles'):preferredLayout();
 desktopChat.addEventListener('change',()=>{if(user&&preferredLayout()==='adaptive')render()});
 const safeTheme=()=>['mint','dusk','night'].includes(preferences.theme)?preferences.theme:'night';
+const safeDensity=()=>['dense','roomy'].includes(preferences.density)?preferences.density:'standard';
 function setPrefs(next){preferences=next;try{localStorage.setItem('rc:appearance',JSON.stringify(next))}catch{}}
 function syncAvatars(rows){for(const row of rows||[]){if(row.has_avatar)avatarIds.add(row.id);else avatarIds.delete(row.id)}}
 const av=(name,cls='',id='')=>'<div class="avatar '+cls+'" style="background:'+['#5865f2','#23a55a','#eb459e','#f0a135','#3a8bbb','#845ad0'][[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]+'">'+esc(String(name||'?')[0].toUpperCase())+(id&&avatarIds.has(id)?'<img loading="lazy" alt="" class="avatar-photo" src="/api/rest?avatar='+encodeURIComponent(id)+'" onerror="this.remove()">':'')+'</div>';
@@ -256,9 +384,9 @@ document.getElementById('recoveryform').addEventListener('submit',async e=>{e.pr
 const skeletonRows=(n=5)=>Array.from({length:n},(_,i)=>'<div class="sk-row"><div class="sk sk-circle"></div><div class="sk-text"><div class="sk sk-line short"></div><div class="sk sk-line" style="width:'+(55+i%3*15)+'%"></div></div></div>').join('');
 function appSkeleton(){root.innerHTML='<div class="app" aria-busy="true" aria-label="Loading RestCord"><nav class="rail">'+Array.from({length:5},()=>'<div class="sk sk-rail"></div>').join('')+'</nav><aside class="sidebar"><div class="sidebar-top"><div class="sk sk-title"></div></div>'+skeletonRows(5)+'</aside><main class="main"><header class="topbar"><div class="sk sk-title"></div></header><div class="body"><section class="content"><div class="chat"><div class="messages">'+skeletonRows(7)+'</div><div class="sk sk-composer"></div></div></section><aside class="rightbar">'+skeletonRows(3)+'</aside></div></main></div>'}
 const selectedServer=()=>state.servers.find(s=>s.id===serverId);
-function render(){if(!user)return;if(recording)stopVoice(true);const server=selectedServer(),friends=state.friends.filter(f=>f.accepted),requests=state.friends.filter(f=>!f.accepted&&f.requester!==user.id).length;
-syncAvatars([user,...state.friends]);root.innerHTML='<div class="app '+(navOpen?'nav-open':'')+'" data-style="'+safeStyle()+'" data-theme="'+safeTheme()+'"'+(preferences.hideDetails?' data-hide-details':'')+'><div class="desktop-title"><span class="desktop-brand">'+icon('logo')+'<strong>RestCord</strong></span><span class="desktop-context"><span>WORKSPACE</span> <b> / </b> '+esc(server?server.name:'Direct Messages')+'</span><button type="button" class="desktop-settings" data-act="settings" aria-label="Open settings">'+icon('settings')+'<span>Settings</span></button></div><nav class="rail" aria-label="RestCord navigation"><button class="rail-button '+(!serverId?'active':'')+'" data-act="home" title="Direct messages">'+icon('logo')+'</button><div class="divider"></div>'+state.servers.map(g=>'<button class="rail-button group-shortcut '+(serverId===g.id?'active':'')+'" data-act="group" data-id="'+esc(g.id)+'" title="'+esc(g.name)+'" aria-label="Open '+esc(g.name)+'">'+esc(g.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</button>').join('')+'<button class="rail-button add" data-act="groupDialog" title="New group" aria-label="New group">'+icon('plus')+'</button></nav><aside class="sidebar"><div class="sidebar-top"><button class="sidebar-search" data-act="find"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find a chat</span><kbd>Ctrl K</kbd></button></div><div class="side-scroll"><button class="row '+(view.kind==='friends'?'selected':'')+'" data-act="home">'+icon('friends')+'<span>Friends</span>'+(requests?'<span class="pill">'+requests+'</span>':'')+'</button><div class="side-label"><span>Groups</span>'+ib('plus','Create group','groupDialog')+'</div>'+(state.servers.length?state.servers.map(g=>'<button class="row '+(serverId===g.id?'selected':'')+'" data-act="group" data-id="'+esc(g.id)+'">'+icon('friends')+'<span>'+esc(g.name)+'</span></button>').join(''):'<p class="group-hint">No groups yet</p>')+'<div class="side-label"><span>Direct messages</span>'+ib('plus','Add a friend','addTab')+'</div>'+friends.map(f=>'<button class="row '+(view.id===f.id?'selected':'')+'" data-act="dm" data-id="'+esc(f.id)+'">'+av(f.username,'small',f.id)+'<span>'+esc(f.username)+'</span></button>').join('')+'</div><div class="account">'+av(user.username,'small',user.id)+'<div class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></div>'+ib('settings','User settings','settings')+ib('logout','Log out','logout')+'</div></aside><main class="main"><header class="topbar">'+ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')+'<div class="title">'+(view.kind==='friends'?icon('friends'):view.kind==='channel'?icon('friends'):av(view.name,'small',view.id))+'<span>'+esc(view.name)+'</span>'+(view.kind==='friends'?'':'<small class="room-type">'+(view.kind==='channel'?'GROUP CHAT':'DIRECT MESSAGE')+'</small>')+'</div>'+(view.kind==='friends'?'<div class="separator"></div><div class="tabs">'+[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>'<button class="tab '+(t==='add'?'add ':'')+(tab===t?'active':'')+'" data-act="tab" data-tab="'+t+'">'+l+'</button>').join('')+'</div>':'<div class="grow"></div>'+(view.kind==='dm'?'<button class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">'+icon('phone')+'<span>Call</span></button>':'')+(view.kind==='channel'?'<button class="call-button voice" id="group-voice-button" data-act="groupVoice" aria-label="Start group call">'+icon('phone')+'<span>Voice call</span></button>':'')+'<button class="icon-button search-conversation" data-act="searchChat" aria-label="Search messages" title="Search loaded messages"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>'+'<button class="icon-button split-toolbar" data-act="toggleDetails" title="Toggle side panel" aria-label="Toggle side panel" aria-pressed="'+String(!preferences.hideDetails)+'"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 5v14"/></svg></button>'+ib('more',view.kind==='channel'?'Group details':'Conversation details',view.kind==='channel'?'groupInfo':'conversationInfo'))+'</header><div class="body"><section class="content" id="content"></section><aside class="rightbar" id="rightbar"></aside></div></main></div>';
-if(view.kind==='friends')renderFriends();else renderChat();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
+function render(){if(!user)return;if(recording)stopVoice(true);for(const panel of document.querySelectorAll('#voice-stage > .call-panel'))document.body.append(panel);const server=selectedServer(),friends=state.friends.filter(f=>f.accepted),requests=state.friends.filter(f=>!f.accepted&&f.requester!==user.id).length;
+syncAvatars([user,...state.friends]);root.innerHTML='<div class="app '+(navOpen?'nav-open':'')+'" data-style="'+safeStyle()+'" data-theme="'+safeTheme()+'" data-density="'+safeDensity()+'"'+(preferences.hideDetails?' data-hide-details':'')+'><div class="desktop-title"><span class="desktop-brand">'+icon('logo')+'<strong>RestCord</strong></span><span class="desktop-context">'+icon(view.kind==='friends'?'friends':'chat')+esc(server?server.name:view.kind==='friends'?'Friends':'Direct Messages')+'</span><button type="button" class="desktop-settings" data-act="settings" aria-label="Open settings">'+icon('settings')+'<span>Settings</span></button></div><nav class="rail" aria-label="RestCord navigation"><button class="rail-button '+(!serverId?'active':'')+'" data-act="home" title="Direct messages">'+icon('logo')+'</button><div class="divider"></div>'+state.servers.map(g=>'<button class="rail-button group-shortcut '+(serverId===g.id?'active':'')+'" data-act="group" data-id="'+esc(g.id)+'" title="'+esc(g.name)+'" aria-label="Open '+esc(g.name)+'">'+esc(g.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</button>').join('')+'<button class="rail-button add" data-act="groupDialog" title="New group" aria-label="New group">'+icon('plus')+'</button></nav><aside class="sidebar"><div class="sidebar-top"><button class="sidebar-search" data-act="find"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find or start a conversation</span><kbd>Ctrl K</kbd></button></div><div class="side-scroll"><button class="row '+(view.kind==='friends'?'selected':'')+'" data-act="home">'+icon('friends')+'<span>Friends</span>'+(requests?'<span class="pill">'+requests+'</span>':'')+'</button><div class="side-label"><span>Groups</span>'+ib('plus','Create group','groupDialog')+'</div>'+(state.servers.length?state.servers.map(g=>'<button class="row '+(serverId===g.id?'selected':'')+'" data-act="group" data-id="'+esc(g.id)+'">'+icon('friends')+'<span>'+esc(g.name)+'</span></button>').join(''):'<p class="group-hint">No groups yet</p>')+'<div class="side-label"><span>Direct messages</span>'+ib('plus','Add a friend','addTab')+'</div>'+friends.map(f=>'<button class="row '+(view.id===f.id?'selected':'')+'" data-act="dm" data-id="'+esc(f.id)+'">'+av(f.username,'small',f.id)+'<span>'+esc(f.username)+'</span></button>').join('')+'</div><div class="account">'+av(user.username,'small',user.id)+'<div class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></div>'+ib('settings','User settings','settings')+ib('logout','Log out','logout')+'</div></aside><main class="main"><header class="topbar">'+ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')+'<div class="title">'+(view.kind==='friends'?icon('friends'):view.kind==='channel'?icon('friends'):av(view.name,'small',view.id))+'<span>'+esc(view.name)+'</span>'+(view.kind==='friends'?'':'<small class="room-type" hidden></small>')+'</div>'+(view.kind==='friends'?'<div class="separator"></div><div class="tabs">'+[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>'<button class="tab '+(t==='add'?'add ':'')+(tab===t?'active':'')+'" data-act="tab" data-tab="'+t+'">'+l+'</button>').join('')+'</div>':'<div class="grow"></div>'+(view.kind==='dm'?'<button class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">'+icon('phone')+'<span>Call</span></button>':'')+(view.kind==='channel'?'<button class="call-button voice" id="group-voice-button" data-act="groupVoice" aria-label="Start group call">'+icon('phone')+'<span>Voice call</span></button>':'')+(view.kind==='channel'&&server?.owner===user.id?ib('invite','Add group members','groupAdd'):'')+'<button class="icon-button split-toolbar" data-act="toggleDetails" title="'+(view.kind==='channel'?'Toggle member list':'Toggle user profile')+'" aria-label="Toggle side panel" aria-pressed="'+String(!preferences.hideDetails)+'">'+icon(view.kind==='channel'?'friends':'profile')+'</button>'+ib('more',view.kind==='channel'?'Group details':'Conversation details',view.kind==='channel'?'groupInfo':'conversationInfo')+'<button type="button" class="icon-button search-conversation" data-act="searchChat" aria-label="Search messages" title="Search loaded messages"><span>Search messages</span>'+icon('search')+'</button>')+'</header><div class="body"><section class="content" id="content"></section><aside class="rightbar" id="rightbar"></aside></div></main></div>';
+if(view.kind==='friends')renderFriends();else renderChat();placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
 function renderFriends(){const c=document.getElementById('content');if(!c)return;const list=state.friends.filter(f=>(tab==='pending'?!f.accepted:f.accepted)&&f.username.toLowerCase().includes(filter.toLowerCase()));c.innerHTML='<div class="friend-page">'+(tab==='add'?'<div class="add-panel"><h2>ADD FRIEND</h2><p>You can add friends using their RestCord username.</p><form id="friendform" class="add-input"><input name="username" aria-label="Username" placeholder="Enter a username" required maxlength="24"><button class="primary">Send Friend Request</button></form><p id="friend-status" style="margin-top:10px" role="status"></p></div><div class="empty">'+icon('friends')+'<strong>Better together.</strong><p>Find your friends by their username and start a conversation.</p></div>':'<input class="search" id="friend-search" placeholder="Search" aria-label="Search friends" value="'+esc(filter)+'"><div class="section-title">'+(tab==='pending'?'Pending':'All friends')+' — '+list.length+'</div><div id="friend-list">'+(list.length?list.map(f=>'<div class="friend-item">'+av(f.username,'',f.id)+'<div class="meta"><strong>'+esc(f.username)+'</strong><small>'+(f.accepted?'Friend':f.requester===user.id?'Outgoing friend request':'Incoming friend request')+'</small></div>'+(f.accepted?'<button class="circle-button" data-act="dm" data-id="'+f.id+'" title="Message" aria-label="Message">'+icon('chat')+'</button><button class="call-button voice" data-act="voiceCall" data-id="'+f.id+'" title="Voice call" aria-label="Voice call">'+icon('phone')+'</button>':f.requester!==user.id?'<button class="circle-button" data-act="accept" data-id="'+f.id+'" title="Accept request" aria-label="Accept request">'+icon('check')+'</button>':'')+'<button class="circle-button danger" data-act="remove" data-id="'+f.id+'" title="'+(f.accepted?'Remove friend':'Cancel or decline request')+'" aria-label="Remove">'+icon('close')+'</button></div>').join(''):'<div class="empty">'+icon('friends')+'<strong>'+(tab==='pending'?'No pending requests':'No friends yet')+'</strong><p>'+(tab==='pending'?'New friend requests will appear here.':'Add a friend to start your first conversation.')+'</p></div>')+'</div>')+'</div>';const f=document.getElementById('friendform');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;try{await api('addFriend',{username:new FormData(f).get('username')});f.reset();notify('Friend request sent.');await refresh()}catch(err){document.getElementById('friend-status').textContent=err.message}finally{btn.disabled=false}});const search=document.getElementById('friend-search');if(search)search.addEventListener('input',e=>{filter=e.target.value;const pos=e.target.selectionStart;renderFriends();const n=document.getElementById('friend-search');n.focus();n.setSelectionRange(pos,pos)})}
 function groupForm(group){
  const people=state.friends.filter(f=>f.accepted);
@@ -313,7 +441,7 @@ async function settingsDialog(section='profile'){
  const choice=(name,value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
  const panels={
   profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div><label class="field">Profile photo <small>JPG, PNG or WebP · up to 384 KiB</small><input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(profile.has_avatar?'<button type="button" class="secondary" data-act="removeAvatar">Remove photo</button>':''),
-  appearance:'<div class="appearance"><label>Chat layout<select name="style">'+[['adaptive','Classic desktop · bubbles on phone'],['compact','Classic feed on all devices'],['bubbles','Chat bubbles on all devices']].map(([v,l])=>choice('style',v,l,preferredLayout())).join('')+'</select></label><label>Chat theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label></div><p class="muted">Appearance is saved on this device.</p>',
+  appearance:'<div class="appearance"><label>Chat layout<select name="style">'+[['adaptive','Classic desktop · bubbles on phone'],['compact','Classic feed on all devices'],['bubbles','Chat bubbles on all devices']].map(([v,l])=>choice('style',v,l,preferredLayout())).join('')+'</select></label><label>Chat theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label><label>Desktop spacing<select name="density">'+[['standard','Default'],['dense','Compact'],['roomy','Spacious']].map(([v,l])=>choice('density',v,l,safeDensity())).join('')+'</select></label></div><p class="muted">Appearance is saved on this device. Desktop spacing does not change your mobile chat.</p>',
   voice:'<label class="setting-check"><input name="noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Reduce background noise</label><p class="muted">RestCord uses your browser’s microphone permission and default input. Calls are audio only.</p>',
   notifications:'<p class="muted">Browser permission: <strong>'+esc(window.Notification?.permission||'unavailable')+'</strong>. Push is managed per device.</p><div class="settings-actions"><button type="button" class="primary" data-act="enablePush">Enable push</button><button type="button" class="secondary" data-act="disablePush">Disable push</button></div>',
   account:'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div><div class="profile-field"><strong>Unique username</strong><p>@'+esc(user.username)+'</p></div><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
@@ -326,11 +454,13 @@ async function settingsDialog(section='profile'){
    await api('saveProfile',{name:data.get('display'),bio:data.get('bio'),presence:data.get('presence'),accent:data.get('accent')});
    if(file?.size){await api('setAvatar',{attachment:await attachmentOf(file)});user.has_avatar=true;}
    selfProfile=await getProfile(id,true);
-  }else if(section==='appearance')setPrefs({...preferences,style:data.get('style'),theme:data.get('theme')});
+  }else if(section==='appearance')setPrefs({...preferences,style:data.get('style'),theme:data.get('theme'),density:data.get('density')});
   else if(section==='voice')setPrefs({...preferences,noise:data.get('noise')==='on'});
   render();notify('Settings saved.');
  });
- modal.querySelector('.dialog').classList.add('settings-dialog');
+ const settings=modal.querySelector('.dialog');settings.classList.add('settings-dialog');modal.classList.add('settings-workspace');
+ settings.insertAdjacentHTML('afterbegin','<button type="button" class="settings-exit" data-act="closeModal" aria-label="Close settings">'+icon('close')+'<small>ESC</small></button>');
+
  if(section==='profile'){
   const form=modal.querySelector('#dialogform'),preview=form.querySelector('[data-profile-preview]');
   form.addEventListener('input',e=>{
@@ -350,7 +480,7 @@ function attachmentMarkup(m){
 }
 function renderChat(){
  const c=document.getElementById('content'),label=(view.kind==='channel'?'':'@')+view.name;
- c.innerHTML='<div class="chat"><div class="messages" id="messages" aria-label="Messages" aria-busy="true">'+skeletonRows(7)+'</div><div class="composer-wrap"><div class="compose-file" hidden><span></span><button class="secondary" type="button" aria-label="Remove attachment">Remove</button></div><form class="composer" id="messageform"><div class="composer-toolbar"><button class="icon-button attach" type="button" aria-label="Attach image or PDF" title="Attach image or PDF">'+icon('plus')+'</button><button class="icon-button record" type="button" aria-label="Record voice note" title="Record voice note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg></button></div><input name="media" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><input name="body" aria-label="Message" placeholder="Message '+esc(label)+'" maxlength="2000" autocomplete="off"><button class="icon-button emoji-toggle" type="button" title="Add emoji" aria-label="Add emoji" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 3 3 4 3s3-1 4-3M9 9h.01M15 9h.01" stroke-linecap="round"/></svg></button><button class="icon-button send" type="submit" title="Send message" aria-label="Send message">'+icon('send')+'</button></form><small>Enter to send · images/PDF up to 2 MiB</small></div></div>';
+ c.innerHTML='<div class="chat"><div id="voice-stage"></div><div class="messages" id="messages" aria-label="Messages" aria-busy="true">'+skeletonRows(7)+'</div><div class="composer-wrap"><div class="compose-file" hidden><span></span><button class="secondary" type="button" aria-label="Remove attachment">Remove</button></div><form class="composer" id="messageform"><div class="composer-toolbar"><button class="icon-button attach" type="button" aria-label="Attach image or PDF" title="Attach image or PDF">'+icon('plus')+'</button><button class="icon-button record" type="button" aria-label="Record voice note" title="Record voice note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg></button></div><input name="media" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><input name="body" aria-label="Message" placeholder="Message '+esc(label)+'" maxlength="2000" autocomplete="off"><button class="icon-button emoji-toggle" type="button" title="Add emoji" aria-label="Add emoji" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 3 3 4 3s3-1 4-3M9 9h.01M15 9h.01" stroke-linecap="round"/></svg></button><button class="icon-button send" type="submit" title="Send message" aria-label="Send message">'+icon('send')+'</button></form><small>Enter to send · images/PDF up to 2 MiB</small></div></div>';
  const key=view.kind+view.id,target={id:view.id,kind:view.kind},f=document.getElementById('messageform'),composer=f.elements.body,chip=c.querySelector('.compose-file'),record=f.querySelector('.record');
  chatKey='';chatVersion='';chatCache=conversationCache.get(key)||[];chatCacheKey=key;
  if(conversationCache.has(key))paintMessages(chatCache,true);
@@ -476,7 +606,7 @@ function paintMessages(messages,force=false){
   const own=m.sender===user.id||(!m.sender&&m.username===user.username);
   const grouped=safeStyle()==='compact'&&sameDay&&m.username===prevAuthor&&d.getTime()-prevTime<=300000&&d.getTime()>=prevTime;
   prevDay=day;prevAuthor=m.username;prevTime=d.getTime();
-  return divider+'<article class="message'+(grouped?' is-grouped':'')+(own?' is-own':'')+'" aria-label="'+esc(m.username+', '+time)+'">'+(grouped?'':av(m.username,'big',m.sender))+'<div class="message-data">'+(grouped?'':'<div class="message-meta"><strong>'+esc(m.username)+'</strong><time>'+esc(time)+'</time></div>')+(m.body?'<p>'+esc(m.body)+'</p>':'')+attachmentMarkup(m)+'</div></article>';
+  return divider+'<article class="message'+(grouped?' is-grouped':'')+(own?' is-own':'')+'" aria-label="'+esc(m.username+', '+time)+'">'+(grouped?'':av(m.username,'big',m.sender))+'<div class="message-data">'+(grouped?'':'<div class="message-meta"><strong>'+esc(m.username)+'</strong><time>'+esc(time)+'</time></div>')+(m.body?'<p>'+esc(m.body)+'</p>':'')+attachmentMarkup(m)+'</div>'+(m.body?'<div class="message-tools">'+ib('copy','Copy message text','copyMessage')+'</div>':'')+'</article>';
  }).join('');
  for(const fresh of el.querySelectorAll('.voice-note')){const old=notes.get(fresh.dataset.note);if(old)fresh.replaceWith(old)}
  wireVoiceNotes(el);if(pending)el.append(pending);
@@ -491,10 +621,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 if(a==='login'||a==='signup'||a==='forgot'||a==='reset'){auth(a);return}if(a==='resend'){b.disabled=true;try{await api('resend',{email});notify('If the account is awaiting verification, a new code was sent.')}finally{b.disabled=false}return}if(a==='closeModal'){modal.hidden=true;return}if(!user)return;
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username);return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
+if(a==='copyMessage'){const message=b.closest('.message')?.querySelector('.message-data > p')?.textContent;if(message){await navigator.clipboard.writeText(message);notify('Message copied.')}return}
 if(a==='toggleDetails'){const hide=!preferences.hideDetails;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);b.setAttribute('aria-pressed',String(!hide));return}if(a==='searchChat'){openChatSearch();return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog();return}else if(a==='find'){openJump()}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
 }catch(err){notify(err.message)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true;if(user&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openJump()}});modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
 let call=null,groupCall=null,openingGroupCall=false;
+function placeCallPanels(){
+ const stage=document.getElementById('voice-stage');
+ for(const [node,same] of [[document.getElementById('call-panel'),view.kind==='dm'&&call?.peer===view.id&&!call?.incoming],[document.getElementById('group-voice-panel'),view.kind==='channel'&&groupCall?.id===serverId]]){
+  if(!node)continue;
+  const parent=desktopChat.matches&&same&&stage?stage:document.body;
+  if(node.parentNode!==parent)parent.append(node);
+ }
+}
+desktopChat.addEventListener('change',placeCallPanels);
 const groupCounts=new Map();
 async function refreshGroupCall(){
  const b=document.getElementById('group-voice-button'),id=serverId;if(!user||!b||!id)return;
@@ -509,7 +649,7 @@ function showGroupCall(c){
  let panel=document.getElementById('group-voice-panel');
  if(!panel){
   panel=document.createElement('section');panel.id='group-voice-panel';panel.className='call-panel';panel.setAttribute('aria-label','Group voice call');document.body.append(panel);
-  panel.innerHTML='<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-actions"><button type="button" data-gv="mute">Mute</button><button type="button" class="end" data-gv="leave">Leave</button><button type="button" class="end" data-gv="end">End for everyone</button></div><div class="group-audio"></div>';
+  panel.innerHTML='<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" data-gv="mute">Mute</button><button type="button" class="end" data-gv="leave">Leave</button><button type="button" class="end" data-gv="end">End for everyone</button></div><div class="group-audio"></div>';
   panel.querySelector('[data-gv=mute]').onclick=e=>{const track=c.stream.getAudioTracks()[0];track.enabled=!track.enabled;e.currentTarget.textContent=track.enabled?'Mute':'Unmute'};
   panel.querySelector('[data-gv=leave]').onclick=()=>leaveGroupCall();
   panel.querySelector('[data-gv=end]').onclick=()=>leaveGroupCall('end');
@@ -517,6 +657,12 @@ function showGroupCall(c){
  panel.querySelector('h3').textContent=c.name;
  panel.querySelector('[role=status]').textContent=c.warning||('In call: '+c.people.map(p=>p.username).join(', '));
  panel.querySelector('[data-gv=end]').hidden=c.host!==user?.id;
+ const tiles=panel.querySelector('.call-tiles'), roster=c.people.map(p=>[p.uid,p.username]);
+ const key=JSON.stringify(roster);
+ if(tiles.dataset.roster!==key){tiles.dataset.roster=key;tiles.replaceChildren(...roster.map(([id,name])=>{
+  const tile=document.createElement('div');tile.className='call-tile';tile.innerHTML=av(name,'big',id)+'<span>'+esc(name)+'</span>';return tile;
+ }))}
+ placeCallPanels();
 }
 function dropGroupPeer(c,id){const p=c.peers.get(id);if(p){c.peers.delete(id);p.pc.close();p.audio?.remove()}}
 function groupPeer(c,p){
@@ -582,10 +728,10 @@ function callPanel(c){
  document.getElementById('call-panel')?.remove();
  const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');
  const status=c.incoming?'Incoming voice call':c.paused?(c.host?'Call paused':'You left the call'):c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
- p.innerHTML='<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><audio id="remote-audio" autoplay controls '+(c.incoming||c.paused?'hidden':'')+'></audio><div class="call-actions">'+
+ p.innerHTML='<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true"><div class="call-tile">'+av(c.name,'big',c.peer)+'<span>'+esc(c.name)+'</span></div><div class="call-tile">'+av(user.username,'big',user.id)+'<span>You</span></div></div><audio id="remote-audio" autoplay controls '+(c.incoming||c.paused?'hidden':'')+'></audio><div class="call-actions">'+
  (c.incoming?'<button class="accept" id="accept-call">Join</button><button class="end" id="hang-call">Decline</button>':(c.paused?'<button class="accept" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button id="mute-call">'+(c.muted?'Unmute':'Mute')+'</button><button id="pause-call">'+(c.host?'Pause':'Leave')+'</button>')+
  (c.host?'<button class="end" id="hang-call">End call</button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div>';
- document.body.append(p);
+ document.body.append(p);placeCallPanels();
  const el=p.querySelector('audio');el.muted=c.paused;if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{})}
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
  const close=p.querySelector('#close-call');if(close)close.onclick=()=>endCall('leave',false);
