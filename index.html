@@ -679,7 +679,7 @@ function syncAvatars(rows){for(const row of rows||[]){if(row.has_avatar)avatarId
 const av=(name,cls='',id='')=>'<div class="avatar '+cls+'" style="background:'+['#5865f2','#23a55a','#eb459e','#f0a135','#3a8bbb','#845ad0'][[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]+'">'+esc(String(name||'?')[0].toUpperCase())+(id&&avatarIds.has(id)?'<img loading="lazy" alt="" class="avatar-photo" src="/api/rest?avatar='+encodeURIComponent(id)+(profileRevision.has(id)?'&amp;v='+profileRevision.get(id):'')+'" onerror="this.remove()">':'')+'</div>';
 const ib=(n,label,act,attrs='')=>'<button class="icon-button" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-act="'+act+'" '+attrs+'>'+icon(n)+'</button>';
 let user=null,state={friends:[],servers:[]},view={kind:'friends',id:null,name:'Friends'},tab='all',serverId=null,authMode='login',email='',filter='',pending=false,toastTimer,interval,chatKey='',chatVersion='',navOpen=false;
-async function api(action,data={}){const r=await fetch('/api/rest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),credentials:'same-origin'});let j;try{j=await r.json()}catch{throw new Error('The server is unavailable. Please try again.')}if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;throw e}return j}
+async function api(action,data={},signal){const r=await fetch('/api/rest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),credentials:'same-origin',signal});let j;try{j=await r.json()}catch{throw new Error('The server is unavailable. Please try again.')}if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;throw e}return j}
 function notify(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4500)}
 function showError(msg){const box=document.getElementById('form-error');if(box){box.textContent=msg;box.hidden=false}else notify(msg)}
 function auth(mode=authMode){if(mode==='forgot'||mode==='reset'){recovery(mode);return}authMode=mode;const verify=mode==='verify',signup=mode==='signup';root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+icon('logo')+'</div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(verify?'Check your email':signup?'Create an account':'Welcome back!')+'</h1><p class="subtitle">'+(verify?'Enter the six-digit code sent to '+esc(email):signup?'Start chatting with your friends.':'We’re so excited to see you again!')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="authform">'+(signup?'<div class="field"><label for="username">Username <span>*</span></label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="your_username"></div>':'')+(verify?'<div class="field"><label for="code">Verification code <span>*</span></label><input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autofocus></div>':'<div class="field"><label for="email">Email <span>*</span></label><input id="email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div><div class="field"><label for="password">Password <span>*</span></label><input id="password" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" '+(signup?'minlength="8"':'')+' maxlength="128" required></div>')+'<button class="primary" type="submit">'+(verify?'Verify email':signup?'Create Account':'Log In')+'</button></form><div class="auth-footer">'+(verify?'<button class="link" data-act="resend">Resend code</button> · <button class="link" data-act="login">Back to login</button>':signup?'Already have an account? <button class="link" data-act="login">Log in</button>':'Need an account? <button class="link" data-act="signup">Register</button> · <button class="link" data-act="forgot">Forgot password?</button>')+'</div></section><aside class="auth-side"><div class="illustration"><div class="orb">'+icon('logo')+'</div><div class="bubble one"><i></i> Your people</div><div class="bubble two">'+icon('chat')+' Let’s talk!</div></div><h2>A place to belong.</h2><p>Message friends, make a group, or catch up on a voice call.</p></aside></div></main>';document.getElementById('authform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;pending=true;const form=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;document.getElementById('form-error').hidden=true;try{if(!verify)email=String(form.get('email'));const r=await api(mode,{email,username:form.get('username'),password:form.get('password'),code:form.get('code')});if(r.user){user=r.user;await enter()}else if(r.verify){email=r.email;auth('verify')}}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}})}
@@ -1256,18 +1256,68 @@ function showGroupCall(c){
  panel.toggleAttribute('data-warning',!!c.warning);
  paintPulseMicState(c);placeCallPanels();
 }
-function dropGroupPeer(c,id){const p=c.peers.get(id);if(p){c.peers.delete(id);p.pc.close();p.audio?.remove()}}
+const defaultIce=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+let cachedIce=null,pendingIce=null;
+async function iceConfig(force=false){
+ const who=user?.id;
+ if(!force&&cachedIce?.uid===who&&cachedIce.until>Date.now())return cachedIce.config;
+ if(pendingIce?.uid===who)return pendingIce.promise;
+ const job={uid:who};
+ job.promise=(async()=>{
+  let config={iceServers:defaultIce,relay:false,expiresIn:20};
+  try{const j=await api('voiceIce',{},typeof AbortSignal.timeout==='function'?AbortSignal.timeout(5500):undefined);if(Array.isArray(j.iceServers)&&j.iceServers.length)config=j}catch{}
+  if(user?.id===who)cachedIce={uid:who,config,until:Date.now()+Math.max(5,(config.expiresIn||40)-10)*1000};
+  return config;
+ })().finally(()=>{if(pendingIce===job)pendingIce=null});
+ pendingIce=job;return job.promise;
+}
+function voicePeerConfig(value,preferRelay=false){
+ const config=value||{iceServers:defaultIce,relay:false};
+ return {iceServers:config.iceServers,iceTransportPolicy:preferRelay&&config.relay?'relay':'all'};
+}
+function dropGroupPeer(c,id){const p=c.peers.get(id);if(p){c.peers.delete(id);clearTimeout(p.failTimer);p.pc.close();p.audio?.remove()}}
 function groupPeer(c,p){
  const old=c.peers.get(p.uid);if(old?.lease===p.lease)return old;
  dropGroupPeer(c,p.uid);
- const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),link={pc,lease:p.lease,ice:[]};
+ const pc=new RTCPeerConnection(voicePeerConfig(c.ice,c.forceRelay)),link={pc,lease:p.lease,ice:[],outgoing:[],ready:false};
  c.peers.set(p.uid,link);
 
- pc.onicecandidate=e=>{if(e.candidate&&groupCall===c&&c.peers.get(p.uid)===link)relay(c,p,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{})};
- pc.ontrack=e=>{if(groupCall!==c||e.track.kind!=='audio')return;if(!link.audio){link.audio=document.createElement('audio');link.audio.controls=true;link.audio.autoplay=true;link.audio.hidden=true;link.audio.setAttribute('aria-label',p.username);document.querySelector('.group-audio')?.append(link.audio)}link.audio.srcObject=e.streams[0]||new MediaStream([e.track]);link.audio.play().catch(()=>{link.audio.hidden=false;});};
- pc.onconnectionstatechange=()=>{if(groupCall===c&&pc.connectionState==='failed'){c.warning='Could not connect to '+p.username+' on this network.';showGroupCall(c)}};
- if(user.id<p.uid)(async()=>{await configureVoiceSender(c,link,true);await pc.setLocalDescription(await pc.createOffer());await relay(c,p,'offer',{sdp:pc.localDescription.toJSON()})})().catch(()=>{});
+ pc.onicecandidate=e=>{
+  if(!e.candidate||groupCall!==c||c.peers.get(p.uid)!==link)return;
+  if(!link.ready)link.outgoing.push(e.candidate.toJSON());else relay(c,p,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{});
+ };
+ pc.ontrack=e=>{if(groupCall!==c||c.peers.get(p.uid)!==link||e.track.kind!=='audio')return;if(!link.audio){link.audio=document.createElement('audio');link.audio.controls=true;link.audio.autoplay=true;link.audio.hidden=true;link.audio.setAttribute('aria-label',p.username);document.querySelector('.group-audio')?.append(link.audio)}link.audio.srcObject=e.streams[0]||new MediaStream([e.track]);link.audio.play().catch(()=>{link.audio.hidden=false;});};
+ pc.onconnectionstatechange=()=>{
+  if(groupCall!==c||c.peers.get(p.uid)!==link)return;
+  clearTimeout(link.failTimer);
+  if(pc.connectionState==='connected'){if(c.warning){c.warning='';showGroupCall(c)}}
+  else if(pc.connectionState==='failed')recoverGroup(c,p);
+  else if(pc.connectionState==='disconnected')link.failTimer=setTimeout(()=>recoverGroup(c,p),3500);
+ };
+ if(user.id<p.uid)(async()=>{await configureVoiceSender(c,link,true);await pc.setLocalDescription(await pc.createOffer());await groupDescription(c,p,link,'offer')})().catch(()=>{});
  return link;
+}
+async function groupDescription(c,p,link,kind){
+ if(groupCall!==c||c.peers.get(p.uid)!==link)return;
+ const sent=await relay(c,p,kind,{sdp:link.pc.localDescription.toJSON()});
+ if(sent?.ok===false||groupCall!==c||c.peers.get(p.uid)!==link)return;
+ link.ready=true;for(const candidate of link.outgoing.splice(0))relay(c,p,'ice',{candidate}).catch(()=>{});
+}
+async function recoverGroup(c,p){
+ if(groupCall!==c||c.retrying)return;
+ if(c.retried){c.warning='Could not reconnect to '+knownName(p.uid,p.username)+'. Try leaving and rejoining.';showGroupCall(c);return}
+ c.retrying=true;c.retried=true;c.warning='Trying another connection…';showGroupCall(c);
+ try{
+  c.ice=await iceConfig();c.forceRelay=c.ice.relay;
+  while(c.busy&&groupCall===c)await new Promise(r=>setTimeout(r,60));
+  if(groupCall!==c)return;
+  c.busy=true;const previousLease=c.lease,nextLease=crypto.randomUUID();
+  const j=await gv(c,'reconnect',{previousLease,lease:nextLease});
+  if(groupCall!==c)return;
+  if(!j.closed){c.lease=nextLease;c.cursor='0';for(const id of c.peers.keys())dropGroupPeer(c,id)}
+  c.warning='';await syncGroupCall(c,j);
+ }catch{if(groupCall===c){c.warning='Could not reconnect. Try leaving and rejoining.';showGroupCall(c)}}
+ finally{c.retrying=false;c.busy=false}
 }
 async function syncGroupCall(c,j){
  if(groupCall!==c)return;
@@ -1284,7 +1334,7 @@ async function syncGroupCall(c,j){
    else{
     if(m.kind==='offer'&&user.id<p.uid)continue;
     await pc.setRemoteDescription(m.payload.sdp);
-    if(m.kind==='offer'){await configureVoiceSender(c,link,false);await pc.setLocalDescription(await pc.createAnswer());await relay(c,p,'answer',{sdp:pc.localDescription.toJSON()})}
+    if(m.kind==='offer'){await configureVoiceSender(c,link,false);await pc.setLocalDescription(await pc.createAnswer());await groupDescription(c,p,link,'answer')}
     for(const candidate of ice.splice(0))await pc.addIceCandidate(candidate).catch(()=>{});
    }
   }catch{}
@@ -1297,11 +1347,13 @@ async function joinGroupCall(saved=null){
  const g=selectedServer();if(!g||!window.RTCPeerConnection)throw Error('Group calling is unavailable here.');
  openingGroupCall=true;let c;
  try{
-  c={id:g.id,name:g.name,lease:crypto.randomUUID(),stream:null,muted:true,call:saved?.room||null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
+  const ice=await iceConfig();
+  if(!user)return;
+  c={id:g.id,name:g.name,ice,lease:crypto.randomUUID(),stream:null,muted:true,call:saved?.room||null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
   if(saved){c.warning='Reconnecting…';showGroupCall(c)}
   await syncGroupCall(c,await gv(c,saved?'reconnect':'join',saved?{previousLease:saved.lease}:{}));
   if(groupCall===c){if(saved)restoreMic(c,saved.muted);else enableCallMic(c)}
-  if(groupCall===c)c.timer=setInterval(async()=>{if(c.busy)return;c.busy=true;try{await syncGroupCall(c,await gv(c,'poll',{cursor:c.cursor}))}catch{if(groupCall===c){c.warning='Reconnecting…';showGroupCall(c)}}finally{c.busy=false}},1800);
+  if(groupCall===c)c.timer=setInterval(async()=>{if(c.busy||c.retrying)return;c.busy=true;try{await syncGroupCall(c,await gv(c,'poll',{cursor:c.cursor}))}catch{if(groupCall===c){c.warning='Reconnecting…';showGroupCall(c)}}finally{c.busy=false}},1800);
  }catch(e){if(c&&groupCall===c)await leaveGroupCall('leave',false);throw e}finally{openingGroupCall=false}
 }
 async function leaveGroupCall(op='leave',tell=true){
@@ -1333,6 +1385,7 @@ function callPanel(c){
  if(pause)pause.onclick=()=>pauseCall(c,!c.paused).catch(e=>notify(e.message));
  if(mute){pulseMic(mute,c);mute.onclick=()=>toggleCallMic(c)}
  paintPulseMicState(c);
+ if(c.failed)callStatus(c.relayAvailable?'Could not reconnect. Close the call and try again.':'Could not connect on this network. Try another network.');
  if(noise)noise.onchange=async()=>{const on=noise.checked;try{if(c.stream)await c.stream.getAudioTracks()[0]?.applyConstraints({noiseSuppression:on});setPrefs({...preferences,noise:on})}catch{noise.checked=!on;notify('Noise reduction cannot be changed in this browser.')}};
 }
 const callStatus=t=>{const el=document.getElementById('call-status');if(el)el.textContent=t;paintVoiceDock()};
@@ -1388,10 +1441,21 @@ function toggleCallMic(c){
 }
 async function rtc(c){
  if(!window.RTCPeerConnection)throw Error('This browser does not support secure calls.');
- const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});c.pc=pc;
+ const config=await iceConfig();
+ if(call!==c)throw Error('Call is no longer active.');
+ c.relayAvailable=config.relay;
+ const pc=new RTCPeerConnection(voicePeerConfig(config,c.preferRelay));c.pc=pc;
  pc.onicecandidate=e=>{if(!e.candidate||call!==c||c.pc!==pc)return;const candidate=e.candidate.toJSON();if(!c.sentDescription)c.outIce.push(candidate);else signal(c,'ice',{candidate,epoch:c.epoch}).catch(()=>{})};
  pc.ontrack=e=>{if(call!==c||c.pc!==pc||e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;callStatus('Connected · press play for audio')})}};
- pc.onconnectionstatechange=()=>{if(call!==c||c.pc!==pc)return;if(pc.connectionState==='connected'){c.recovering=false;rememberVoice();clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);callPanel(c)}else if(pc.connectionState==='disconnected'){if(!c.paused)callStatus('Reconnecting…');clearTimeout(c.disconnect);c.disconnect=setTimeout(()=>{if(call===c&&pc.connectionState==='disconnected')callStatus('Connection lost · close and call again')},15000)}else if(pc.connectionState==='failed'){releaseMic(c);c.failed=true;callPanel(c);callStatus('Connection failed · a relay may be required');notify('Call connection failed. Try again from a different network.')}};
+ pc.onconnectionstatechange=()=>{
+  if(call!==c||c.pc!==pc)return;
+  if(pc.connectionState==='connected'){
+   c.recovering=false;c.networkRetry=false;rememberVoice();clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);callPanel(c);
+  }else if(pc.connectionState==='disconnected'){
+   if(!c.paused)callStatus('Reconnecting…');
+   clearTimeout(c.disconnect);c.disconnect=setTimeout(()=>{if(call===c&&c.pc===pc&&pc.connectionState==='disconnected')retryCallNetwork(c)},3500);
+  }else if(pc.connectionState==='failed')retryCallNetwork(c);
+ };
  return pc;
 }
 async function flushIce(c){c.sentDescription=true;for(const candidate of c.outIce.splice(0))signal(c,'ice',{candidate,epoch:c.epoch}).catch(()=>{});for(const candidate of c.inIce.splice(0))try{await c.pc.addIceCandidate(candidate)}catch{}}
@@ -1408,20 +1472,39 @@ async function acceptCall(c){
  try{const pc=await rtc(c);await pc.setRemoteDescription(c.offer);await configureVoiceSender(c,c,false);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;c.answered=true;rememberVoice();callPanel(c);await flushIce(c);enableCallMic(c)}
  catch(e){notify(e.message);await endCall('decline')}
 }
+function failCallNetwork(c){
+ if(call!==c)return;
+ clearTimeout(c.timeout);clearTimeout(c.disconnect);c.recovering=false;c.failed=true;c.muted=true;releaseMic(c);callPanel(c);
+ callStatus(c.relayAvailable?'Could not reconnect. Close the call and try again.':'Could not connect on this network. Try another network.');
+}
+async function retryCallNetwork(c){
+ if(call!==c||!c.answered||c.incoming)return;
+ if(c.recovering)return;
+ if(c.networkRetry){failCallNetwork(c);return}
+ c.networkRetry=true;c.recovering=true;callPanel(c);recoveryTimeout(c);
+ try{
+  if(c.host)await reofferCall(c,true);
+  else await signal(c,'recover',{epoch:crypto.randomUUID(),relay:true});
+ }catch{failCallNetwork(c)}
+}
 function recoveryTimeout(c){
  clearTimeout(c.timeout);
- c.timeout=setTimeout(()=>{if(call===c&&c.recovering){c.recovering=false;c.failed=true;releaseMic(c);c.muted=true;callPanel(c);callStatus('Could not reconnect · close and try again')}},25000);
+ c.timeout=setTimeout(()=>{if(call===c&&c.recovering)failCallNetwork(c)},25000);
 }
-async function recoveryPeer(c,epoch){
- c.pc?.close();clearTimeout(c.disconnect);c.epoch=epoch;c.inIce=[];c.outIce=[];c.sentDescription=false;c.sender=null;c.remote=null;c.failed=false;c.recovering=true;callPanel(c);
+async function recoveryPeer(c,epoch,preferRelay=false){
+ c.pc?.close();clearTimeout(c.disconnect);c.epoch=epoch;c.inIce=[];c.outIce=[];c.sentDescription=false;c.sender=null;c.remote=null;c.failed=false;c.recovering=true;c.preferRelay=preferRelay;callPanel(c);
  return rtc(c);
 }
-async function reofferCall(c){
- const pc=await recoveryPeer(c,crypto.randomUUID());
+async function reofferCall(c,preferRelay=false){
+ if(c.offering)return;
+ c.offering=true;
+ try{
+ const pc=await recoveryPeer(c,crypto.randomUUID(),preferRelay);
  await configureVoiceSender(c,c,true);
  await pc.setLocalDescription(await pc.createOffer());
  if(call!==c||c.pc!==pc)return;
- await signal(c,'reoffer',{epoch:c.epoch,sdp:pc.localDescription.toJSON()});await flushIce(c);recoveryTimeout(c);
+ await signal(c,'reoffer',{epoch:c.epoch,relay:preferRelay&&c.relayAvailable,sdp:pc.localDescription.toJSON()});await flushIce(c);recoveryTimeout(c);
+ }finally{c.offering=false}
 }
 async function pauseCall(c,paused){
  if(call!==c||!c.sender||c.updating)return;
@@ -1454,9 +1537,9 @@ async function handleSignal(s){
  const c=call;if(!c||c.id!==s.call_id||c.peer!==s.caller)return;
  if(['end','decline','busy'].includes(s.kind)){notify(s.kind==='busy'?'User is busy':s.kind==='decline'?'Call declined':'Call ended');await endCall('end',false);return}
  if(['leave','hold','join','resume'].includes(s.kind)){c.peerPaused=s.kind==='leave'||s.kind==='hold';rememberVoice();callPanel(c);return}
- if(s.kind==='recover'&&c.host&&c.answered){await reofferCall(c);return}
+ if(s.kind==='recover'&&c.host&&c.answered){if(p.relay===true&&c.recovering&&c.networkRetry)return;if(p.relay===true)c.networkRetry=true;try{await reofferCall(c,p.relay===true)}catch{failCallNetwork(c)}return}
  if(s.kind==='reoffer'&&!c.host&&c.answered){
-  const pc=await recoveryPeer(c,p.epoch);
+  const pc=await recoveryPeer(c,p.epoch,p.relay===true);
   await pc.setRemoteDescription(p.sdp);await configureVoiceSender(c,c,false);await pc.setLocalDescription(await pc.createAnswer());
   if(call!==c||pc!==c.pc)return;
   await signal(c,'reanswer',{epoch:c.epoch,sdp:pc.localDescription.toJSON()});await flushIce(c);recoveryTimeout(c);return;

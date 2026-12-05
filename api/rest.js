@@ -65,6 +65,37 @@ function validSubscription(s){try{const u=new URL(s.endpoint),h=u.hostname;retur
 function defer(p){waitUntil(p.catch(e=>console.error('RestCord async task:',e.code||e.name)))}
 async function sendPush(c,where,params,payload,ttl=90){const rows=(await c.query('select p.endpoint_hash,p.subscription from push_subscriptions p '+where,params)).rows;const details=vapid();for(let i=0;i<rows.length;i+=20)await Promise.allSettled(rows.slice(i,i+20).map(async r=>{try{const s=JSON.parse(r.subscription);if(!validSubscription(s))return;await webpush.sendNotification(s,JSON.stringify(payload),{vapidDetails:details,TTL:ttl,urgency:'high',timeout:5000})}catch(e){if(e.statusCode===404||e.statusCode===410)await c.query('delete from push_subscriptions where endpoint_hash=$1',[r.endpoint_hash]);else console.error('RestCord push failed:',e.statusCode||e.code||e.name)}}))}
 async function signals(c,id,after){const cursor=/^\d{1,20}$/.test(String(after))?String(after):'0';return (await c.query("select s.id,s.caller,s.call_id,s.kind,s.payload,u.username from call_signals s join users u on u.id=s.caller where s.recipient=$1 and s.id>$2 and s.created>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) and (s.kind<>'offer' or exists(select 1 from rc_calls r where r.id=s.call_id and r.expires>UTC_TIMESTAMP(3))) order by s.id asc limit 100",[id,cursor])).rows.map(x=>({...x,payload:JSON.parse(x.payload)}))}
+const voiceStun=Object.freeze([{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]);
+const turnTtl=4*60*60;
+const turnUrl=/^turns?:[a-z0-9.-]+(?::[0-9]{1,5})?(?:\?transport=(?:udp|tcp))?$/i;
+function turnConfigured(env=process.env){
+ return Boolean((env.RESTCORD_TURN_URLS&&env.RESTCORD_TURN_SECRET)||(env.CLOUDFLARE_TURN_KEY_ID&&env.CLOUDFLARE_TURN_KEY_TOKEN));
+}
+async function voiceIce(id,env=process.env,request=fetch){
+ const base={iceServers:voiceStun,relay:false,expiresIn:40};
+ // Server-side shared secret never leaves the backend; only per-user, time-bound credentials do.
+ if(env.RESTCORD_TURN_URLS&&env.RESTCORD_TURN_SECRET){
+  const urls=env.RESTCORD_TURN_URLS.split(',').map(x=>x.trim()).filter(x=>turnUrl.test(x)).slice(0,8);
+  if(urls.length&&env.RESTCORD_TURN_SECRET.length>=32){
+   const username=(Math.floor(Date.now()/1000)+turnTtl)+':'+id;
+   const credential=createHmac('sha1',env.RESTCORD_TURN_SECRET).update(username).digest('base64');
+   return {iceServers:[...voiceStun,{urls,username,credential}],relay:true,expiresIn:turnTtl};
+  }
+ }
+ if(/^[a-zA-Z0-9_-]{12,128}$/.test(env.CLOUDFLARE_TURN_KEY_ID||'')&&env.CLOUDFLARE_TURN_KEY_TOKEN){
+  try{
+   const response=await request('https://rtc.live.cloudflare.com/v1/turn/keys/'+env.CLOUDFLARE_TURN_KEY_ID+'/credentials/generate-ice-servers',{method:'POST',headers:{Authorization:'Bearer '+env.CLOUDFLARE_TURN_KEY_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({ttl:turnTtl,customIdentifier:id}),signal:AbortSignal.timeout(3500)});
+   if(!response.ok)return base;
+   const result=await response.json();
+   const relays=(Array.isArray(result.iceServers)?result.iceServers:[]).flatMap(x=>{
+    const urls=(Array.isArray(x?.urls)?x.urls:[x?.urls]).filter(u=>typeof u==='string'&&turnUrl.test(u)&&/:turn\.cloudflare\.com(?=[:?]|$)/i.test(u));
+    return urls.length&&typeof x.username==='string'&&x.username&&typeof x.credential==='string'&&x.credential?[{urls,username:x.username,credential:x.credential}]:[];
+   });
+   if(relays.length)return {iceServers:[...voiceStun,...relays],relay:true,expiresIn:turnTtl};
+  }catch{}
+ }
+ return base;
+}
 const safeUser=u=>({id:u.id,username:u.username,email:u.email,has_avatar:Boolean(u.has_avatar),has_banner:Boolean(u.has_banner)});
 async function tx(c,fn){const conn=await c.connect();try{await conn.query('begin');const r=await fn(conn);await conn.query('commit');return r}catch(e){await conn.query('rollback');throw e}finally{conn.release()}}
 const sessionToken=req=>(req.headers.cookie||'').match(/(?:^|;\s*)rc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -260,6 +291,10 @@ const id=u.id, target=b.id;
 const member=async server=>validId(server)&&(await q('select 1 from restcord.members where server=$1 and uid=$2',[server,id])).rowCount>0;
 const friend=async other=>validId(other)&&(await q('select 1 from restcord.friends where a=least($1::uuid,$2::uuid) and b=greatest($1::uuid,$2::uuid) and accepted',[id,other])).rowCount>0;
 if(a==='me')result={user:safeUser(u)};
+else if(a==='voiceIce'){
+ if(turnConfigured())await limit(c,'voice-ice:'+id,15,3600);
+ result=await voiceIce(id);
+}
 else if(a==='profile'){
  const who=target??id;
  if(!validId(who))throw fail(400,'Invalid profile.');

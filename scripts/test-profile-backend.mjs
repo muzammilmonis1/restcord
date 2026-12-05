@@ -1,6 +1,6 @@
 // Run: node --experimental-vm-modules --test scripts/test-profile-backend.mjs
 import { readFileSync } from 'node:fs';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash, createHmac, webcrypto } from 'node:crypto';
 import { Writable } from 'node:stream';
 import { ReadableStream } from 'node:stream/web';
 import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
@@ -29,7 +29,7 @@ class Response extends Writable {
  get body(){return JSON.parse(this.bytes)}
 }
 
-async function harness(){
+async function harness(settings={},fakeFetch=globalThis.fetch){
  let accountNames=new Map(users),handles=new Map(),links=new Map(),legacy=new Map([[alice,media]]),nicknames=new Map(),friends=new Set([pair(alice,bob)]);
  const objects=new Map(),reads=[],deferred=[],lookups=[];
  const profile=(id)=>({id,username:accountNames.get(id),has_avatar:links.has(id+'/avatar')||legacy.has(id),has_banner:links.has(id+'/banner'),presence:'online'});
@@ -107,7 +107,7 @@ async function harness(){
   async get(key,opts){assert.equal(opts.access,'private');reads.push(key);const data=objects.get(key);return data?{statusCode:200,blob:{size:data.length},headers:new Headers(),stream:new ReadableStream({start(c){c.enqueue(data);c.close()}})}:null},
   async del(key,opts){assert.equal(opts.token,env.BLOB_READ_WRITE_TOKEN);objects.delete(key)}
  };
- const context=createContext({Buffer,URL,crypto:webcrypto,console:{error(...args){if(process.env.RESTCORD_TEST_DEBUG)console.error(...args)}},process:{env:{...env,SMTP_USER:'test@example.invalid',SMTP_PASS:'fixture'}}});
+ const context=createContext({Buffer,URL,AbortSignal,fetch:fakeFetch,crypto:webcrypto,console:{error(...args){if(process.env.RESTCORD_TEST_DEBUG)console.error(...args)}},process:{env:{...env,SMTP_USER:'test@example.invalid',SMTP_PASS:'fixture',...settings}}});
  const exposed={
   'mysql2/promise':{default:{createPool:()=>raw}},nodemailer:{default:{createTransport:()=>({sendMail:async()=>{}})}},'web-push':{default:{}},
   '@vercel/functions':{waitUntil(p){deferred.push(p)}},'@vercel/blob':blob
@@ -183,4 +183,31 @@ test('contact nicknames persist privately, honor acceptance, and clear to defaul
  f.setFriend(true);
  assert.equal((await f.post(alice,'setNickname',{id:bob,nickname:' '})).body.nickname,null);
  assert.equal((await f.post(alice,'state')).body.friends[0].username,'bob');
+});
+
+test('TURN fallback issues authenticated, per-user, time-limited credentials only',async()=>{
+ const secret='a secure test secret long enough';
+ const h=await harness({RESTCORD_TURN_URLS:'turn:relay.example.invalid:3478?transport=udp,turns:relay.example.invalid:443?transport=tcp,https://not-a-turn.example.invalid',RESTCORD_TURN_SECRET:secret});
+ assert.equal((await h.post(null,'voiceIce')).statusCode,401);
+ const {body,statusCode,headers}=await h.post(alice,'voiceIce');
+ assert.equal(statusCode,200);assert.equal(headers['cache-control'],'no-store');
+ assert.equal(body.relay,true);assert.equal(body.expiresIn,14400);
+ const turn=body.iceServers.find(r=>r.credential);assert.equal(turn.urls.length,2);
+ const [expiry,id]=turn.username.split(':');
+ assert.equal(id,alice);assert.ok(+expiry>Date.now()/1000+14390);
+ assert.equal(turn.credential,createHmac('sha1',secret).update(turn.username).digest('base64'));
+ assert.ok(!JSON.stringify(body).includes(secret));
+ assert.notEqual((await h.post(bob,'voiceIce')).body.iceServers.find(r=>r.credential).username,turn.username);
+});
+test('Cloudflare TURN filters provider URLs and degrades gracefully if unavailable',async()=>{
+ const config={CLOUDFLARE_TURN_KEY_ID:'fixture-key-1234',CLOUDFLARE_TURN_KEY_TOKEN:'server-key'};
+ const good=await harness(config,async (url,opts)=>{
+  assert.equal(String(url),'https://rtc.live.cloudflare.com/v1/turn/keys/fixture-key-1234/credentials/generate-ice-servers');
+  assert.equal(opts.headers.Authorization,'Bearer server-key');assert.deepEqual(JSON.parse(opts.body),{ttl:14400,customIdentifier:alice});
+  return {ok:true,json:async()=>({iceServers:[{urls:['turns:turn.cloudflare.com:443?transport=tcp','turn:bad.example.invalid:80'],username:'short-lived',credential:'password'}]})};
+ });
+ assert.deepEqual((await good.post(alice,'voiceIce')).body.iceServers[1].urls,['turns:turn.cloudflare.com:443?transport=tcp']);
+ const bad=await harness(config,async()=>({ok:false,status:403}));
+ assert.equal((await bad.post(alice,'voiceIce')).body.relay,false);
+ assert.equal((await (await harness()).post(alice,'voiceIce')).body.relay,false);
 });
