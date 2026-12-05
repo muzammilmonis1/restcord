@@ -577,6 +577,7 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .orbit-loading .sk-composer{margin:12px 18px 16px}
  .orbit-settings .settings-dialog .settings-pane input[type=file]{height:auto;min-height:49px;padding:6px 8px}
  .orbit-app~.toast,body:has(.orbit-app[data-theme=night]) .toast{background:#14223e;border-color:#375787;color:#eef5ff}
+.call-panel .mic-state{margin:8px 0 0;text-align:center;color:#b4c9ec;font-size:12px}.call-panel .mic-state[hidden]{display:none}.call-panel button[aria-pressed=true]{outline:1px solid #7096cc}
 </style></head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
 <script>
@@ -992,14 +993,19 @@ function showGroupCall(c){
  let panel=document.getElementById('group-voice-panel');
  if(!panel){
   panel=document.createElement('section');panel.id='group-voice-panel';panel.className='call-panel';panel.setAttribute('aria-label','Group voice call');document.body.append(panel);
-  panel.innerHTML='<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" data-gv="mute">Mute</button><button type="button" class="end" data-gv="leave">Leave</button><button type="button" class="end" data-gv="end">End for everyone</button></div><div class="group-audio"></div>';
-  panel.querySelector('[data-gv=mute]').onclick=e=>{const track=c.stream.getAudioTracks()[0];track.enabled=!track.enabled;e.currentTarget.textContent=track.enabled?'Mute':'Unmute'};
+  panel.innerHTML='<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" data-gv="mute">Mute</button><button type="button" class="end" data-gv="leave">Leave</button><button type="button" class="end" data-gv="end">End for everyone</button></div><p class="mic-state" data-gv="mic-status"></p><div class="group-audio"></div>';
+  panel.querySelector('[data-gv=mute]').onclick=()=>toggleCallMic(c);
   panel.querySelector('[data-gv=leave]').onclick=()=>leaveGroupCall();
   panel.querySelector('[data-gv=end]').onclick=()=>leaveGroupCall('end');
  }
  panel.querySelector('h3').textContent=c.name;
  panel.querySelector('[role=status]').textContent=c.warning||('In call: '+c.people.map(p=>p.username).join(', '));
  panel.querySelector('[data-gv=end]').hidden=c.host!==user?.id;
+ const mute=panel.querySelector('[data-gv=mute]');
+ mute.textContent=c.muted?'Unmute':'Mute';
+ mute.setAttribute('aria-pressed',String(c.muted));
+ mute.disabled=Boolean(c.micBusy);
+ const mic=panel.querySelector('[data-gv=mic-status]');mic.textContent=micStatus(c);mic.hidden=!mic.textContent;
  const tiles=panel.querySelector('.call-tiles'), roster=c.people.map(p=>[p.uid,p.username]);
  const key=JSON.stringify(roster);
  if(tiles.dataset.roster!==key){tiles.dataset.roster=key;tiles.replaceChildren(...roster.map(([id,name])=>{
@@ -1013,11 +1019,11 @@ function groupPeer(c,p){
  dropGroupPeer(c,p.uid);
  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),link={pc,lease:p.lease,ice:[]};
  c.peers.set(p.uid,link);
- c.stream.getAudioTracks().forEach(t=>pc.addTrack(t,c.stream));
+
  pc.onicecandidate=e=>{if(e.candidate&&groupCall===c&&c.peers.get(p.uid)===link)relay(c,p,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{})};
  pc.ontrack=e=>{if(groupCall!==c||e.track.kind!=='audio')return;if(!link.audio){link.audio=document.createElement('audio');link.audio.controls=true;link.audio.autoplay=true;link.audio.setAttribute('aria-label',p.username);document.querySelector('.group-audio')?.append(link.audio)}link.audio.srcObject=e.streams[0]||new MediaStream([e.track]);link.audio.play().catch(()=>{})};
  pc.onconnectionstatechange=()=>{if(groupCall===c&&pc.connectionState==='failed'){c.warning='Could not connect to '+p.username+' on this network.';showGroupCall(c)}};
- if(user.id<p.uid)(async()=>{await pc.setLocalDescription(await pc.createOffer());await relay(c,p,'offer',{sdp:pc.localDescription.toJSON()})})().catch(()=>{});
+ if(user.id<p.uid)(async()=>{await configureVoiceSender(c,link,true);await pc.setLocalDescription(await pc.createOffer());await relay(c,p,'offer',{sdp:pc.localDescription.toJSON()})})().catch(()=>{});
  return link;
 }
 async function syncGroupCall(c,j){
@@ -1029,13 +1035,13 @@ async function syncGroupCall(c,j){
  for(const p of people.values())groupPeer(c,p);
  for(const m of j.signals){
   c.cursor=m.id;const p=people.get(m.src);if(!p)continue;
-  const {pc,ice}=groupPeer(c,p);
+  const link=groupPeer(c,p),{pc,ice}=link;
   try{
    if(m.kind==='ice'){if(pc.remoteDescription)await pc.addIceCandidate(m.payload.candidate);else ice.push(m.payload.candidate)}
    else{
     if(m.kind==='offer'&&user.id<p.uid)continue;
     await pc.setRemoteDescription(m.payload.sdp);
-    if(m.kind==='offer'){await pc.setLocalDescription(await pc.createAnswer());await relay(c,p,'answer',{sdp:pc.localDescription.toJSON()})}
+    if(m.kind==='offer'){await configureVoiceSender(c,link,false);await pc.setLocalDescription(await pc.createAnswer());await relay(c,p,'answer',{sdp:pc.localDescription.toJSON()})}
     for(const candidate of ice.splice(0))await pc.addIceCandidate(candidate).catch(()=>{});
    }
   }catch{}
@@ -1045,20 +1051,19 @@ async function joinGroupCall(){
  if(groupCall){if(groupCall.id===serverId){showGroupCall(groupCall);return}throw Error('Leave your current group call first.')}
  if(openingGroupCall)return;
  if(call||recording)throw Error('Finish your call or recording first.');
- const g=selectedServer();if(!g||!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('Group calling is unavailable here.');
+ const g=selectedServer();if(!g||!window.RTCPeerConnection)throw Error('Group calling is unavailable here.');
  openingGroupCall=true;let c;
  try{
-  const stream=await grabMic();
-  if(!user||g.id!==serverId||call||recording){stream.getTracks().forEach(t=>t.stop());return}
-  c={id:g.id,name:g.name,lease:crypto.randomUUID(),stream,call:null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
+  c={id:g.id,name:g.name,lease:crypto.randomUUID(),stream:null,muted:true,call:null,host:null,people:[],peers:new Map(),cursor:'0',busy:false};groupCall=c;
   await syncGroupCall(c,await gv(c,'join'));
+  if(groupCall===c)enableCallMic(c);
   if(groupCall===c)c.timer=setInterval(async()=>{if(c.busy)return;c.busy=true;try{await syncGroupCall(c,await gv(c,'poll',{cursor:c.cursor}))}catch{if(groupCall===c){c.warning='Reconnecting…';showGroupCall(c)}}finally{c.busy=false}},1800);
  }catch(e){if(c&&groupCall===c)await leaveGroupCall('leave',false);throw e}finally{openingGroupCall=false}
 }
 async function leaveGroupCall(op='leave',tell=true){
  const c=groupCall;if(!c)return;
  groupCall=null;clearInterval(c.timer);for(const id of c.peers.keys())dropGroupPeer(c,id);
- c.stream.getTracks().forEach(t=>t.stop());document.getElementById('group-voice-panel')?.remove();placeCallPanels();
+ releaseMic(c);document.getElementById('group-voice-panel')?.remove();placeCallPanels();
  if(tell&&c.call)await gv(c,op).catch(e=>notify(e.message));refreshGroupCall();
 }
 
@@ -1072,8 +1077,8 @@ function callPanel(c){
  const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');
  const status=c.incoming?'Incoming voice call':c.paused?(c.host?'Call paused':'You left the call'):c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
  p.innerHTML='<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true"><div class="call-tile">'+av(c.name,'big',c.peer)+'<span>'+esc(c.name)+'</span></div><div class="call-tile">'+av(user.username,'big',user.id)+'<span>You</span></div></div><audio id="remote-audio" autoplay controls '+(c.incoming||c.paused?'hidden':'')+'></audio><div class="call-actions">'+
- (c.incoming?'<button class="accept" id="accept-call">Join</button><button class="end" id="hang-call">Decline</button>':(c.paused?'<button class="accept" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button id="mute-call">'+(c.muted?'Unmute':'Mute')+'</button><button id="pause-call">'+(c.host?'Pause':'Leave')+'</button>')+
- (c.host?'<button class="end" id="hang-call">End call</button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div>';
+ (c.incoming?'<button class="accept" id="accept-call">Join</button><button class="end" id="hang-call">Decline</button>':(c.paused?'<button class="accept" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button id="mute-call" aria-pressed="'+String(c.muted)+'"'+(c.micBusy?' disabled':'')+'>'+(c.muted?'Unmute':'Mute')+'</button><button id="pause-call">'+(c.host?'Pause':'Leave')+'</button>')+
+ (c.host?'<button class="end" id="hang-call">End call</button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused?' hidden':'')+'>'+micStatus(c)+'</p>';
  document.body.append(p);placeCallPanels();
  const el=p.querySelector('audio');el.muted=c.paused;if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{})}
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
@@ -1081,7 +1086,7 @@ function callPanel(c){
  if(hang)hang.onclick=()=>endCall(c.incoming?'decline':'end');
  if(accept)accept.onclick=()=>acceptCall(c);
  if(pause)pause.onclick=()=>pauseCall(c,!c.paused).catch(e=>notify(e.message));
- if(mute)mute.onclick=()=>{c.muted=!c.muted;const track=c.stream?.getAudioTracks()[0];if(track)track.enabled=!c.muted;mute.textContent=c.muted?'Unmute':'Mute'};
+ if(mute)mute.onclick=()=>toggleCallMic(c);
  if(noise)noise.onchange=async()=>{const on=noise.checked;try{if(c.stream)await c.stream.getAudioTracks()[0]?.applyConstraints({noiseSuppression:on});setPrefs({...preferences,noise:on})}catch{noise.checked=!on;notify('Noise reduction cannot be changed in this browser.')}};
 }
 const callStatus=t=>{const el=document.getElementById('call-status');if(el)el.textContent=t};
@@ -1090,27 +1095,71 @@ function ring(c){try{const audio=new (window.AudioContext||window.webkitAudioCon
 function stopRing(c){clearInterval(c.ringTimer);c.ring?.close().catch(()=>{})}
 const grabMic=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:preferences.noise!==false},video:false});
 const releaseMic=c=>{c.stream?.getTracks().forEach(t=>t.stop());c.stream=null};
+// Always negotiate an audio lane, even if this side has no microphone.
+async function configureVoiceSender(c,link,offerer){
+ const pc=link.pc;
+ const audio=offerer?pc.addTransceiver('audio',{direction:'sendrecv'}):pc.getTransceivers().find(t=>!t.stopped&&t.receiver.track.kind==='audio');
+ if(!audio)throw Error('This call has no audio channel.');
+ if(!offerer)audio.direction='sendrecv';
+ link.sender=audio.sender;
+ const track=c.stream?.getAudioTracks().find(t=>t.readyState==='live');
+ if(track&&!c.paused)await link.sender.replaceTrack(track);
+}
+const micStatus=c=>c.micBusy?'Checking microphone…':c.micMissing?'Mic unavailable · listen-only':c.muted?'Mic muted':'';
+const activeVoice=c=>((call===c&&!c.failed&&!c.incoming&&!c.paused)||groupCall===c);
+function updateMicUI(c){
+ if(!activeVoice(c))return;
+ const button=groupCall===c?document.querySelector('[data-gv=mute]'):document.getElementById('mute-call');
+ const status=groupCall===c?document.querySelector('[data-gv=mic-status]'):document.getElementById('call-mic-status');
+ if(button){button.textContent=c.muted?'Unmute':'Mute';button.disabled=Boolean(c.micBusy);button.setAttribute('aria-pressed',String(c.muted))}
+ if(status){status.textContent=micStatus(c);status.hidden=!status.textContent}
+}
+async function enableCallMic(c){
+ if(!activeVoice(c)||c.micBusy)return;
+ c.micBusy=true;updateMicUI(c);let stream;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('No microphone input');
+  stream=await grabMic();const track=stream.getAudioTracks().find(t=>t.readyState==='live');
+  if(!track)throw Error('No microphone track');
+  if(!activeVoice(c)){stream.getTracks().forEach(t=>t.stop());return}
+  // Commit a live mic only after negotiating senders, without restarting the call.
+  track.enabled=false;c.stream=stream;
+  const senders=c.peers?[...c.peers.values()].map(p=>p.sender).filter(Boolean):[c.sender].filter(Boolean);
+  await Promise.all(senders.map(sender=>sender.replaceTrack(track)));
+  if(!activeVoice(c)){stream.getTracks().forEach(t=>t.stop());if(c.stream===stream)c.stream=null;return}
+  track.enabled=true;c.muted=false;c.micMissing=false;
+  track.addEventListener('ended',()=>{if(c.stream!==stream)return;releaseMic(c);c.muted=true;c.micMissing=true;updateMicUI(c)},{once:true});
+ }catch{
+  stream?.getTracks().forEach(t=>t.stop());if(c.stream===stream)c.stream=null;
+  if(activeVoice(c)){c.micMissing=true;c.muted=true}
+ }finally{c.micBusy=false;updateMicUI(c)}
+}
+function toggleCallMic(c){
+ if(!activeVoice(c)||c.micBusy)return;
+ const track=c.stream?.getAudioTracks().find(t=>t.readyState==='live');
+ if(!track){enableCallMic(c);return}
+ c.muted=!c.muted;track.enabled=!c.muted;updateMicUI(c);
+}
 async function rtc(c){
- if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('This browser does not support secure calls.');
- const stream=await grabMic();if(call!==c){stream.getTracks().forEach(t=>t.stop());throw Error('Call ended.')}
- c.stream=stream;const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});c.pc=pc;c.sender=pc.addTrack(stream.getAudioTracks()[0],stream);
+ if(!window.RTCPeerConnection)throw Error('This browser does not support secure calls.');
+ const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});c.pc=pc;
  pc.onicecandidate=e=>{if(!e.candidate||call!==c)return;const candidate=e.candidate.toJSON();if(!c.sentDescription)c.outIce.push(candidate);else signal(c,'ice',{candidate}).catch(()=>{})};
  pc.ontrack=e=>{if(call!==c||e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>callStatus('Connected · press play for audio'))}};
  pc.onconnectionstatechange=()=>{if(call!==c)return;if(pc.connectionState==='connected'){clearTimeout(c.timeout);clearTimeout(c.disconnect);stopRing(c);callPanel(c)}else if(pc.connectionState==='disconnected'){if(!c.paused)callStatus('Reconnecting…');clearTimeout(c.disconnect);c.disconnect=setTimeout(()=>{if(call===c&&pc.connectionState==='disconnected')callStatus('Connection lost · close and call again')},15000)}else if(pc.connectionState==='failed'){releaseMic(c);c.failed=true;callPanel(c);callStatus('Connection failed · a relay may be required');notify('Call connection failed. Try again from a different network.')}};
  return pc;
 }
 async function flushIce(c){c.sentDescription=true;for(const candidate of c.outIce.splice(0))signal(c,'ice',{candidate}).catch(()=>{});for(const candidate of c.inIce.splice(0))try{await c.pc.addIceCandidate(candidate)}catch{}}
-function newCall(peer,name,id,incoming){return {peer,name,id,incoming,host:!incoming,pc:null,stream:null,remote:null,inIce:[],outIce:[],sentDescription:false}}
+function newCall(peer,name,id,incoming){return {peer,name,id,incoming,host:!incoming,pc:null,stream:null,remote:null,muted:true,inIce:[],outIce:[],sentDescription:false}}
 async function startCall(peer,name){
  if(call||groupCall||openingGroupCall)throw Error('Leave your current call first.');if(recording)throw Error('Finish the voice note before calling.');
  const c=newCall(peer,name,crypto.randomUUID(),false);call=c;callPanel(c);
- try{const pc=await rtc(c);await pc.setLocalDescription(await pc.createOffer());await signal(c,'offer',{sdp:pc.localDescription.toJSON()});await flushIce(c);callStatus('Ringing…');c.timeout=setTimeout(()=>{if(call===c&&!c.answered){notify('No answer.');endCall('end')}},40000)}
+ try{const pc=await rtc(c);await configureVoiceSender(c,c,true);await pc.setLocalDescription(await pc.createOffer());await signal(c,'offer',{sdp:pc.localDescription.toJSON()});await flushIce(c);callStatus('Ringing…');c.timeout=setTimeout(()=>{if(call===c&&!c.answered){notify('No answer.');endCall('end')}},40000);enableCallMic(c)}
  catch(e){if(call===c)await endCall('end');throw e}
 }
 async function acceptCall(c){
  if(call!==c||!c.incoming||c.accepting)return;if(recording){notify('Finish recording before joining.');return}
  c.accepting=true;stopRing(c);clearTimeout(c.timeout);
- try{const pc=await rtc(c);await pc.setRemoteDescription(c.offer);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;callPanel(c);await flushIce(c)}
+ try{const pc=await rtc(c);await pc.setRemoteDescription(c.offer);await configureVoiceSender(c,c,false);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;callPanel(c);await flushIce(c);enableCallMic(c)}
  catch(e){notify(e.message);await endCall('decline')}
 }
 async function pauseCall(c,paused){
@@ -1121,9 +1170,10 @@ async function pauseCall(c,paused){
   if(paused){await c.sender.replaceTrack(null);releaseMic(c);c.paused=true;callPanel(c);await signal(c,c.host?'hold':'leave')}
   else{
    if(c.pc.connectionState==='failed')throw Error('Connection lost. Start a new call.');
-   const stream=await grabMic();if(call!==c){stream.getTracks().forEach(t=>t.stop());return}
-   try{const track=stream.getAudioTracks()[0];track.enabled=!c.muted;await c.sender.replaceTrack(track);await signal(c,c.host?'resume':'join');c.stream=stream;c.paused=false;callPanel(c)}
-   catch(e){stream.getTracks().forEach(t=>t.stop());await c.sender.replaceTrack(null).catch(()=>{});throw e}
+   const reopen=!c.muted;
+   await signal(c,c.host?'resume':'join');if(call!==c)return;
+   c.muted=true;c.paused=false;callPanel(c);
+   if(reopen)enableCallMic(c);
   }
  }finally{c.updating=false}
 }
