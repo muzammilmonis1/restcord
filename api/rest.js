@@ -22,10 +22,14 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS rc_avatars(uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, mime VARCHAR(80) NOT NULL, content MEDIUMBLOB NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 "CREATE TABLE IF NOT EXISTS rc_calls(id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, initiator CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, guest CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, expires DATETIME(3) NOT NULL, INDEX(expires)) ENGINE=InnoDB",
 
+"CREATE TABLE IF NOT EXISTS rc_groups(server CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, channel CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE, FOREIGN KEY(server) REFERENCES servers(id) ON DELETE CASCADE, FOREIGN KEY(channel) REFERENCES channels(id) ON DELETE CASCADE) ENGINE=InnoDB",
+"CREATE TABLE IF NOT EXISTS rc_group_voice(gid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, host CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, call_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE, FOREIGN KEY(gid) REFERENCES rc_groups(server) ON DELETE CASCADE) ENGINE=InnoDB",
+"CREATE TABLE IF NOT EXISTS rc_group_voice_people(call_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, uid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, lease CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, touched DATETIME(3) NOT NULL, PRIMARY KEY(call_id,uid), FOREIGN KEY(call_id) REFERENCES rc_group_voice(call_id) ON DELETE CASCADE, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB",
+"CREATE TABLE IF NOT EXISTS rc_group_voice_signals(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, call_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, src CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, src_lease CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, dest CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, dest_lease CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, kind VARCHAR(10) NOT NULL, payload TEXT NOT NULL, created DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX(call_id,dest,id), FOREIGN KEY(call_id) REFERENCES rc_group_voice(call_id) ON DELETE CASCADE) ENGINE=InnoDB",
 "CREATE TABLE IF NOT EXISTS limits(rate_key VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,count INT NOT NULL,until_at DATETIME(3) NOT NULL,INDEX(until_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
 ];
 function adapter(raw){return {async query(sql,values=[]){const args=[];const text=sql.replace(/restcord\./g,'').replace(/::uuid/g,'').replace(/\$(\d+)/g,(_,n)=>{args.push(values[Number(n)-1]);return '?'});const [rows]=await raw.query(text,args);return Array.isArray(rows)?{rows,rowCount:rows.length}:{rows:[],rowCount:rows.affectedRows,insertId:String(rows.insertId)}},async connect(){const conn=await raw.getConnection();return {...adapter(conn),release:()=>conn.release()}}}}
-async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=4")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(4)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
+async function db(){const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,DB_SSL_CA,DB_SSL_MODE,AUTH_SECRET}=process.env;if(!DB_HOST||!DB_NAME||!DB_USER||!DB_PASSWORD||!AUTH_SECRET||AUTH_SECRET.length<32)throw fail(503,'RestCord database or authentication secret is not configured yet.');if(!pool){const raw=mysql.createPool({host:DB_HOST,port:Number(DB_PORT||3306),database:DB_NAME,user:DB_USER,password:DB_PASSWORD,charset:'utf8mb4_unicode_ci',timezone:'Z',connectionLimit:3,connectTimeout:8000,queueLimit:20,supportBigNumbers:true,bigNumberStrings:true,ssl:DB_SSL==='disabled'?undefined:{minVersion:'TLSv1.2',rejectUnauthorized:DB_SSL_MODE!=='required'||Boolean(DB_SSL_CA),...(DB_SSL_CA?{ca:DB_SSL_CA.replace(/\\n/g,'\n')}:{})}});raw.on('connection',conn=>{conn.query("SET time_zone = '+00:00'")});pool=adapter(raw)}if(!init)init=(async()=>{const c=await pool.connect();try{await c.query("SET time_zone = '+00:00'");let current=false;try{current=(await c.query("SELECT version FROM rc_schema_version WHERE version=6")).rowCount>0}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e}if(!current){for(const statement of schema)await c.query(statement);await c.query("CREATE TABLE IF NOT EXISTS rc_schema_version(version INT PRIMARY KEY) ENGINE=InnoDB");await c.query("INSERT IGNORE INTO rc_schema_version(version) VALUES(6)")}}finally{c.release()}})().catch(e=>{init=null;throw e});await init;return pool}
 const uid=()=>crypto.randomUUID(), validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const emailOf=s=>String(s||'').trim().toLowerCase(), nameOf=s=>String(s||'').trim().toLowerCase();
 const otpHash=(email,code)=>createHmac('sha256',process.env.AUTH_SECRET).update(email+':'+code).digest('hex');
@@ -184,7 +188,7 @@ result={ok:true};
 }
 else if(a==='logout'){await q('delete from restcord.sessions where token=$1',[hash(token)]);res.setHeader('Set-Cookie',cookie('',0));result={ok:true}}
 else if(a==='state'||a==='bootstrap'){
-const [f,s]=await Promise.all([q('select u.id,u.username,f.accepted,f.requester,exists(select 1 from rc_avatars avatar where avatar.uid=u.id) as has_avatar from friends f join users u on u.id=case when f.a=$1 then f.b else f.a end where f.a=$1 or f.b=$1 order by u.username',[id]),q('select s.id,s.name,s.owner,case when s.owner=$1 then s.invite else null end as invite,ch.id as channel_id,ch.name as channel_name from servers s join members m on m.server=s.id left join channels ch on ch.server=s.id where m.uid=$1 order by s.name,ch.name',[id])]);const servers=new Map();for(const row of s.rows){if(!servers.has(row.id))servers.set(row.id,{id:row.id,name:row.name,owner:row.owner,invite:row.invite,channels:[]});if(row.channel_id)servers.get(row.id).channels.push({id:row.channel_id,name:row.channel_name})}result={friends:f.rows.map(x=>({...x,accepted:Boolean(x.accepted)})),servers:[...servers.values()]};if(a==='bootstrap')result.user=safeUser(u);
+const [f,s]=await Promise.all([q('select u.id,u.username,f.accepted,f.requester,exists(select 1 from rc_avatars avatar where avatar.uid=u.id) as has_avatar from friends f join users u on u.id=case when f.a=$1 then f.b else f.a end where f.a=$1 or f.b=$1 order by u.username',[id]),q('select s.id,s.name,s.owner,null as invite,g.channel as channel_id,s.name as channel_name from rc_groups g join servers s on s.id=g.server join members m on m.server=s.id where m.uid=$1 order by s.name',[id])]);const servers=new Map();for(const row of s.rows){if(!servers.has(row.id))servers.set(row.id,{id:row.id,name:row.name,owner:row.owner,invite:row.invite,channels:[]});if(row.channel_id)servers.get(row.id).channels.push({id:row.channel_id,name:row.channel_name})}result={friends:f.rows.map(x=>({...x,accepted:Boolean(x.accepted)})),servers:[...servers.values()]};if(a==='bootstrap')result.user=safeUser(u);
 }else if(a==='addFriend'){
 await limit(c,'friend:'+id,30,3600);
 const other=(await q('select id from restcord.users where username=$1 and verified',[nameOf(b.username)])).rows[0];if(!other||other.id===id)throw fail(404,'Could not find that username.');
@@ -192,16 +196,83 @@ await q('insert into restcord.friends(a,b,requester) values(least($1::uuid,$2::u
 }else if(a==='acceptFriend'||a==='removeFriend'){
 if(!validId(target))throw fail(400,'Invalid user.');
 const r=a==='acceptFriend'?await q('update restcord.friends set accepted=true where a=least($1::uuid,$2::uuid) and b=greatest($1::uuid,$2::uuid) and requester=$2',[id,target]):await q('delete from restcord.friends where a=least($1::uuid,$2::uuid) and b=greatest($1::uuid,$2::uuid)',[id,target]);result={ok:r.rowCount>0};
-}else if(a==='createServer'){
-await limit(c,'server:'+id,10,3600);
-const name=String(b.name||'').trim();if(!name||name.length>60)throw fail(400,'Enter a server name (1–60 characters).');
-result=await tx(c,async t=>{const sid=uid(),invite=randomBytes(9).toString('base64url');await t.query('insert into restcord.servers values($1,$2,$3,$4)',[sid,name,id,invite]);await t.query('insert into restcord.members values($1,$2)',[sid,id]);await t.query('insert into restcord.channels values($1,$2,$3)',[uid(),sid,'general']);return {id:sid,invite}});
-}else if(a==='joinServer'){
-await limit(c,'join:'+id,30,3600);const r=(await q('select id from restcord.servers where invite=$1',[String(b.invite||'').trim()])).rows[0];if(!r)throw fail(404,'Invalid invite code.');await q('insert into restcord.members values($1,$2) ON DUPLICATE KEY UPDATE uid=uid',[r.id,id]);result={id:r.id};
-}else if(a==='createChannel'){
-const name=String(b.name||'').trim().toLowerCase();if(!validId(b.server)||!/^[a-z0-9-]{1,40}$/.test(name))throw fail(400,'Use lowercase letters, numbers or hyphens.');const channelId=uid();const r=await q('insert into restcord.channels(id,server,name) select $1,id,$2 from restcord.servers where id=$3 and owner=$4',[channelId,name,b.server,id]);if(!r.rowCount)throw fail(403,'Only the server owner can create channels.');result={id:channelId};
+}else if(a==='createGroup'||a==='groupAdd'){
+ const create=a==='createGroup',name=String(b.name||'').trim();
+ if(create&&(!name||name.length>60))throw fail(400,'Enter a group name (1–60 characters).');
+ if(!create&&!validId(target))throw fail(400,'Invalid group.');
+ if(!Array.isArray(b.people)||b.people.length>24||b.people.some(x=>!validId(x)))throw fail(400,'Choose up to 24 accepted friends.');
+ const people=[...new Set(b.people.map(x=>x.toLowerCase()))].filter(x=>x!==id);
+ if(!create&&!people.length)throw fail(400,'Choose at least one friend.');
+ await limit(c,'group:'+id,20,3600);
+ result=await tx(c,async t=>{
+   const sid=create?uid():target;
+   if(create){
+     const channel=uid(),invite=randomBytes(9).toString('base64url');
+     await t.query('insert into servers values($1,$2,$3,$4)',[sid,name,id,invite]);
+     await t.query('insert into channels values($1,$2,$3)',[channel,sid,'group-chat']);
+     await t.query('insert into rc_groups values($1,$2)',[sid,channel]);
+     await t.query('insert into members values($1,$2)',[sid,id]);
+   }else{
+     const row=(await t.query('select s.owner from rc_groups g join servers s on s.id=g.server where s.id=$1 for update',[sid])).rows[0];
+     if(row?.owner!==id)throw fail(403,'Only the group creator can add people.');
+   }
+   let count=Number((await t.query('select count(*) as n from members where server=$1',[sid])).rows[0].n);
+   for(const person of people){
+     if((await t.query('select 1 from members where server=$1 and uid=$2',[sid,person])).rowCount)continue;
+     const ok=(await t.query('select 1 from friends where a=least($1,$2) and b=greatest($1,$2) and accepted',[id,person])).rowCount;
+     if(!ok)throw fail(403,'You can only add accepted friends.');
+     if(++count>25)throw fail(400,'A group supports up to 25 people.');
+     await t.query('insert into members values($1,$2)',[sid,person]);
+   }
+   return {id:sid};
+ });
+}else if(a==='groupVoice'){
+ if(!validId(target)||!await member(target))throw fail(403,'Not a group member.');
+ const op=b.op,lease=b.lease;
+ if(!['status','join','poll','leave','end','signal'].includes(op)||(op!=='status'&&!validId(lease)))throw fail(400,'Invalid group call action.');
+ if(op==='status'){
+   const r=(await q("select v.call_id,count(p.uid) as participants from rc_group_voice v join rc_group_voice_people p on p.call_id=v.call_id and p.touched>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 75 SECOND) where v.gid=$1 group by v.call_id",[target])).rows[0];
+   result={call:r?.call_id||null,count:Number(r?.participants||0)};
+ }else{
+ if(op==='join'||op==='signal')await limit(c,'group-voice:'+op+':'+id,op==='join'?40:200,60);
+ result=await tx(c,async t=>{
+   const group=(await t.query('select g.server from rc_groups g join members m on m.server=g.server and m.uid=$2 where g.server=$1 for update',[target,id])).rows[0];
+   if(!group)throw fail(403,'Not a group member.');
+   let v=(await t.query('select call_id,host from rc_group_voice where gid=$1',[target])).rows[0];
+   const active=v?(await t.query("select uid,lease from rc_group_voice_people where call_id=$1 and touched>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 75 SECOND)",[v.call_id])).rows:[];
+   if(v&&!active.length&&op==='join'){await t.query('delete from rc_group_voice where gid=$1',[target]);v=null}
+   if(op==='join'){
+     if(!v){v={call_id:uid(),host:id};await t.query('insert into rc_group_voice values($1,$2,$3)',[target,id,v.call_id]);}
+     if(active.some(x=>x.uid===id&&x.lease!==lease))throw fail(409,'This account already joined from another tab.');
+     if(active.length>=6&&!active.some(x=>x.uid===id))throw fail(409,'This call is full (6 people).');
+     await t.query('insert into rc_group_voice_people values($1,$2,$3,UTC_TIMESTAMP(3)) on duplicate key update lease=values(lease),touched=values(touched)',[v.call_id,id,lease]);
+   }else if(!v||v.call_id!==b.call||!active.some(x=>x.uid===id&&x.lease===lease)){return {closed:true}}
+   if(op==='end'){
+     if(v.host!==id)throw fail(403,'Only the person who started the call can end it.');
+     await t.query('delete from rc_group_voice where gid=$1',[target]);return {closed:true};
+   }
+   if(op==='leave'){
+     await t.query('delete from rc_group_voice_people where call_id=$1 and uid=$2 and lease=$3',[v.call_id,id,lease]);return {closed:true};
+   }
+   if(op==='signal'){
+     const {to,toLease,kind,payload}=b;
+     const peer=active.find(x=>x.uid===to&&x.lease===toLease);
+     if(!peer||to===id||!['offer','answer','ice'].includes(kind)||JSON.stringify(payload||{}).length>14000)return {ok:false};
+     if(kind==='ice'&&(typeof payload?.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid call candidate.');
+     if(kind!=='ice'&&(payload?.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0')||/^m=video /m.test(payload.sdp.sdp)))throw fail(400,'Invalid audio-only call description.');
+     await t.query('insert into rc_group_voice_signals(call_id,src,src_lease,dest,dest_lease,kind,payload) values($1,$2,$3,$4,$5,$6,$7)',[v.call_id,id,lease,to,toLease,kind,JSON.stringify(payload)]);return {ok:true};
+   }
+   if(op==='poll')await t.query('update rc_group_voice_people set touched=UTC_TIMESTAMP(3) where call_id=$1 and uid=$2 and lease=$3',[v.call_id,id,lease]);
+   if(op==='join')await t.query("delete from rc_group_voice_signals where call_id=$1 and created<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 75 SECOND)",[v.call_id]);
+   const cursor=/^\d{1,20}$/.test(String(b.cursor))?String(b.cursor):'0';
+   const [people,sg]=await Promise.all([
+     t.query("select p.uid,p.lease,u.username from rc_group_voice_people p join users u on u.id=p.uid where p.call_id=$1 and p.touched>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 75 SECOND)",[v.call_id]),
+     t.query('select s.id,s.src,s.kind,s.payload from rc_group_voice_signals s join rc_group_voice_people p on p.call_id=s.call_id and p.uid=s.src and p.lease=s.src_lease where s.call_id=$1 and s.dest=$2 and s.dest_lease=$3 and s.id>$4 order by s.id asc limit 100',[v.call_id,id,lease,cursor])
+   ]);return {call:v.call_id,host:v.host,people:people.rows,signals:sg.rows.map(m=>({...m,payload:JSON.parse(m.payload)}))};
+ });
+ }
 }else if(a==='members'){
-if(!await member(target))throw fail(403,'Not a member of this server.');result={members:(await q('select u.id,u.username from restcord.members m join restcord.users u on u.id=m.uid where m.server=$1 order by u.username',[target])).rows};
+if(!await member(target))throw fail(403,'Not a member of this group.');result={members:(await q('select u.id,u.username from restcord.members m join restcord.users u on u.id=m.uid where m.server=$1 order by u.username',[target])).rows};
 }else if(a==='messages'||a==='send'){
 if(!validId(target)||!['dm','channel'].includes(b.kind))throw fail(400,'Invalid conversation.');
 if(!u.allowed)throw fail(403,b.kind==='dm'?'You can only message accepted friends.':'Channel access denied.');
@@ -212,8 +283,8 @@ if(a==='send'){
  if(file)await limit(c,'media:'+id,30,3600);
  const save=(t)=>t.query('insert into restcord.messages(sender,recipient,channel,body) values($1,$2,$3,$4)',[id,b.kind==='dm'?target:null,b.kind==='channel'?target:null,body]);
  if(file)await tx(c,async t=>{const saved=await save(t);await t.query('insert into rc_media values($1,$2,$3,$4)',[saved.insertId,file.mime,file.name,file.bytes])});else await save(c);
- if(b.kind==='dm')defer(sendPush(c,'where p.uid=$1',[target],{title:'RestCord · '+u.username,body:'New direct message',dm:id,tag:'dm-'+id}));else defer(sendPush(c,'join members mm on mm.uid=p.uid join channels ch on ch.server=mm.server where ch.id=$1 and p.uid<>$2',[target,id],{title:'RestCord · '+u.username,body:'New channel message',channel:target,tag:'channel-'+target}));result={ok:true}}
-else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const after=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0';const [r,sg]=await Promise.all([q('select m.id,m.sender,u.username,m.body,m.created,a.mime AS media_mime,a.filename AS media_name from messages m join users u on u.id=m.sender left join rc_media a on a.message_id=m.id where ('+sql+') and m.id>$3 order by m.id '+(after==='0'?'desc':'asc')+' limit 100',[id,target,after]),b.sync?signals(c,id,b.cursor):[]]);result={messages:after==='0'?r.rows.reverse():r.rows,signals:sg}}
+ if(b.kind==='dm')defer(sendPush(c,'where p.uid=$1',[target],{title:'RestCord · '+u.username,body:'New direct message',dm:id,tag:'dm-'+id}));else defer(sendPush(c,'join members mm on mm.uid=p.uid join channels ch on ch.server=mm.server where ch.id=$1 and p.uid<>$2',[target,id],{title:'RestCord · '+u.username,body:'New group message',channel:target,tag:'channel-'+target}));result={ok:true}}
+else{const sql=b.kind==='dm'?'(m.sender=$1 and m.recipient=$2) or (m.sender=$2 and m.recipient=$1)':'m.channel=$2 and $1::uuid is not null';const after=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0';const before=/^[1-9]\d{0,19}$/.test(String(b.before))?String(b.before):null;const descending=before||after==='0';const [r,sg]=await Promise.all([q('select m.id,m.sender,u.username,m.body,m.created,a.mime AS media_mime,a.filename AS media_name from messages m join users u on u.id=m.sender left join rc_media a on a.message_id=m.id where ('+sql+') and m.id'+(before?'<':'>')+'$3 order by m.id '+(descending?'desc':'asc')+' limit '+(descending?'26':'100'),[id,target,before||after]),b.sync?signals(c,id,b.cursor):[]]);result={messages:descending?r.rows.slice(0,25).reverse():r.rows,hasOlder:descending?r.rows.length>25:undefined,signals:sg}}
 }else throw fail(400,'Unknown action.');
 }
 return res.status(200).json(result);

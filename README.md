@@ -12,3 +12,9 @@ Browser messaging with email verification, unique usernames, accepted friend req
 2. Set `SMTP_USER` and `SMTP_PASS` (Google App Password) for verification and reset mail. Enable Google 2-Step Verification first. Never check in credentials.
 3. Run `npm install` and `node scripts/build.mjs`. The Vercel production build publishes the resulting static client and `/api/rest`. Use HTTPS for media devices and session cookies.
 4. Verify two signed-in test accounts: friend requests, text, image, PDF, recorded voice, avatar, layout selection, and caller/guest pause/rejoin/end. Use a third account to confirm it cannot read either DM attachments or member-only channel files. Test a supported iOS Safari and Android Chromium device before calling cross-device playback verified.
+
+## Groups draft
+
+The app lists private group chats instead of servers or channels. Each group has one conversation. The creator can add accepted friends, up to 25 members total. Legacy servers, channels and their history are not deleted or automatically migrated. The first history request loads the latest 25 messages; older pages load on scroll or using the history button.
+
+Group calls support up to six participants, with explicit Join and Leave and a separate host-only End action. The live call is announced inside the open group. Signaling uses polling and audio uses peer-to-peer WebRTC; TURN is not included. Validate with multiple real devices and an isolated MySQL database before release. Files still use the existing storage; this branch does not implement storage migration or viewport virtualization.
