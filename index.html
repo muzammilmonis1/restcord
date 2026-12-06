@@ -779,6 +779,41 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  body[data-interface=discord] .discord-jump .discord-jump-heading{font-size:11px;letter-spacing:.045em;font-weight:700;text-transform:uppercase;color:#b5bac1;margin:10px 5px 2px}
  body[data-interface=discord] .discord-jump .jump-key-help{color:#b5bac1;font-size:12px;margin:9px 0 0}
 }
+/* Voice, account and settings styling derived from the desktop reference set. */
+.discord-own-profile,.discord-settings-label{display:none}
+@media(min-width:800px){
+ .orbit-app[data-interface=discord] .account .discord-own-profile{display:flex;align-items:center;gap:7px;flex:1;min-width:0;height:38px;border-radius:5px;padding:3px 4px;text-align:left;color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .account .discord-own-profile:hover{background:var(--dc-hover)}
+ .orbit-app[data-interface=discord] .account>.discord-account-static{display:none}
+ .orbit-app[data-interface=discord] .account .discord-own-profile .account-text{flex:1;min-width:0;line-height:1.18}
+ .orbit-app[data-interface=discord] .account .discord-own-profile .account-text strong{font-size:13px}
+ .orbit-app[data-interface=discord] .account .discord-own-profile .account-text small{font-size:11px;margin-top:2px}
+ .orbit-app[data-interface=discord] .account .discord-own-profile .discord-account-status{left:33px;bottom:9px}
+ .orbit-app[data-interface=discord] .account>.icon-button:hover{background:var(--dc-selected);color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .orbit-account-wrap .pulse-dock{background:var(--dc-float);border-color:var(--dc-line);border-radius:8px 8px 5px 5px;margin:0 0 4px;padding:4px 5px;gap:4px}
+ .orbit-app[data-interface=discord] .pulse-dock-link strong{font-size:12px;color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .pulse-dock-link small{font-size:11px;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .pulse-dock-link .icon{color:var(--dc-muted);width:15px;height:15px}
+ .orbit-app[data-interface=discord] .pulse-dock[data-connected] .pulse-dock-link :is(.icon,strong){color:#48c77b}
+ .orbit-app[data-interface=discord] .pulse-dock :is(.pulse-mic,.pulse-dock-exit){width:27px;height:28px;border:0;border-radius:5px;background:transparent;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .pulse-dock :is(.pulse-mic,.pulse-dock-exit):hover{background:var(--dc-selected)}
+ .orbit-app[data-interface=discord] .pulse-dock .pulse-dock-exit{color:#f5787b}
+ .orbit-app[data-interface=discord] #voice-stage .call-tile{border-radius:8px}
+ .orbit-app[data-interface=discord] #voice-stage .call-panel .call-actions :is(.pulse-mic,.pulse-secondary,.pulse-leave){height:40px;min-width:40px;min-height:40px;border-radius:22px;box-shadow:none}
+ .orbit-app[data-interface=discord] #voice-stage .call-panel .call-actions :is(.pulse-mic,.pulse-secondary){background:#383a40;border:1px solid #4e5058}
+ .orbit-app[data-interface=discord] #voice-stage .call-panel .call-actions .pulse-leave{background:#da373c;border-color:#da373c;color:#fff}
+ .orbit-app[data-interface=discord] #voice-stage .call-panel .call-actions .pulse-leave:hover{background:#a1282d}
+ .orbit-app[data-interface=discord] #voice-stage .call-tile.pulse-self .avatar{box-shadow:none}
+ .orbit-app[data-interface=discord] #voice-stage .call-tile[data-speaking] .avatar{box-shadow:0 0 0 2px #3ba55d}
+ .orbit-app[data-interface=discord] .rightbar .member-item{padding:5px 7px;border-radius:5px;min-height:37px;color:var(--dc-muted);gap:8px}
+ .orbit-app[data-interface=discord] .rightbar .member-item:hover{background:var(--dc-hover);color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .rightbar .orbit-people h3,.orbit-app[data-interface=discord] .rightbar #orbit-shared h3{font-size:12px;color:var(--dc-muted)}
+ body[data-interface=discord] .orbit-settings .discord-settings-label{display:block;color:#b5bac1;letter-spacing:.045em;font-size:11px;font-weight:700;padding:10px 9px 4px;text-transform:uppercase}
+ body[data-interface=discord] .orbit-settings .settings-nav .discord-settings-label:not(:first-child){margin-top:9px;border-top:1px solid #41434a}
+ body[data-interface=discord] .orbit-settings .settings-nav button{min-height:33px;padding:6px 9px}
+ body[data-interface=discord] .orbit-settings .settings-pane .orbit-settings-heading h3{font-size:23px;letter-spacing:0}
+ body[data-interface=discord] .orbit-settings .settings-pane .settings-choice{background:#2b2d31;border-color:#44464e}
+}
 @media(prefers-reduced-motion:reduce){
  .orbit-app[data-interface=discord]>.rail .rail-button{transition:none}
 }
@@ -873,7 +908,7 @@ syncAvatars([user,...state.friends]);
  ${friends.map(f=>orbitRow(f)).join('')||'<p class="group-hint" data-list-section="dm">No direct messages yet</p>'}
  <div class="side-label" data-list-section="group"><span>Groups</span>${ib('plus','Create group','groupDialog')}</div>
  ${state.servers.map(g=>orbitRow(g,true)).join('')||'<p class="group-hint" data-list-section="group">No groups yet</p>'}
- ${wa?'<p class="group-hint wa-no-results" hidden>No matching conversations.</p>':''}</div><div class="orbit-account-wrap"><div id="orbit-voice-status"></div><div class="account">${av(user.username,'small',user.id)}${!wa?'<span class="discord-account-status" aria-hidden="true"></span>':''}<div class="account-text"><strong>${esc(user.username)}</strong><small>RestCord account</small></div>${ib('settings','Open settings','settings')}${ib('logout','Log out','logout')}</div></div>
+ ${wa?'<p class="group-hint wa-no-results" hidden>No matching conversations.</p>':''}</div><div class="orbit-account-wrap"><div id="orbit-voice-status"></div><div class="account">${!wa&&desktopChat.matches?'<button type="button" class="discord-own-profile" data-act="settings" aria-label="Open my profile settings">'+av(user.username,'small',user.id)+'<span class="discord-account-status" aria-hidden="true"></span><span class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></span></button>':av(user.username,'small',user.id)+'<div class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></div>'}${ib('settings','Open settings','settings')}${ib('logout','Log out','logout')}</div></div>
  </aside>
  ${wa?'<nav class="wa-mobile-nav" aria-label="RestCord navigation">'+[['waChats','chat','Chats',screen==='list'&&listFilter!=='group'],['waGroups','friends','Groups',screen==='list'&&listFilter==='group'],['home','invite','Friends',screen==='friends'],['settings','settings','Settings',false]].map(([act,glyph,text,active])=>'<button type="button" data-act="'+act+'" aria-current="'+(active?'page':'false')+'">'+icon(glyph)+'<span>'+text+'</span></button>').join('')+'</nav>':''}
  <main class="main"><header class="topbar">
@@ -1046,7 +1081,9 @@ async function settingsDialog(section='profile'){
  const tabs=[['profile','My profile'],['appearance','Appearance'],['voice','Voice'],['notifications','Notifications'],['account','My account']];
  const selected=tabs.find(([k])=>k===section)?.[1]||'My profile';
  const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Make this device’s workspace feel right for you.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Manage your username and account details.'};
- const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+tabs.map(([key,label])=>'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'">'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
+ const navTabs=interfaceMode()==='discord'&&desktopChat.matches?[tabs[0],tabs[4],tabs[1],tabs[2],tabs[3]]:tabs;
+ const desktopDiscord=interfaceMode()==='discord'&&desktopChat.matches;
+ const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+navTabs.map(([key,label])=>(desktopDiscord&&(key==='profile'||key==='appearance')?'<span class="discord-settings-label">'+(key==='profile'?'User Settings':'App Settings')+'</span>':'')+'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'">'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
  const choice=(name,value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
  const panels={
   profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><div class="profile-media-grid">'+[['avatar','Profile photo',profile.has_avatar],['banner','Profile banner',profile.has_banner]].map(([kind,label,exists])=>'<div class="profile-media-control"><label class="field">'+label+' <small>JPG, PNG or WebP · up to 5 MB</small><input name="'+kind+'" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(exists?'<button type="button" class="secondary" data-act="removeProfileMedia" data-id="'+kind+'">Remove '+(kind==='avatar'?'photo':'banner')+'</button>':'')+'</div>').join('')+'</div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div>',
@@ -1501,7 +1538,7 @@ function paintVoiceDock(){
  if(dock.dataset.pulseKey===key)return;
  const prior=dock.contains(document.activeElement)?document.activeElement.dataset.act:null;
  dock.dataset.pulseKey=key;
- dock.innerHTML=c?'<div class="pulse-dock"><button type="button" data-act="voiceJump" class="pulse-dock-link">'+icon('levels')+'<span><strong>Voice call</strong><small>'+esc(c.name)+' · '+esc(line)+'</small></span></button>'+(activeVoice(c)?'<button type="button" class="pulse-mic" data-act="voiceMic"></button>':'')+'<button type="button" data-act="voiceExit" class="pulse-dock-exit" aria-label="'+(grouped||!c.host?'Leave from call dock':'End from call dock')+'" title="'+(grouped||!c.host?'Leave':'End call')+'">'+icon('hang')+'</button></div>':'';
+ dock.innerHTML=c?'<div class="pulse-dock"'+(interfaceMode()==='discord'&&((grouped&&c.people.length>0)||c?.pc?.connectionState==='connected')?' data-connected':'')+'><button type="button" data-act="voiceJump" class="pulse-dock-link">'+icon('levels')+'<span><strong>Voice call</strong><small>'+esc(c.name)+' · '+esc(line)+'</small></span></button>'+(activeVoice(c)?'<button type="button" class="pulse-mic" data-act="voiceMic"></button>':'')+'<button type="button" data-act="voiceExit" class="pulse-dock-exit" aria-label="'+(grouped||!c.host?'Leave from call dock':'End from call dock')+'" title="'+(grouped||!c.host?'Leave':'End call')+'">'+icon('hang')+'</button></div>':'';
  if(c)pulseMic(dock.querySelector('[data-act=voiceMic]'),c);
  if(['voiceJump','voiceMic','voiceExit'].includes(prior))dock.querySelector('[data-act='+prior+']')?.focus({preventScroll:true});
 }
