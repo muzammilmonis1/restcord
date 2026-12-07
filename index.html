@@ -2245,7 +2245,7 @@ function callPanel(c){
  const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label',c.video?'Video call':'Voice call');p.dataset.participants='2';p.toggleAttribute('data-incoming',!!c.incoming);p.toggleAttribute('data-connecting',c.pc?.connectionState!=='connected'||!!c.peerPaused||!!c.paused);
  const status=c.failed?failedVoiceStatus(c):c.incoming?(c.video?'Incoming video call':'Incoming voice call'):c.paused?(c.host?'Call paused':'You left the call'):(c.recovering||c.pc?.connectionState==='disconnected')?'Reconnecting…':c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
  p.innerHTML=callMinimize()+'<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div>'+(c.video?'<div class="direct-video-stage"><div class="video-stage-placeholder" id="remote-video-placeholder">Waiting for video…</div><video id="remote-video" autoplay playsinline muted aria-label="Video from '+esc(c.name)+'"></video><video id="local-video" class="local" autoplay muted playsinline aria-label="Your camera" hidden></video></div>':'<div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div>')+'<audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
- (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.failed?'':c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button>'+(c.video?'<button class="pulse-secondary" id="camera-call" type="button" aria-pressed="false">'+icon('video')+'<span>Camera off</span></button>':'')+'<button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
+ (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.failed?'':c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button>'+(c.video?'<button class="pulse-secondary" id="camera-call" type="button" aria-pressed="false">'+icon('video')+'<span>Turn camera on</span></button>':'')+'<button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
  (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused||c.failed?' hidden':'')+'>'+micStatus(c)+'</p><p id="call-camera-status" class="mic-state" hidden></p>';
  document.body.append(p);placeCallPanels();renderScreenShare(c);
  const remoteVideo=p.querySelector('#remote-video');if(remoteVideo&&c.remoteVideo){remoteVideo.srcObject=c.remoteVideo;remoteVideo.play().catch(()=>{});const placeholder=p.querySelector('#remote-video-placeholder');if(placeholder)placeholder.hidden=true}
@@ -2404,7 +2404,7 @@ function toggleCallMic(c){
 }
 function updateCallCameraUI(c){
  const track=c.stream?.getVideoTracks().find(t=>t.readyState==='live'),button=document.getElementById('camera-call'),local=document.getElementById('local-video'),status=document.getElementById('call-camera-status');
- if(button){button.disabled=!!c.cameraBusy;button.setAttribute('aria-pressed',String(Boolean(track?.enabled)));button.innerHTML=icon('video')+'<span>'+(track?.enabled?'Camera on':'Camera off')+'</span>'}
+ if(button){button.disabled=!!c.cameraBusy;button.setAttribute('aria-pressed',String(Boolean(track?.enabled)));button.innerHTML=icon('video')+'<span>'+(track?.enabled?'Turn camera off':'Turn camera on')+'</span>'}
  if(local){local.hidden=!track?.enabled;if(track?.enabled&&c.stream&&local.srcObject!==c.stream){local.srcObject=c.stream;local.play().catch(()=>{})}}
  if(status){status.textContent=c.cameraBusy?'Starting camera…':c.cameraMissing?'Camera unavailable. Check browser permission.':'';status.hidden=!status.textContent}
 }
@@ -2542,6 +2542,7 @@ async function handleSignal(s){
  if(s.kind.startsWith('scr')){await handleScreenSignal(c,{uid:c.peer,username:c.name},s.kind,p);return}
  if(s.kind==='recover'&&c.host&&c.answered){if(p.relay===true&&c.recovering&&c.networkRetry)return;if(p.relay===true)c.networkRetry=true;try{await reofferCall(c,p.relay===true)}catch{failCallNetwork(c)}return}
  if(s.kind==='reoffer'&&!c.host&&c.answered){
+  if(Boolean(p.video)!==Boolean(c.video)){failCallNetwork(c);return}
   if(p.epoch===c.epoch)return;
   try{
    const pc=await recoveryPeer(c,p.epoch,p.relay===true);
@@ -2552,8 +2553,8 @@ async function handleSignal(s){
   }catch{if(c.epoch===p.epoch&&!c.failed)failCallNetwork(c)}
   return;
  }
- if(s.kind==='reanswer'&&c.host&&p.epoch===c.epoch&&c.pc&&!c.pc.remoteDescription){await c.pc.setRemoteDescription(p.sdp);await flushIce(c);return}
- if(s.kind==='answer'&&c.host&&!c.epoch&&c.pc&&!c.pc.remoteDescription){c.answered=true;rememberVoice();watchDirectConnection(c);await c.pc.setRemoteDescription(p.sdp);await flushIce(c)}
+ if(s.kind==='reanswer'&&c.host&&p.epoch===c.epoch&&c.pc&&!c.pc.remoteDescription){if(Boolean(p.video)!==Boolean(c.video)){failCallNetwork(c);return}await c.pc.setRemoteDescription(p.sdp);await flushIce(c);return}
+ if(s.kind==='answer'&&c.host&&!c.epoch&&c.pc&&!c.pc.remoteDescription){if(Boolean(p.video)!==Boolean(c.video)){await endCall('end');notify('The call media type did not match.');return}c.answered=true;rememberVoice();watchDirectConnection(c);await c.pc.setRemoteDescription(p.sdp);await flushIce(c)}
  if(s.kind==='ice'&&p.epoch===c.epoch){if(c.pc?.remoteDescription)try{await c.pc.addIceCandidate(p.candidate)}catch{}else c.inIce.push(p.candidate)}
 }
 function queueSignals(rows=[]){for(const s of rows){if(BigInt(s.id)<=BigInt(signalCursor))continue;signalCursor=s.id;signalQueue=signalQueue.then(()=>handleSignal(s)).catch(e=>{console.warn(e);notify('Call signaling interrupted.')})}}
