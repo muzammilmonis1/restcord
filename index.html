@@ -1073,7 +1073,9 @@ async function removeProfileMedia(kind){
 function interfaceOptions(name='interface'){
  return '<div class="interface-options">'+[['whatsapp','WhatsApp style','Avatar-first chats · split bubbles','chat'],['discord','Discord style','Workspace rail · compact feed','orbit']].map(([mode,title,sub,glyph])=>'<label class="interface-option"><input type="radio" name="'+name+'" value="'+mode+'" '+(interfaceMode()===mode?'checked':'')+'><span class="interface-glyph">'+icon(glyph)+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span></label>').join('')+'</div>';
 }
-async function settingsDialog(section='profile'){
+let discordSettingsTrigger=null;
+async function settingsDialog(section='profile',trigger=null,panelNav=false){
+ if(trigger){discordSettingsTrigger=interfaceMode()==='discord'&&desktopChat.matches?trigger:null}
  const id=user.id;
  const profile=await getProfile(id).catch(()=>({id,username:user.username}));
  if(user?.id!==id)return;
@@ -1083,7 +1085,7 @@ async function settingsDialog(section='profile'){
  const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Make this device’s workspace feel right for you.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Manage your username and account details.'};
  const navTabs=interfaceMode()==='discord'&&desktopChat.matches?[tabs[0],tabs[4],tabs[1],tabs[2],tabs[3]]:tabs;
  const desktopDiscord=interfaceMode()==='discord'&&desktopChat.matches;
- const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+navTabs.map(([key,label])=>(desktopDiscord&&(key==='profile'||key==='appearance')?'<span class="discord-settings-label">'+(key==='profile'?'User Settings':'App Settings')+'</span>':'')+'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'">'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
+ const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+navTabs.map(([key,label])=>(desktopDiscord&&(key==='profile'||key==='appearance')?'<span class="discord-settings-label">'+(key==='profile'?'User Settings':'App Settings')+'</span>':'')+'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'"'+(desktopDiscord?(section===key?' aria-current="page"':' tabindex="-1"')+' aria-controls="discord-settings-pane"':'')+'>'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
  const choice=(name,value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
  const panels={
   profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><div class="profile-media-grid">'+[['avatar','Profile photo',profile.has_avatar],['banner','Profile banner',profile.has_banner]].map(([kind,label,exists])=>'<div class="profile-media-control"><label class="field">'+label+' <small>JPG, PNG or WebP · up to 5 MB</small><input name="'+kind+'" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(exists?'<button type="button" class="secondary" data-act="removeProfileMedia" data-id="'+kind+'">Remove '+(kind==='avatar'?'photo':'banner')+'</button>':'')+'</div>').join('')+'</div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div>',
@@ -1120,7 +1122,30 @@ async function settingsDialog(section='profile'){
   };
  }
  settings.insertAdjacentHTML('afterbegin','<button type="button" class="settings-exit" data-act="closeModal" aria-label="Close settings">'+icon('close')+'<small>ESC</small></button>');
- settings.querySelector('.settings-exit').focus({preventScroll:true});
+ if(desktopDiscord){
+  modal.classList.add('discord-settings-modal');
+  const pane=settings.querySelector('.settings-pane');
+  pane.id='discord-settings-pane';
+  const nav=settings.querySelector('.settings-nav');
+  const entries=[...nav.querySelectorAll('[data-act=settingsTab]')];
+  nav.addEventListener('keydown',e=>{
+   const at=entries.indexOf(e.target);
+   if(at<0||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+   e.preventDefault();
+   const target=e.key==='Home'?0:e.key==='End'?entries.length-1:(at+(e.key==='ArrowUp'?-1:1)+entries.length)%entries.length;
+   if(target!==at)entries[target].click();
+  });
+  settings.addEventListener('keydown',e=>{
+   if(e.key!=='Tab')return;
+   const usable=[...settings.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')].filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+   const first=usable.at(0),last=usable.at(-1);
+   if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){
+    e.preventDefault();(e.shiftKey?last:first)?.focus({preventScroll:true});
+   }
+  });
+  const exit=settings.querySelector('.settings-exit');
+  (panelNav?(nav.querySelector('[aria-current=page]')||exit):exit).focus({preventScroll:!panelNav});
+ }else settings.querySelector('.settings-exit').focus({preventScroll:true});
  if(section==='appearance'){
   modal.querySelector('#dialogform').addEventListener('change',e=>{
    if(e.target.name==='interface')modal.querySelector('[name=align]').value=e.target.value==='whatsapp'?'split':'stacked';
@@ -1223,10 +1248,18 @@ function saveDraft(key,text){if(text){drafts.set(key,text);if(drafts.size>24)dra
 let discordJumpTrigger=null;
 function closeModal(){
  const returnTo=modal.classList.contains('discord-jump')&&!modal.hidden;
+ const returnSettings=modal.classList.contains('discord-settings-modal')&&!modal.hidden;
  modal.hidden=true;
  if(returnTo){
   const target=discordJumpTrigger?.isConnected&&discordJumpTrigger.getClientRects().length?discordJumpTrigger:document.querySelector('.sidebar-search');
   discordJumpTrigger=null;
+  target?.focus({preventScroll:true});
+ }
+ if(returnSettings){
+  const opener=discordSettingsTrigger;
+  discordSettingsTrigger=null;
+  const fallback=document.querySelector('.account [data-act=settings]')||document.querySelector('.sidebar-search')||document.querySelector('[data-act=toggleNav]');
+  const target=opener?.isConnected&&opener.getClientRects().length?opener:fallback;
   target?.focus({preventScroll:true});
  }
 }
@@ -1357,7 +1390,7 @@ async function enter(initial=null){clearInterval(interval);const savedVoice=read
 function goHome(t='all'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
 function goChats(){waScreen='list';serverId=null;view={kind:'friends',name:'Chats'};tab='all';filter='';navOpen=false;render()}
 function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c)view={kind:'channel',id:c.id,name:s.name};else view={kind:'friends',name:'Friends'};render()}
-function dialog(title,desc,body,submit,callback){modal.hidden=false;modal.className='dialog-backdrop';modal.innerHTML='<section class="dialog" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><form id="dialogform">'+body+'<div id="dialog-error" class="error" hidden></div><div class="dialog-actions"><button class="secondary" type="button" data-act="closeModal">Cancel</button>'+(submit?'<button class="primary" type="submit">'+esc(submit)+'</button>':'')+'</div></form></section>';modal.querySelector('input')?.focus();modal.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(!callback)return;const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{await callback(new FormData(e.currentTarget));modal.hidden=true}catch(err){const box=document.getElementById('dialog-error');box.hidden=false;box.textContent=err.message}finally{btn.disabled=false}})}
+function dialog(title,desc,body,submit,callback){modal.hidden=false;modal.className='dialog-backdrop';modal.innerHTML='<section class="dialog" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><form id="dialogform">'+body+'<div id="dialog-error" class="error" hidden></div><div class="dialog-actions"><button class="secondary" type="button" data-act="closeModal">Cancel</button>'+(submit?'<button class="primary" type="submit">'+esc(submit)+'</button>':'')+'</div></form></section>';modal.querySelector('input')?.focus();modal.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(!callback)return;const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{await callback(new FormData(e.currentTarget));closeModal()}catch(err){const box=document.getElementById('dialog-error');box.hidden=false;box.textContent=err.message}finally{btn.disabled=false}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;try{
 if(a==='login'||a==='signup'||a==='forgot'||a==='reset'){auth(a);return}if(a==='resend'){b.disabled=true;try{await api('resend',{email});notify('If the account is awaiting verification, a new code was sent.')}finally{b.disabled=false}return}if(a==='closeModal'){closeModal();return}if(!user)return;
 if(a==='waChats'){listFilter='all';goChats();return}
@@ -1376,7 +1409,7 @@ if(a==='historyCallback'){const f=state.friends.find(x=>x.id===id&&x.accepted);i
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username);return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
 if(a==='copyMessage'){const message=b.closest('.message')?.querySelector('.message-data > p')?.textContent;if(message){await navigator.clipboard.writeText(message);notify('Message copied.')}return}
-if(a==='toggleDetails'){const hide=preferences.hideDetails===false;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);document.querySelector('.split-toolbar')?.setAttribute('aria-pressed',String(!hide));if(b.closest('#rightbar'))document.querySelector('.split-toolbar')?.focus();return}if(a==='searchChat'){openChatSearch(b);return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog();return}else if(a==='find'){openJump(b)}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
+if(a==='toggleDetails'){const hide=preferences.hideDetails===false;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);document.querySelector('.split-toolbar')?.setAttribute('aria-pressed',String(!hide));if(b.closest('#rightbar'))document.querySelector('.split-toolbar')?.focus();return}if(a==='searchChat'){openChatSearch(b);return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab,null,true);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog('profile',b);return}else if(a==='find'){openJump(b)}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
 }catch(err){notify(err.message)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();if(user&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openJump()}});modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 let call=null,groupCall=null,openingGroupCall=false;
