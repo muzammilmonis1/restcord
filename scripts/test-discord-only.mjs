@@ -14,7 +14,14 @@ assert.match(html, /data-act="videoCall"/, 'Direct video calls must be reachable
 assert.match(html, /function enableCallCamera\(c\)/, 'Direct video calls must have camera controls');
 assert.match(html, /id="remote-video"/, 'Direct video calls must render a remote video surface');
 assert.doesNotMatch(html, /whatsapp|interfaceOptions|maybeInterfaceHint|data-style=[\"']bubbles|doodles\\.svg/i, 'No alternate chat interface or bubble theme may remain in the client');
-assert.match(worker, /restcord-shell-v31/, 'Service worker cache must be versioned');
+assert.match(worker, /restcord-shell-v32/, 'Service worker cache must be versioned');
+assert.match(html, /function patchRoot\(markup\)/, 'Navigation must patch the mounted workspace instead of replacing the app');
+assert.match(html, /async function loadInbox\(initial=false\)/, 'Inbox updates must be polled incrementally');
+assert.match(html, /function updateInboxRow\(m,initial=false\)/, 'Incoming messages must update conversation previews');
+assert.match(html, /api\('heartbeat'\)/, 'Presence must refresh while a user is active');
+assert.match(html, /response\.message/, 'Optimistic sends must reconcile with the saved message');
+assert.match(html, /discord-active-panel/, 'Friends view must include an Active Now panel');
+assert.match(html, /const pendingTab=tab==='pending',adding=tab==='add',onlineTab=tab==='online'/, 'Friends view must include an Online filter');
 assert.doesNotMatch(worker, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets must not be cached');
 assert.doesNotMatch(build, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets must not be copied into the build');
 

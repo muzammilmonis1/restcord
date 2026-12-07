@@ -996,6 +996,45 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
 .call-panel .call-actions #camera-call[aria-pressed=true]{background:#5865f2;color:#fff}
 @media(max-width:799px){.direct-video-stage{min-height:160px}.direct-video-stage #remote-video{height:min(34vh,230px);min-height:160px}.direct-video-stage #local-video{width:88px;height:66px;right:8px;bottom:8px}}
 
+
+/* Discord-style workspace polish and live friend presence. */
+@media(min-width:800px){
+ .orbit-app[data-interface=discord][data-theme=night]{
+  --dc-canvas:#101113;--dc-sidebar:#0b0c0e;--dc-rail:#050607;--dc-field:#1b1c20;
+  --dc-float:#17181b;--dc-line:#25262b;--dc-hover:#202226;--dc-selected:#2a2c31;
+  --dc-text:#f2f3f5;--dc-muted:#b5bac1;--dc-subtle:#949ba4;--dc-accent:#5865f2;
+ }
+ .orbit-app[data-interface=discord]>.sidebar{width:244px}
+ .orbit-app[data-interface=discord][data-conversation=none] .rightbar.discord-active-now{
+  display:block!important;width:278px;flex:0 0 278px;padding:18px 14px;background:var(--dc-sidebar);
+  border-left:1px solid var(--dc-line);overflow:auto
+ }
+ .orbit-app[data-interface=discord] .discord-active-panel h3{margin:2px 0 7px;font-size:16px;font-weight:750;color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .discord-active-panel>p{margin:0 0 17px;text-align:left;color:var(--dc-muted);font-size:12px;line-height:1.45}
+ .orbit-app[data-interface=discord] .discord-active-person{display:flex;align-items:center;gap:11px;width:100%;padding:9px 7px;text-align:left;border-radius:7px;background:transparent;color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .discord-active-person:hover{background:var(--dc-hover)}
+ .orbit-app[data-interface=discord] .discord-active-copy{display:grid;min-width:0}
+ .orbit-app[data-interface=discord] .discord-active-copy strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .orbit-app[data-interface=discord] .discord-active-copy small{font-size:11px;color:var(--dc-muted);margin-top:3px}
+ .orbit-app[data-interface=discord] .discord-active-empty{padding:13px 2px;color:var(--dc-muted);font-size:13px;line-height:1.5}
+ .orbit-app[data-interface=discord] .orbit-friends{width:100%;max-width:none;padding:20px 28px}
+ .orbit-app[data-interface=discord] .orbit-directory-heading{margin:0 0 12px}
+ .orbit-app[data-interface=discord] .orbit-directory-heading h2{font-size:13px;letter-spacing:.01em;text-transform:uppercase;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .orbit-directory-heading p{display:none}
+ .orbit-app[data-interface=discord] .orbit-friends-search{height:34px;margin-bottom:10px;border-radius:5px;background:var(--dc-field);border-color:var(--dc-line)}
+ .orbit-app[data-interface=discord] .orbit-friends-search input{font-size:13px}
+ .orbit-app[data-interface=discord] .orbit-friends .orbit-friend{min-height:58px;padding:8px 9px;border-top:1px solid var(--dc-line);border-radius:5px}
+ .orbit-app[data-interface=discord] .orbit-friends .orbit-friend:hover{background:var(--dc-hover)}
+ .orbit-app[data-interface=discord] .discord-friend-avatar{position:relative;display:inline-flex;flex:none}
+ .orbit-app[data-interface=discord] .discord-presence-dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border:3px solid var(--dc-canvas);border-radius:50%;background:#23a55a}
+ .orbit-app[data-interface=discord] .discord-presence-dot.away{background:#f0b232}
+ .orbit-app[data-interface=discord] .discord-presence-dot.dnd{background:#f23f43}
+ .orbit-app[data-interface=discord] .discord-presence-dot.offline{background:#80848e}
+ .orbit-app[data-interface=discord] .orbit-row.has-unread .orbit-row-text strong{color:#fff;font-weight:750}
+ .orbit-app[data-interface=discord] .orbit-row.has-unread .orbit-row-text small{color:#e3e5e8}
+ .orbit-app[data-interface=discord] .orbit-row.has-unread:after{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#fff;margin-left:auto}
+}
+
 </style>
 </head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -1046,7 +1085,7 @@ function setPrefs(next){preferences={...next};delete preferences.interface;delet
 function syncAvatars(rows){for(const row of rows||[]){if(row.has_avatar)avatarIds.add(row.id);else avatarIds.delete(row.id)}}
 const av=(name,cls='',id='')=>'<div class="avatar '+cls+'" style="background:'+['#5865f2','#23a55a','#eb459e','#f0a135','#3a8bbb','#845ad0'][[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]+'">'+esc(String(name||'?')[0].toUpperCase())+(id&&avatarIds.has(id)?'<img loading="lazy" alt="" class="avatar-photo" src="/api/rest?avatar='+encodeURIComponent(id)+(profileRevision.has(id)?'&amp;v='+profileRevision.get(id):'')+'" onerror="this.remove()">':'')+'</div>';
 const ib=(n,label,act,attrs='')=>'<button class="icon-button" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-act="'+act+'" '+attrs+'>'+icon(n)+'</button>';
-let user=null,state={friends:[],servers:[]},view={kind:'friends',id:null,name:'Friends'},tab='all',serverId=null,authMode='login',email='',filter='',pending=false,toastTimer,interval,chatKey='',chatVersion='',navOpen=false;
+let user=null,state={friends:[],servers:[]},view={kind:'friends',id:null,name:'Friends'},tab='online',serverId=null,authMode='login',email='',filter='',pending=false,toastTimer,interval,chatKey='',chatVersion='',navOpen=false,renderedRouteKey='',inboxCursor='0',lastHeartbeat=0,unreadByChat=new Map();
 async function api(action,data={},signal){
  if(!signal&&(['callSignal','callStatus','signals'].includes(action)||(action==='messages'&&call))&&typeof AbortSignal.timeout==='function')signal=AbortSignal.timeout(8000);
  const r=await fetch('/api/rest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),credentials:'same-origin',signal});let j;try{j=await r.json()}catch{throw new Error('The server is unavailable. Please try again.')}if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;throw e}return j}
@@ -1064,11 +1103,11 @@ const selectedServer=()=>state.servers.find(s=>s.id===serverId);
 function orbitRow(item,group=false){
  const name=group?item.name:contactName(item);
  const key=group?'channel'+item.channels?.[0]?.id:'dm'+item.id;
- const last=conversationCache.get(key)?.at(-1);
+ const last=conversationCache.get(key)?.at(-1),unread=unreadByChat.has(key);
  const meta=last?((last.sender===user.id?'You: ':'')+(last.body||last.media_name||'Attachment')):(group?'Group chat':item.nickname?'@'+item.username:'Direct message');
  const time=last?.created?new Date(last.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const selected=group?serverId===item.id:view.kind==='dm'&&view.id===item.id;
- return '<button type="button" class="row orbit-row '+(selected?'selected':'')+'" '+(selected?'aria-current="true" ':'')+'data-act="'+(group?'group':'dm')+'" data-id="'+esc(item.id)+'" data-search="'+esc((name+' '+(item.username||'')).toLowerCase())+'">'+(group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':av(item.username,'small',item.id))+'<span class="orbit-row-text"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></span>'+(time?'<time>'+esc(time)+'</time>':'')+'</button>';
+ return '<button type="button" class="row orbit-row '+(selected?'selected':'')+(unread?' has-unread':'')+'" '+(selected?'aria-current="true" ':'')+'data-act="'+(group?'group':'dm')+'" data-id="'+esc(item.id)+'" data-search="'+esc((name+' '+(item.username||'')).toLowerCase())+'">'+(group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':av(item.username,'small',item.id))+'<span class="orbit-row-text"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></span>'+(time?'<time>'+esc(time)+'</time>':'')+'</button>';
 }
 function waListTabs(){
  return [['all','All'],['dm','Direct'],['group','Groups']].map(([id,label])=>'<button type="button" data-act="waFilter" data-id="'+id+'" aria-pressed="'+(listFilter===id)+'">'+label+'</button>').join('');
@@ -1082,6 +1121,52 @@ function applyWaFilter(){
  const empty=list.querySelector('.wa-no-results');if(empty)empty.hidden=shown>0||(!q&&listFilter==='all');
  document.querySelectorAll('[data-act=waFilter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===listFilter)));
 }
+
+function domKey(node){
+ if(node.nodeType!==1)return '';
+ if(node.id)return 'id:'+node.id;
+ const act=node.getAttribute('data-act'),id=node.getAttribute('data-id');
+ if(act&&id)return 'act:'+act+':'+id;
+ const key=node.getAttribute('data-key');return key?'key:'+key:'';
+}
+function sameNode(a,b){return a&&b&&a.nodeType===b.nodeType&&(a.nodeType!==1||a.tagName===b.tagName)}
+function morphNode(oldNode,newNode){
+ if(!sameNode(oldNode,newNode)){const replacement=newNode.cloneNode(true);oldNode.replaceWith(replacement);return replacement}
+ if(oldNode.nodeType===3){if(oldNode.nodeValue!==newNode.nodeValue)oldNode.nodeValue=newNode.nodeValue;return oldNode}
+ if(oldNode.nodeType!==1)return oldNode;
+ const focused=oldNode===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(oldNode.tagName);
+ const value=focused?oldNode.value:null,checked=focused&&'checked'in oldNode?oldNode.checked:null;
+ const start=focused&&typeof oldNode.selectionStart==='number'?oldNode.selectionStart:null;
+ const end=focused&&typeof oldNode.selectionEnd==='number'?oldNode.selectionEnd:null;
+ const scrollTop=oldNode.scrollTop,scrollLeft=oldNode.scrollLeft;
+ for(const attr of [...oldNode.attributes])if(!newNode.hasAttribute(attr.name))oldNode.removeAttribute(attr.name);
+ for(const attr of [...newNode.attributes])if(oldNode.getAttribute(attr.name)!==attr.value)oldNode.setAttribute(attr.name,attr.value);
+ if(oldNode.id==='content'||oldNode.id==='rightbar'){
+  if(focused){oldNode.value=value;if(checked!==null)oldNode.checked=checked}
+  return oldNode;
+ }
+ const oldChildren=[...oldNode.childNodes],used=new Set();let cursor=oldNode.firstChild;
+ for(const fresh of [...newNode.childNodes]){
+  const key=domKey(fresh);let match=key?oldChildren.find(x=>!used.has(x)&&domKey(x)===key&&sameNode(x,fresh)):null;
+  if(!match&&cursor&&!used.has(cursor)&&sameNode(cursor,fresh)&&(!key||!domKey(cursor)))match=cursor;
+  if(!match&&!key)match=oldChildren.find(x=>!used.has(x)&&!domKey(x)&&sameNode(x,fresh));
+  if(match)match=morphNode(match,fresh);else match=fresh.cloneNode(true);
+  if(match!==cursor)oldNode.insertBefore(match,cursor);
+  used.add(match);cursor=match.nextSibling;
+ }
+ for(const child of oldChildren)if(!used.has(child))child.remove();
+ if(focused){oldNode.value=value;if(checked!==null)oldNode.checked=checked;if(start!==null&&end!==null)try{oldNode.setSelectionRange(start,end)}catch{}}
+ if(oldNode.classList.contains('side-scroll')||oldNode.classList.contains('messages')||oldNode.classList.contains('content')||oldNode.classList.contains('rightbar')){oldNode.scrollTop=scrollTop;oldNode.scrollLeft=scrollLeft}
+ return oldNode;
+}
+function patchRoot(markup){
+ const template=document.createElement('template');template.innerHTML=markup.trim();
+ const fresh=template.content.firstElementChild,current=root.firstElementChild;
+ if(!fresh)return;
+ if(!current||current.classList.contains('orbit-loading')||!current.classList.contains('app')||current.tagName!==fresh.tagName){root.replaceChildren(fresh);return}
+ morphNode(current,fresh);
+}
+
 function render(){if(!user)return;document.body.dataset.interface=interfaceMode();if(recording)stopVoice(true);for(const panel of document.querySelectorAll('#voice-stage > .call-panel'))document.body.append(panel);const server=selectedServer(),friends=state.friends.filter(f=>f.accepted),requests=state.friends.filter(f=>!f.accepted&&f.requester!==user.id).length;
 syncAvatars([user,...state.friends]);
  const group=view.kind==='channel',dm=view.kind==='dm',fpage=!group&&!dm,profile=dm?profileCache.get(view.id)?.profile:null;
@@ -1090,7 +1175,7 @@ syncAvatars([user,...state.friends]);
  if(overlayDetailsKey!==detailKey())overlayDetailsKey=null;
  const detailOverlay=usesDetailsOverlay()&&overlayDetailsKey!==null;
  const detailExpanded=usesDetailsOverlay()?detailOverlay:preferences.hideDetails===false;
- root.innerHTML=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-interface="${interfaceMode()}" data-wa-screen="${screen}" data-message-layout="${messageLayout()}" data-conversation="${group?'group':dm?'dm':'none'}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${!wa&&orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'} ${detailOverlay?'data-details-overlay':''}>
+ const markup=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-interface="${interfaceMode()}" data-wa-screen="${screen}" data-message-layout="${messageLayout()}" data-conversation="${group?'group':dm?'dm':'none'}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${!wa&&orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'} ${detailOverlay?'data-details-overlay':''}>
  <nav class="rail" aria-label="RestCord navigation"><div class="orbit-dock">
  <button type="button" class="rail-button orbit-logo" data-act="home" aria-label="RestCord home">${icon('orbit')}</button>
  ${!wa?'<span class="discord-brand-caption" aria-hidden="true"></span>':''}
@@ -1117,26 +1202,32 @@ syncAvatars([user,...state.friends]);
  ${wa?ib('back','Back to chats','waChats').replace('class="icon-button"','class="icon-button wa-back"'):''}
  ${ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')}
  <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(label,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?'Direct message':'Your connections'}</small></span></div>
- ${fpage?`<div class="separator"></div><div class="tabs">${[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
+ ${fpage?`<div class="separator"></div><div class="tabs">${[['online','Online'],['all','All'],['pending','Pending'+(requests?' '+requests:'' )],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
  ${dm?`<button type="button" class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">${icon('phone')}<span>Call</span></button><button type="button" class="call-button video" data-act="videoCall" title="Start video call" aria-label="Start video call">${icon('video')}<span>Video</span></button>`:`<button type="button" class="call-button voice" id="group-voice-button" data-act="groupVoice" title="Group voice" aria-label="Start group call">${icon('phone')}<span>Voice call</span></button>`}
  ${group&&server?.owner===user.id?ib('invite','Add group members','groupAdd'):''}
  ${wa?ib('search','Search messages','searchChat'):'<button type="button" class="icon-button discord-message-search" aria-expanded="false" data-act="searchChat" title="Search messages in this conversation" aria-label="Search messages"><span class="discord-search-label">Search</span>'+icon('search')+'</button>'}
  <button type="button" class="icon-button split-toolbar" data-act="toggleDetails" title="Conversation details" aria-label="Toggle side panel" aria-pressed="${detailExpanded}" ${wa?'':'aria-controls="rightbar" aria-expanded="'+detailExpanded+'"'}>${icon(group?'friends':'profile')}</button>
  ${ib('more',group?'Group details':'Conversation profile',group?'groupInfo':'conversationInfo')}`}
  </header><div class="body"><section class="content" id="content"></section><aside class="rightbar" id="rightbar" aria-label="Conversation details" ${wa?'':'tabindex="-1"'}></aside></div></main></div>`;
+patchRoot(markup);
+const routeKey=[view.kind,view.id||'',view.name||'',tab,serverId||''].join('|');
+const routeChanged=routeKey!==renderedRouteKey;renderedRouteKey=routeKey;
 if(wa){
  const field=document.getElementById('wa-chat-search');
  field?.addEventListener('input',()=>{listQuery=field.value;applyWaFilter()});applyWaFilter();
 }
-if(view.kind==='friends')renderFriends();else renderChat();placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
+const content=document.getElementById('content'),active=document.activeElement;
+if(view.kind==='friends'){if(routeChanged||!content?.firstElementChild||!content.contains(active)||!['INPUT','TEXTAREA'].includes(active?.tagName))renderFriends()}
+else if(routeChanged||!document.getElementById('messageform'))renderChat();
+placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
 function renderWaHome(){
  const c=document.getElementById('content');if(!c)return;
  c.innerHTML='<section class="wa-home"><span class="wa-home-mark">'+icon('orbit')+'</span><small>RESTCORD CHATS</small><h1>Pick up a conversation</h1><p>Open a chat from the list, add a friend by username, or make a group for your people.</p><div><button type="button" class="primary" data-act="addTab">'+icon('invite')+' Add a friend</button><button type="button" class="secondary" data-act="groupDialog">'+icon('plus')+' New group</button></div></section>';
 }
 function renderFriends(){
  const c=document.getElementById('content');if(!c)return;
- const pendingTab=tab==='pending',adding=tab==='add';
- const pool=state.friends.filter(f=>pendingTab?!f.accepted:f.accepted);
+ const pendingTab=tab==='pending',adding=tab==='add',onlineTab=tab==='online';
+ const pool=state.friends.filter(f=>pendingTab?!f.accepted:onlineTab?f.accepted&&f.presence!=='offline':f.accepted);
  const query=filter.trim().toLowerCase();
  const matches=(f,q)=>[f.username,f.nickname].some(v=>String(v||'').toLowerCase().includes(q));
  const list=pool.filter(f=>matches(f,query));
@@ -1145,9 +1236,10 @@ function renderFriends(){
  function row(f){
   const id=esc(f.id),incoming=!f.accepted&&f.requester!==user.id;
   const controls=f.accepted?ib('chat','Message','dm','data-id="'+id+'"')+ib('phone','Voice call','voiceCall','data-id="'+id+'"'):incoming?ib('check','Accept request','accept','data-id="'+id+'"'):'';
-  return '<div class="friend-item orbit-friend">'+av(f.username,'',f.id)+'<div class="meta"><strong>'+esc(contactName(f))+'</strong><small>'+(f.accepted?'@'+esc(f.username):incoming?'Incoming request':'Outgoing request')+'</small></div><div class="orbit-friend-tools">'+controls+ib(f.accepted?'more':'close',f.accepted?'Manage friendship':incoming?'Decline request':'Cancel request','remove','data-id="'+id+'"')+'</div></div>';
+  const presence=f.presence||'offline',status=presence==='online'?'Online':presence==='away'?'Idle':presence==='dnd'?'Do Not Disturb':'Offline';
+  return '<div class="friend-item orbit-friend discord-friend-row"><span class="discord-friend-avatar">'+av(f.username,'',f.id)+'<i class="discord-presence-dot '+esc(presence)+'" aria-label="'+status+'"></i></span><div class="meta"><strong>'+esc(contactName(f))+'</strong><small>'+(f.accepted?status+' · @'+esc(f.username):incoming?'Incoming request':'Outgoing request')+'</small></div><div class="orbit-friend-tools">'+controls+ib(f.accepted?'more':'close',f.accepted?'Manage friendship':incoming?'Decline request':'Cancel request','remove','data-id="'+id+'"')+'</div></div>';
  }
- c.innerHTML='<div class="friend-page orbit-friends">'+(adding?'<section class="orbit-invite"><span class="orbit-entry-icon">'+icon('invite')+'</span><div><h2>Add a friend</h2><p>Use their exact RestCord username to send a request.</p></div><form id="friendform" class="add-input"><label for="invite-username">RestCord username</label><div class="orbit-invite-fields"><input id="invite-username" name="username" aria-label="Username" placeholder="e.g. yourfriend" required maxlength="24" autocomplete="off" spellcheck="false"><button class="primary">Send Friend Request</button></div><div id="friend-status" role="status"></div></form></section>':'<section class="orbit-directory"><div class="orbit-directory-heading"><div><h2>'+(pendingTab?'Requests':'All friends')+'</h2><p>'+(pendingTab?'Manage incoming and outgoing requests.':'Message or call the people you’ve added.')+'</p></div><span class="orbit-directory-count" aria-label="'+pool.length+' total">'+pool.length+'</span></div><div class="orbit-friends-search">'+icon('search')+'<input class="search" type="search" id="friend-search" placeholder="'+(pendingTab?'Search requests':'Search friends')+'" aria-label="Search friends" value="'+esc(filter)+'" autocomplete="off"></div><div id="friend-list">'+(list.length?list.map(row).join(''):query?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite))+'</div></section>')+'</div>';
+ c.innerHTML='<div class="friend-page orbit-friends">'+(adding?'<section class="orbit-invite"><span class="orbit-entry-icon">'+icon('invite')+'</span><div><h2>Add a friend</h2><p>Use their exact RestCord username to send a request.</p></div><form id="friendform" class="add-input"><label for="invite-username">RestCord username</label><div class="orbit-invite-fields"><input id="invite-username" name="username" aria-label="Username" placeholder="e.g. yourfriend" required maxlength="24" autocomplete="off" spellcheck="false"><button class="primary">Send Friend Request</button></div><div id="friend-status" role="status"></div></form></section>':'<section class="orbit-directory"><div class="orbit-directory-heading"><div><h2>'+(pendingTab?'Pending requests':onlineTab?'Online — '+list.length:'All friends')+'</h2><p>'+(pendingTab?'Manage incoming and outgoing requests.':onlineTab?'Friends currently available on RestCord.':'Message or call the people you’ve added.')+'</p></div><span class="orbit-directory-count" aria-label="'+pool.length+' total">'+pool.length+'</span></div><div class="orbit-friends-search">'+icon('search')+'<input class="search" type="search" id="friend-search" placeholder="'+(pendingTab?'Search requests':'Search friends')+'" aria-label="Search friends" value="'+esc(filter)+'" autocomplete="off"></div><div id="friend-list">'+(list.length?list.map(row).join(''):query?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):onlineTab?empty('friends','No friends are online','Your online friends will appear here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite))+'</div></section>')+'</div>';
  const f=document.getElementById('friendform');
  if(f)f.addEventListener('submit',async e=>{
   e.preventDefault();const btn=f.querySelector('button'),status=f.querySelector('#friend-status');
@@ -1221,7 +1313,15 @@ function orbitShared(messages){
  box.innerHTML='<h3>'+icon('image')+' Recent shared media</h3>'+(files.length?'<div class="orbit-media-grid">'+files.map(m=>{const url='/api/rest?media='+encodeURIComponent(m.id);return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+(imageTypes.includes(m.media_mime)?'<img src="'+url+'" loading="lazy" alt="">':'<span>'+icon('file')+'</span>')+'<small title="'+esc(m.media_name)+'">'+esc(m.media_name||'Attachment')+'</small></a>'}).join('')+'</div>':'<p>No files in the loaded conversation.</p>');
 }
 function renderRight(){
- const r=document.getElementById('rightbar');if(!r||view.kind==='friends')return;
+ const r=document.getElementById('rightbar');if(!r)return;
+ if(view.kind==='friends'){
+  r.className='rightbar discord-active-now';
+  const active=state.friends.filter(f=>f.accepted&&['online','away','dnd'].includes(f.presence));
+  const cards=active.map(f=>{const p=f.presence||'online',label=p==='away'?'Idle':p==='dnd'?'Do Not Disturb':'Online';return '<button class="discord-active-person" type="button" data-act="dm" data-id="'+esc(f.id)+'"><span class="discord-friend-avatar">'+av(f.username,'',f.id)+'<i class="discord-presence-dot '+esc(p)+'"></i></span><span class="discord-active-copy"><strong>'+esc(contactName(f))+'</strong><small>'+label+'</small></span></button>'}).join('');
+  r.innerHTML='<section class="discord-active-panel"><h3>Active Now</h3><p>Friends currently available on RestCord.</p>'+(cards||'<div class="discord-active-empty">No one is around right now.</div>')+'</section>';
+  return;
+ }
+ r.className='rightbar';
  const id=view.id;
  if(view.kind==='dm'){
   const fallback={id,username:view.name},cached=profileCache.get(id)?.profile;
@@ -1425,14 +1525,31 @@ function renderChat(){
  record.onclick=()=>recordVoice(record,addFile).catch(e=>notify(e.message));
  wireEmoji(f,composer,key);composer.value=drafts.get(key)||'';composer.addEventListener('input',()=>saveDraft(key,composer.value));
  f.addEventListener('submit',async e=>{
-  e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key),btn=f.querySelector('.send');if((!body&&!file)||btn.disabled)return;
-  btn.disabled=true;composer.value='';saveDraft(key,'');
-  const el=document.getElementById('messages'),pending=document.createElement('article');
-  pending.className='message optimistic is-own mine';pending.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
-  el.append(pending);el.scrollTop=el.scrollHeight;
-  try{await api('send',{...target,body,...(file?{attachment:await attachmentOf(file)}:{})});if(pendingFiles.get(key)===file)pendingFiles.delete(key);if(f.isConnected)syncFile();}
-  catch(err){if(!drafts.has(key))saveDraft(key,body);if(f.isConnected&&!composer.value)composer.value=drafts.get(key)||'';notify(err.message);}
-  finally{pending.remove();if(f.isConnected){btn.disabled=false;composer.focus();}if(key===view.kind+view.id)await loadMessages(true).catch(()=>{});}
+  e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key);if(!body&&!file)return;
+  if(file){pendingFiles.delete(key);if(f.isConnected)syncFile()}
+  composer.value='';saveDraft(key,'');
+  const el=document.getElementById('messages'),pendingMessage=document.createElement('article');
+  pendingMessage.className='message optimistic is-own mine';pendingMessage.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
+  el?.append(pendingMessage);if(el)el.scrollTop=el.scrollHeight;
+  try{
+   const attachment=file?await attachmentOf(file):null;
+   const response=await api('send',{...target,body,...(attachment?{attachment}:{})});
+   pendingMessage.remove();
+   if(response.message){
+    const cached=conversationCache.get(key)||(chatCacheKey===key?chatCache:[]),map=new Map(cached.map(m=>[String(m.id),m]));
+    map.set(String(response.message.id),response.message);
+    const updated=[...map.values()].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);
+    conversationCache.set(key,updated);
+    if(key===view.kind+view.id){chatCache=updated;chatCacheKey=key;paintMessages(updated,true)}
+    updateInboxRow(response.message,false);
+   }else if(key===view.kind+view.id)loadMessages(true).catch(()=>{});
+   if(f.isConnected)syncFile();
+  }catch(err){
+   pendingMessage.remove();
+   if(body&&f.isConnected&&!composer.value){composer.value=body;saveDraft(key,body)}
+   if(file&&!pendingFiles.has(key)){pendingFiles.set(key,file);if(f.isConnected)syncFile()}
+   notify(err.message);
+  }finally{if(f.isConnected)composer.focus()}
  });
 }
 function wireEmoji(form,composer,key){
@@ -1559,7 +1676,23 @@ function openChatSearch(trigger){
  input.oninput=()=>seek(false);form.onsubmit=e=>{e.preventDefault();seek(true,1)};form.querySelector('[type=button]:not(.search-prev)').onclick=()=>openChatSearch();input.focus();
 }
 function retryMessages(){const el=document.getElementById('messages');if(!el)return;el.setAttribute('aria-busy','true');el.innerHTML=skeletonRows(6);loadMessages(true).catch(()=>{})}
-async function loadMessages(force=false){if(view.kind==='friends'){const j=await api('signals',{cursor:signalCursor});queueSignals(j.signals);return}const key=view.kind+view.id,target={id:view.id,kind:view.kind},after=chatCacheKey===key&&chatCache.length?chatCache.at(-1).id:'0';try{const j=await api('messages',{...target,after,sync:true,cursor:signalCursor});queueSignals(j.signals);const el=document.getElementById('messages');if(!el||key!==view.kind+view.id)return;if(chatCacheKey!==key){chatCache=[];chatCacheKey=key}const map=new Map(chatCache.map(m=>[m.id,m]));for(const m of j.messages)map.set(m.id,m);chatCache=[...map.values()].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);if(typeof j.hasOlder==='boolean')olderByChat.set(key,j.hasOlder);conversationCache.set(key,chatCache);if(conversationCache.size>24){const expired=conversationCache.keys().next().value;conversationCache.delete(expired);olderByChat.delete(expired)}paintMessages(chatCache,force)}catch(e){const el=document.getElementById('messages');if(e.status===401)throw e;if(el&&chatKey!==key&&key===view.kind+view.id){el.setAttribute('aria-busy','false');el.innerHTML='<div class="empty"><strong>Could not load messages</strong><p>'+esc(e.message)+'</p><button class="primary load-retry" data-act="retryMessages">Try again</button></div>'}}}
+async function loadMessages(force=false){if(view.kind==='friends'){const j=await api('signals',{cursor:signalCursor});queueSignals(j.signals);return}const key=view.kind+view.id,target={id:view.id,kind:view.kind},after=chatCacheKey===key&&chatCache.length?chatCache.at(-1).id:'0';try{const j=await api('messages',{...target,after,sync:true,cursor:signalCursor});queueSignals(j.signals);const el=document.getElementById('messages');if(!el||key!==view.kind+view.id)return;if(chatCacheKey!==key){chatCache=[];chatCacheKey=key}const map=new Map(chatCache.map(m=>[String(m.id),m]));for(const m of j.messages)map.set(String(m.id),m);chatCache=[...map.values()].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);if(typeof j.hasOlder==='boolean')olderByChat.set(key,j.hasOlder);conversationCache.set(key,chatCache);if(conversationCache.size>24){const expired=conversationCache.keys().next().value;conversationCache.delete(expired);olderByChat.delete(expired)}paintMessages(chatCache,force)}catch(e){const el=document.getElementById('messages');if(e.status===401)throw e;if(el&&chatKey!==key&&key===view.kind+view.id){el.setAttribute('aria-busy','false');el.innerHTML='<div class="empty"><strong>Could not load messages</strong><p>'+esc(e.message)+'</p><button class="primary load-retry" data-act="retryMessages">Try again</button></div>'}}}
+function updateInboxRow(m,initial=false){
+ const dm=m.recipient!==null&&m.recipient!==undefined,peer=dm?(m.sender===user.id?m.recipient:m.sender):null;
+ const key=dm?'dm'+peer:'channel'+m.channel;let row=null;
+ if(dm)row=[...document.querySelectorAll('.orbit-row[data-act="dm"]')].find(x=>x.dataset.id===peer);
+ else{const group=state.servers.find(g=>g.channels?.some(c=>c.id===m.channel));if(group)row=[...document.querySelectorAll('.orbit-row[data-act="group"]')].find(x=>x.dataset.id===group.id)}
+ const current=dm?view.kind==='dm'&&view.id===peer:view.kind==='channel'&&view.id===m.channel;
+ if(!initial&&m.sender!==user.id&&!current)unreadByChat.set(key,true);
+ if(current)unreadByChat.delete(key);
+ if(!row)return;
+ row.classList.toggle('has-unread',unreadByChat.has(key));
+ const small=row.querySelector('.orbit-row-text small');if(small)small.textContent=(m.sender===user.id?'You: ':'')+(m.body||'Attachment');
+ const time=row.querySelector('time')||row.appendChild(document.createElement('time'));
+ time.textContent=new Date(m.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+ const heading=row.closest('.side-scroll')?.querySelector('.side-label[data-list-section="'+(dm?'dm':'group')+'"]');if(heading&&row.previousElementSibling!==heading)heading.after(row);
+}
+async function loadInbox(initial=false){const j=await api('inbox',{after:inboxCursor});for(const m of j.messages||[]){updateInboxRow(m,initial);inboxCursor=String(m.id)}}
 async function loadOlder(){
  const key=view.kind+view.id,target={id:view.id,kind:view.kind},before=chatCache[0]?.id,el=document.getElementById('messages');
  if(!before||!el||olderPending.has(key)||!olderByChat.get(key))return;
@@ -1590,7 +1723,7 @@ function paintMessages(messages,force=false){
  if(!force&&key===chatKey&&version===chatVersion)return;
  const search=document.querySelector('#discord-conversation-search');
  const scroll=key!==chatKey||(!search?.querySelector('input')?.value.trim()&&el.scrollHeight-el.scrollTop-el.clientHeight<120);
- const oldTop=el.scrollTop,pending=el.querySelector('.optimistic'),notes=new Map([...el.querySelectorAll('.voice-note')].map(el=>[el.dataset.note,el]));chatKey=key;chatVersion=version;
+ const oldTop=el.scrollTop,pending=[...el.querySelectorAll('.optimistic')],notes=new Map([...el.querySelectorAll('.voice-note')].map(el=>[el.dataset.note,el]));chatKey=key;chatVersion=version;
  let prevDay='',prevTime=0,prevAuthor=null;
  el.setAttribute('aria-busy','false');
  el.innerHTML=(olderByChat.get(key)?'<button class="older" data-act="older">Load older messages</button>':'')+(!olderByChat.get(key)&&!messages.length?'<section class="orbit-chat-empty"><div class="orbit-empty-content"><span class="orbit-entry-icon">'+icon(view.kind==='channel'?'friends':'chat')+'</span><h1>'+(view.kind==='channel'?'Start the group chat':'No messages yet')+'</h1><p>'+(view.kind==='channel'?'Send the first message for everyone in this group.':'Say hi, share a file, or leave a voice note.')+'</p><button class="secondary" type="button" data-act="focusComposer">'+icon('chat')+' Write a message</button></div></section>':'')+messages.map(m=>{
@@ -1607,15 +1740,15 @@ function paintMessages(messages,force=false){
  if(latest){const row=[...document.querySelectorAll('.orbit-row.selected')].find(e=>e.dataset.act===(view.kind==='channel'?'group':'dm'));
   if(row){row.querySelector('small').textContent=(latest.sender===user.id?'You: ':'')+(latest.body||latest.media_name||'Attachment');const time=row.querySelector('time')||row.appendChild(document.createElement('time'));time.textContent=new Date(latest.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
  }
- if(pending)el.append(pending);
+ for(const pendingMessage of pending)el.append(pendingMessage);
  el.scrollTop=scroll?el.scrollHeight:oldTop;
  search?.dispatchEvent(new Event('restcord:messages-painted'));
 }
-async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null}if(view.kind==='friends'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else if(view.kind!=='friends'&&!document.getElementById('messageform')?.elements.body.value)render()}}
-async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
-function goHome(t='all'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
+async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null;tab='online'}render()}}
+async function enter(initial=null){clearInterval(interval);renderedRouteKey='';inboxCursor='0';unreadByChat.clear();const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='online';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);await api('heartbeat').catch(()=>{});lastHeartbeat=Date.now();await loadInbox(true).catch(()=>{});refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0,lastInboxPoll=Date.now();interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1200:850))return;lastPoll=now;polling=true;try{const tasks=[loadMessages()];if(now-lastInboxPoll>=1500){lastInboxPoll=now;tasks.push(loadInbox())}await Promise.all(tasks);rememberVoice();if(now-lastHeartbeat>=15000){lastHeartbeat=now;api('heartbeat').catch(()=>{})}if(Date.now()-lastRefresh>=10000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();unreadByChat.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
+function goHome(t='online'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
 function goChats(){waScreen='list';serverId=null;view={kind:'friends',name:'Chats'};tab='all';filter='';navOpen=false;render()}
-function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c)view={kind:'channel',id:c.id,name:s.name};else view={kind:'friends',name:'Friends'};render()}
+function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c){unreadByChat.delete('channel'+c.id);view={kind:'channel',id:c.id,name:s.name}}else view={kind:'friends',name:'Friends'};render()}
 function dialog(title,desc,body,submit,callback){modal.hidden=false;modal.className='dialog-backdrop';modal.innerHTML='<section class="dialog" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><form id="dialogform">'+body+'<div id="dialog-error" class="error" hidden></div><div class="dialog-actions"><button class="secondary" type="button" data-act="closeModal">Cancel</button>'+(submit?'<button class="primary" type="submit">'+esc(submit)+'</button>':'')+'</div></form></section>';modal.querySelector('input')?.focus();modal.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(!callback)return;const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{await callback(new FormData(e.currentTarget));closeModal()}catch(err){const box=document.getElementById('dialog-error');box.hidden=false;box.textContent=err.message}finally{btn.disabled=false}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;try{
 if(a==='login'||a==='signup'||a==='forgot'||a==='reset'){auth(a);return}if(a==='resend'){b.disabled=true;try{await api('resend',{email});notify('If the account is awaiting verification, a new code was sent.')}finally{b.disabled=false}return}if(a==='closeModal'){closeModal();return}if(!user)return;
@@ -1635,7 +1768,7 @@ if(a==='historyCallback'){const f=state.friends.find(x=>x.id===id&&x.accepted);i
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'||a==='videoCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username,a==='videoCall');return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
 if(a==='copyMessage'){const message=b.closest('.message')?.querySelector('.message-data > p')?.textContent;if(message){await navigator.clipboard.writeText(message);notify('Message copied.')}return}
-if(a==='toggleDetails'){if(usesDetailsOverlay()){setDetailsOverlay(overlayDetailsKey!==detailKey());return}const hide=preferences.hideDetails===false;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);const detailButton=document.querySelector('.split-toolbar');detailButton?.setAttribute('aria-pressed',String(!hide));if(detailButton?.hasAttribute('aria-expanded'))detailButton.setAttribute('aria-expanded',String(!hide));if(b.closest('#rightbar'))document.querySelector('.split-toolbar')?.focus();return}if(a==='searchChat'){openChatSearch(b);return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab,null,true);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog('profile',b);return}else if(a==='find'){openJump(b)}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
+if(a==='toggleDetails'){if(usesDetailsOverlay()){setDetailsOverlay(overlayDetailsKey!==detailKey());return}const hide=preferences.hideDetails===false;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);const detailButton=document.querySelector('.split-toolbar');detailButton?.setAttribute('aria-pressed',String(!hide));if(detailButton?.hasAttribute('aria-expanded'))detailButton.setAttribute('aria-expanded',String(!hide));if(b.closest('#rightbar'))document.querySelector('.split-toolbar')?.focus();return}if(a==='searchChat'){openChatSearch(b);return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab,null,true);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){unreadByChat.delete('dm'+id);serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog('profile',b);return}else if(a==='find'){openJump(b)}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
 }catch(err){notify(err.message)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();else if(e.key==='Escape'&&usesDetailsOverlay()&&overlayDetailsKey!==null)setDetailsOverlay(false);if(user&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openJump()}});modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 let call=null,groupCall=null,openingGroupCall=false;
@@ -2558,7 +2691,7 @@ async function handleSignal(s){
  if(s.kind==='ice'&&p.epoch===c.epoch){if(c.pc?.remoteDescription)try{await c.pc.addIceCandidate(p.candidate)}catch{}else c.inIce.push(p.candidate)}
 }
 function queueSignals(rows=[]){for(const s of rows){if(BigInt(s.id)<=BigInt(signalCursor))continue;signalCursor=s.id;signalQueue=signalQueue.then(()=>handleSignal(s)).catch(e=>{console.warn(e);notify('Call signaling interrupted.')})}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)loadMessages().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user){loadMessages().catch(()=>{});loadInbox().catch(()=>{});api('heartbeat').catch(()=>{});refresh().catch(()=>{})}});
 let installPrompt,installTimer;
 function hideInstall(){clearTimeout(installTimer);document.querySelector('.install-suggestion')?.remove()}
 function showInstall(apple=false){
