@@ -420,7 +420,7 @@ else if(a==='pushKey'){result={key:vapid().publicKey}}
 else if(a==='pushSubscribe'){const s=b.subscription;if(!validSubscription(s))throw fail(400,'Unsupported push subscription.');await limit(c,'push:'+id,20,3600);await q('insert into push_subscriptions(endpoint_hash,uid,subscription) values($1,$2,$3) ON DUPLICATE KEY UPDATE uid=VALUES(uid),subscription=VALUES(subscription),updated=UTC_TIMESTAMP(3)',[hash(s.endpoint),id,JSON.stringify({endpoint:s.endpoint,keys:s.keys})]);result={ok:true}}
 else if(a==='pushUnsubscribe'){if(typeof b.endpoint==='string'&&b.endpoint.length<=2048)await q('delete from push_subscriptions where uid=$1 and endpoint_hash=$2',[id,hash(b.endpoint)]);result={ok:true}}
 else if(a==='inbox'){
- const cursor=/^\\d{1,20}$/.test(String(b.after))?String(b.after):'0',initial=cursor==='0';
+ const cursor=/^\d{1,20}$/.test(String(b.after))?String(b.after):'0',initial=cursor==='0';
  const rows=(await q('select m.id,m.sender,m.recipient,m.channel,u.username,m.body,m.created from messages m join users u on u.id=m.sender where m.id>$2 and ((m.recipient is not null and (m.sender=$1 or m.recipient=$1) and exists(select 1 from friends f where f.a=least(m.sender,m.recipient) and f.b=greatest(m.sender,m.recipient) and f.accepted)) or (m.channel is not null and exists(select 1 from channels ch join members mm on mm.server=ch.server where ch.id=m.channel and mm.uid=$1))) order by m.id '+(initial?'desc':'asc')+' limit 100',[id,cursor])).rows;
  result={messages:initial?rows.reverse():rows};
 }
