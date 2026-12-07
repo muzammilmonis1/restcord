@@ -125,7 +125,7 @@ async function fixture(overrides={}){
   },
   async del(key,opts){assert.equal(opts.token,envDefaults.BLOB_READ_WRITE_TOKEN);requests.push({action:'del',key});objects.delete(key)}
  };
- const ctx=createContext({Buffer,URL,crypto:webcrypto,console:{error(...args){logs.push(args)}},process:{env}});
+ const ctx=createContext({Buffer,URL,crypto:webcrypto,fetch:async()=>{throw new Error('Unexpected external fetch in unit test')},AbortSignal,console:{error(...args){logs.push(args)}},process:{env}});
  const mods={
   'mysql2/promise':{default:{createPool:options=>{poolOptions=options;return raw}}},nodemailer:{default:{}},'web-push':{default:{}},'@vercel/functions':{waitUntil(){}},
   '@vercel/blob':blob
