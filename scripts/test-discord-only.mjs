@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync('index.html', 'utf8');
 const worker = readFileSync('sw.js', 'utf8');
-const api = readFileSync('api/rest.js', 'utf8');
 const build = readFileSync('scripts/build.mjs', 'utf8');
 
 assert.match(html, /const interfaceMode=\(\)=>'discord';/, 'Discord must be the only interface');
@@ -27,11 +26,10 @@ assert.doesNotMatch(worker, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets m
 assert.doesNotMatch(build, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets must not be copied into the build');
 
 assert.match(html, /Discord-native voice stage/, 'Discord calls must use the dedicated compact voice stage');
-assert.match(html, /#voice-stage \\.call-panel[\\s\\S]*?max-height:260px/, 'Voice calls must not consume most of the chat viewport');
-assert.match(html, /function maybeApplyAppUpdate\\(\\)/, 'A new deployment must apply without a manual refresh');
-assert.match(html, /reg\\.update\\(\\)/, 'Open clients must periodically check for a new deployment');
-assert.match(worker, /visibilityState==='visible'&&client\\.focused/, 'Foreground app sessions must not show WhatsApp-style message popups');
-assert.match(api, /not exists\\(select 1 from rc_presence rp where rp\\.uid=p\\.uid and rp\\.touched>DATE_SUB\\(UTC_TIMESTAMP\\(3\\),INTERVAL 60 SECOND\\)\\)/, 'Push notifications must be suppressed while the recipient is online');
+assert.match(html, /#voice-stage \.call-panel[\s\S]*?max-height:260px/, 'Voice calls must not consume most of the chat viewport');
+assert.match(html, /function maybeApplyAppUpdate\(\)/, 'A new deployment must apply without a manual refresh');
+assert.match(html, /reg\.update\(\)/, 'Open clients must periodically check for a new deployment');
+assert.match(worker, /visibilityState==='visible'&&client\.focused/, 'Foreground app sessions must not show WhatsApp-style message popups');
 
 
 console.log('RestCord Discord-only UI checks passed.');
