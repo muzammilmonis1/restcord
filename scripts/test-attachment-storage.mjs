@@ -201,12 +201,12 @@ test('direct recovery confirms room participants and enforces host/guest signali
  const f=await fixture({room:{initiator:actor,guest:peer}});
  const first=await f.post('callStatus',{callId});
  assert.deepEqual(JSON.parse(first.body),{active:true,host:true});
- const offer=await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0'}}});
+ const offer=await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}});
  assert.equal(offer.statusCode,200);
  assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,403);
  f.state.room={initiator:peer,guest:actor};
  assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,200);
- assert.equal((await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0'}}})).statusCode,403);
+ assert.equal((await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}})).statusCode,403);
  assert.equal((await f.post('callSignal',{callId,signal:'reanswer',payload:{epoch:'bad'}})).statusCode,400);
  f.state.room=null;
  assert.equal(JSON.parse((await f.post('callStatus',{callId})).body).active,false);
@@ -300,6 +300,22 @@ test('DM screen shares require an active call; normal voice still rejects screen
  assert.equal((await route('scrOffer',offer)).statusCode,403);
  f.state.room={initiator:actor,guest:peer};f.state.allowed=false;
  assert.equal((await route('scrOffer',offer)).statusCode,403);
+});
+test('direct video calls require an explicit video flag and audio/video SDP',async()=>{
+ const room='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+ const offer={type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n'};
+ const unmarked=await fixture();
+ assert.equal((await unmarked.post('callSignal',{id:peer,callId:room,signal:'offer',payload:{sdp:offer}})).statusCode,400);
+ const marked=await fixture();
+ assert.equal((await marked.post('callSignal',{id:peer,callId:room,signal:'offer',payload:{sdp:offer,video:true}})).statusCode,200);
+ const stored=marked.sql.find(x=>x.stmt.startsWith('insert into call_signals'));
+ const payload=JSON.parse(stored.args.at(-1));
+ assert.equal(payload.video,true);
+ assert.match(payload.sdp.sdp,/^m=audio /m);
+ assert.match(payload.sdp.sdp,/^m=video /m);
+ const extra={...offer,sdp:offer.sdp+'m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n'};
+ const invalid=await fixture();
+ assert.equal((await invalid.post('callSignal',{id:peer,callId:room,signal:'offer',payload:{sdp:extra,video:true}})).statusCode,400);
 });
 test('group screen signals need current call and both matching participant leases',async()=>{
  const f=await fixture({member:true,group:{call_id:scrRoom,host:actor},people:[{uid:actor,lease:txLease},{uid:peer,lease:rxLease}]});
