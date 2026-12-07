@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync('index.html', 'utf8');
 const worker = readFileSync('sw.js', 'utf8');
+const api = readFileSync('api/rest.js', 'utf8');
 const build = readFileSync('scripts/build.mjs', 'utf8');
 
 assert.match(html, /const interfaceMode=\(\)=>'discord';/, 'Discord must be the only interface');
@@ -14,7 +15,7 @@ assert.match(html, /data-act="videoCall"/, 'Direct video calls must be reachable
 assert.match(html, /function enableCallCamera\(c\)/, 'Direct video calls must have camera controls');
 assert.match(html, /id="remote-video"/, 'Direct video calls must render a remote video surface');
 assert.doesNotMatch(html, /whatsapp|interfaceOptions|maybeInterfaceHint|data-style=[\"']bubbles|doodles\\.svg/i, 'No alternate chat interface or bubble theme may remain in the client');
-assert.match(worker, /restcord-shell-v32/, 'Service worker cache must be versioned');
+assert.match(worker, /restcord-shell-v33/, 'Service worker cache must be versioned');
 assert.match(html, /function patchRoot\(markup\)/, 'Navigation must patch the mounted workspace instead of replacing the app');
 assert.match(html, /async function loadInbox\(initial=false\)/, 'Inbox updates must be polled incrementally');
 assert.match(html, /function updateInboxRow\(m,initial=false\)/, 'Incoming messages must update conversation previews');
@@ -24,5 +25,13 @@ assert.match(html, /discord-active-panel/, 'Friends view must include an Active 
 assert.match(html, /const pendingTab=tab==='pending',adding=tab==='add',onlineTab=tab==='online'/, 'Friends view must include an Online filter');
 assert.doesNotMatch(worker, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets must not be cached');
 assert.doesNotMatch(build, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets must not be copied into the build');
+
+assert.match(html, /Discord-native voice stage/, 'Discord calls must use the dedicated compact voice stage');
+assert.match(html, /#voice-stage \\.call-panel[\\s\\S]*?max-height:260px/, 'Voice calls must not consume most of the chat viewport');
+assert.match(html, /function maybeApplyAppUpdate\\(\\)/, 'A new deployment must apply without a manual refresh');
+assert.match(html, /reg\\.update\\(\\)/, 'Open clients must periodically check for a new deployment');
+assert.match(worker, /visibilityState==='visible'&&client\\.focused/, 'Foreground app sessions must not show WhatsApp-style message popups');
+assert.match(api, /not exists\\(select 1 from rc_presence rp where rp\\.uid=p\\.uid and rp\\.touched>DATE_SUB\\(UTC_TIMESTAMP\\(3\\),INTERVAL 60 SECOND\\)\\)/, 'Push notifications must be suppressed while the recipient is online');
+
 
 console.log('RestCord Discord-only UI checks passed.');
