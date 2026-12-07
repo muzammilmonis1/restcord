@@ -107,8 +107,8 @@ const screenSignals=new Set(['scrOffer','scrAnswer','scrIce','scrStop']);
 function directCallDescription(kind,payload){
  const text=payload?.sdp?.sdp;
  if(payload?.video!==undefined&&typeof payload.video!=='boolean')throw fail(400,'Invalid video-call flag.');
- if(payload?.sdp?.type!==kind||typeof text!=='string'||!/^v=0(?:\\r?\\n)/.test(text)||text.length>12500)throw fail(400,'Invalid call description.');
- const media=[...text.matchAll(/^m=([^\\s]+) /gm)].map(x=>x[1]),video=payload.video===true;
+ if(payload?.sdp?.type!==kind||typeof text!=='string'||!/^v=0(?:\r?\n)/.test(text)||text.length>12500)throw fail(400,'Invalid call description.');
+ const media=[...text.matchAll(/^m=([^\s]+) /gm)].map(x=>x[1]),video=payload.video===true;
  if(media.length!==(video?2:1)||media.filter(x=>x==='audio').length!==1||media.filter(x=>x==='video').length!==(video?1:0)||media.some(x=>!['audio','video'].includes(x)))throw fail(400,'Call media does not match the requested call type.');
  return {...payload,video};
 }
