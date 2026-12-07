@@ -1093,7 +1093,7 @@ function render(){if(!user)return;document.body.dataset.interface=interfaceMode(
 syncAvatars([user,...state.friends]);
  const group=view.kind==='channel',dm=view.kind==='dm',fpage=!group&&!dm,profile=dm?profileCache.get(view.id)?.profile:null;
  const label=dm?knownName(view.id,state.friends.find(f=>f.id===view.id)?.username||view.name):view.name;
- const wa=interfaceMode()==='whatsapp',screen=fpage?waScreen:'chat';
+ const wa=false,screen='chat';
  if(overlayDetailsKey!==detailKey())overlayDetailsKey=null;
  const detailOverlay=usesDetailsOverlay()&&overlayDetailsKey!==null;
  const detailExpanded=usesDetailsOverlay()?detailOverlay:preferences.hideDetails===false;
