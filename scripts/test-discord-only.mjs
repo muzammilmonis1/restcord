@@ -14,7 +14,7 @@ assert.match(html, /data-act="videoCall"/, 'Direct video calls must be reachable
 assert.match(html, /function enableCallCamera\(c\)/, 'Direct video calls must have camera controls');
 assert.match(html, /id="remote-video"/, 'Direct video calls must render a remote video surface');
 assert.doesNotMatch(html, /whatsapp|interfaceOptions|maybeInterfaceHint|data-style=[\"']bubbles|doodles\\.svg/i, 'No alternate chat interface or bubble theme may remain in the client');
-assert.match(worker, /restcord-shell-v33/, 'Service worker cache must be versioned');
+assert.match(worker, /restcord-shell-v34/, 'Service worker cache must be versioned');
 assert.match(html, /function patchRoot\(markup\)/, 'Navigation must patch the mounted workspace instead of replacing the app');
 assert.match(html, /async function loadInbox\(initial=false\)/, 'Inbox updates must be polled incrementally');
 assert.match(html, /function updateInboxRow\(m,initial=false\)/, 'Incoming messages must update conversation previews');
@@ -39,4 +39,9 @@ assert.doesNotMatch(html, /\.chat:has\(#voice-stage \.call-panel\)|\.orbit-app:h
 assert.match(html, /#voice-stage \.call-panel\{[\s\S]*?min-height:0!important;max-height:144px!important/, 'Voice stage must stay compact on desktop');
 assert.match(html, /body\[data-interface=discord\]>.call-panel\{[\s\S]*?bottom:82px!important/, 'Calls outside the active DM must use a compact dock instead of a centered modal');
 
+assert.match(html, /discord-app-titlebar/, 'Discord desktop app must have a compact title strip');
+assert.match(html, /grid-template-columns:72px 304px minmax\(0,1fr\)/, 'Desktop column geometry must match reference');
+assert.match(html, /discord-dm-presence/, 'Direct messages must include live presence dots');
+assert.match(html, /discord-settings-modal \.settings-dialog/, 'Settings modal must use the reference dark geometry');
+assert.match(html, /@media\(max-width:799px\)/, 'Mobile UI must remain responsive');
 console.log('RestCord Discord-only UI checks passed.');
