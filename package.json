@@ -15,6 +15,8 @@
   },
   "scripts": {
     "check": "node --check api/rest.js",
+    "test": "node --experimental-vm-modules --test scripts/test-*.mjs",
+    "test:ui": "node --test scripts/test-ui-refresh.mjs",
     "test:storage": "node --experimental-vm-modules --test scripts/test-attachment-storage.mjs"
   }
 }
