@@ -33,10 +33,10 @@ assert.match(worker, /visibilityState==='visible'&&client\.focused/, 'Foreground
 
 
 
-assert.match(html, /String\\(call\\.peer\\)===String\\(view\\.id\\)/, 'A direct call must dock in the matching DM even if API ID types differ');
-assert.doesNotMatch(html, /view\\.kind==='dm'&&call\\?\\.peer===view\\.id&&!call\\?\\.incoming/, 'Incoming calls in the active DM must not be forced into a floating overlay');
-assert.doesNotMatch(html, /\\.chat:has\\(#voice-stage \\.call-panel\\)|\\.orbit-app:has\\(#voice-stage \\.call-panel\\)/, 'A call must not resize the app, message feed, or composer');
-assert.match(html, /#voice-stage \\.call-panel\\{[\\s\\S]*?min-height:0!important;max-height:184px!important/, 'Voice stage must stay compact on desktop');
-assert.match(html, /body\\[data-interface=discord\\]>.call-panel\\{[\\s\\S]*?bottom:82px!important/, 'Calls outside the active DM must use a compact dock instead of a centered modal');
+assert.ok(html.includes("String(call.peer)===String(view.id)"), 'A direct call must dock in the matching DM even if API ID types differ');
+assert.doesNotMatch(html, /view\.kind==='dm'&&call\?\.peer===view\.id&&!call\?\.incoming/, 'Incoming calls in the active DM must not be forced into a floating overlay');
+assert.doesNotMatch(html, /\.chat:has\(#voice-stage \.call-panel\)|\.orbit-app:has\(#voice-stage \.call-panel\)/, 'A call must not resize the app, message feed, or composer');
+assert.match(html, /#voice-stage \.call-panel\{[\s\S]*?min-height:0!important;max-height:184px!important/, 'Voice stage must stay compact on desktop');
+assert.match(html, /body\[data-interface=discord\]>.call-panel\{[\s\S]*?bottom:82px!important/, 'Calls outside the active DM must use a compact dock instead of a centered modal');
 
 console.log('RestCord Discord-only UI checks passed.');
