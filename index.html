@@ -2380,7 +2380,7 @@ async function enableCallMic(c){
   if(!track)throw Error('No microphone track');
   if(!mayCaptureMic(c)){stream.getTracks().forEach(t=>t.stop());return}
   // A late permission grant attaches to the already negotiated sender without reconnecting.
-  track.enabled=false;c.stream=stream;
+  track.enabled=false;const existingVideo=c.stream?.getVideoTracks().filter(t=>t.readyState==='live')||[];for(const videoTrack of existingVideo)if(!stream.getTracks().includes(videoTrack))stream.addTrack(videoTrack);c.stream=stream;
   const senders=c.peers?[...c.peers.values()].map(p=>p.sender).filter(Boolean):[c.sender].filter(Boolean);
   await Promise.all(senders.map(sender=>{
    if(sender.track===track)return;
