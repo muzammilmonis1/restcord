@@ -1279,6 +1279,480 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  body[data-interface=discord]>.call-panel[data-minimized]{display:none!important}
 }
 
+
+/* RestCord reference-calibrated Discord desktop workspace, 2026-12-08.
+   UI geometry compared through the connected Rest Control extension at 1920px. */
+@media(min-width:800px){
+ body[data-interface="discord"]{background:#000;color:#e8e9ed;font-family:"gg sans","Segoe UI",Arial,system-ui,sans-serif}
+ body[data-interface="discord"] .app.orbit-app{
+  --rail-width:72px;--side-width:304px;--head-height:48px;
+  --dc-rail:#050505;--dc-sidebar:#0b0b0d;--dc-canvas:#000;
+  --dc-line:#232428;--dc-field:#151518;--dc-float:#19191b;
+  --dc-hover:#1e1e21;--dc-selected:#28282c;
+  --dc-text:#f1f2f4;--dc-muted:#b9bbc3;--dc-subtle:#92959e;--dc-accent:#5865f2;
+  --rail:#050505;--side:#0b0b0d;--bg:#000;--line:#232428;
+  --text:#f1f2f4;--muted:#b9bbc3;--dim:#92959e;--input:#19191c;--brand:#5865f2;
+  display:grid!important;grid-template-columns:72px 304px minmax(0,1fr)!important;
+  grid-template-rows:32px minmax(0,1fr)!important;
+  height:100dvh;min-height:0;overflow:hidden;background:#000!important;color:#f1f2f4;
+ }
+ body[data-interface="discord"] .orbit-app>.discord-app-titlebar{
+  grid-column:1/-1;grid-row:1;position:relative;z-index:5;
+  min-height:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  gap:7px;background:#020203;border-bottom:1px solid #161618;
+  color:#dbdde2;font-size:12px;font-weight:650;letter-spacing:.02em;user-select:none;
+ }
+ body[data-interface="discord"] .discord-app-titlebar .icon{width:15px;height:15px;color:#a9acb5}
+ body[data-interface="discord"] .orbit-app>.rail{
+  grid-column:1;grid-row:2;min-width:72px;width:72px!important;max-width:72px;
+  height:100%;border:0!important;border-radius:0!important;background:#030303!important;
+  padding:8px 0 18px;align-items:center;gap:7px;overflow-y:auto;scrollbar-width:none;
+ }
+ body[data-interface="discord"] .orbit-app>.rail .orbit-dock{display:flex;flex-direction:column;align-items:center;gap:9px;width:72px}
+ body[data-interface="discord"] .orbit-app>.rail .rail-auxiliary{display:none!important}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button{
+  flex:none;width:42px;height:42px;min-width:42px;min-height:42px;
+  border-radius:14px;background:#171719;border:0;color:#d8dae1;
+  box-shadow:none;transition:border-radius .15s ease,background .15s ease;
+ }
+ body[data-interface="discord"] .orbit-app>.rail .rail-button:is(:hover,.active,.route-current){
+  border-radius:13px;background:#5865f2;color:#fff;
+ }
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo{
+  background:#5865f2!important;color:white!important;
+ }
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.add{background:#202124;color:#39b66e}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.add:hover{background:#248d51;color:#fff}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button .icon{width:24px;height:24px}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button:first-child:before{
+  content:"";position:absolute;left:-15px;top:11px;width:4px;height:20px;
+  border-radius:0 4px 4px 0;background:#f2f3f5;
+ }
+ body[data-interface="discord"] .orbit-app>.sidebar{
+  grid-column:2;grid-row:2;display:flex!important;flex-direction:column;
+  width:304px!important;min-width:304px;max-width:304px;height:100%;
+  background:#0b0b0d!important;border:0!important;border-right:1px solid #202023!important;
+  border-radius:0!important;box-shadow:none!important;min-height:0;
+ }
+ body[data-interface="discord"] .orbit-app>.sidebar .sidebar-top{
+  height:48px!important;min-height:48px;max-height:48px;
+  display:flex;align-items:center;padding:6px 8px!important;
+  background:#0b0b0d!important;border-bottom:1px solid #212125!important;
+  box-shadow:none!important;
+ }
+ body[data-interface="discord"] .orbit-app>.sidebar .sidebar-search{
+  width:100%;min-height:32px;height:32px;display:flex;align-items:center;
+  padding:0 12px;border:1px solid #242428;border-radius:5px;
+  background:#171719!important;color:#dbdde3!important;text-align:center;
+  font-size:13px;font-weight:500;
+ }
+ body[data-interface="discord"] .orbit-app>.sidebar .sidebar-search span{flex:1}
+ body[data-interface="discord"] .orbit-app>.sidebar .sidebar-search kbd{opacity:.55;font-size:9px}
+ body[data-interface="discord"] .orbit-app>.sidebar .sidebar-search:hover{background:#202023!important}
+ body[data-interface="discord"] .orbit-app>.sidebar .side-scroll{
+  min-height:0;flex:1;padding:8px 7px 18px;overflow-y:auto;
+  scrollbar-color:#28282b transparent;scrollbar-width:thin;
+ }
+ body[data-interface="discord"] .orbit-app .discord-sidebar-nav{
+  display:grid;gap:2px;margin:0 0 14px;
+  padding-bottom:14px;border-bottom:1px solid #252528;
+ }
+ body[data-interface="discord"] .orbit-app .discord-sidebar-nav .row{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:40px;
+  border-radius:5px;padding:0 10px;
+  color:#a8abb4;font-size:14px;font-weight:600;
+ }
+ body[data-interface="discord"] .orbit-app .discord-sidebar-nav .row:is(:hover,[aria-current=page]){
+  background:#28282c;color:#eff0f3;
+ }
+ body[data-interface="discord"] .orbit-app .discord-sidebar-nav .icon{width:20px;height:20px}
+ body[data-interface="discord"] .orbit-app .side-label{
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:25px;margin:6px 7px 1px;padding:0 4px;
+  color:#92959d;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;
+ }
+ body[data-interface="discord"] .orbit-app .side-label [data-act]{
+  width:23px;height:23px;color:#92959d;border-radius:5px;
+ }
+ body[data-interface="discord"] .orbit-app .side-label [data-act]:hover{background:#242427;color:#fff}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row{
+  width:100%;height:44px;min-height:44px;max-height:44px;display:flex;
+  gap:10px;align-items:center;border:0;border-radius:5px;
+  padding:4px 9px;margin:0 0 1px;background:transparent;
+  color:#a6a7af;font-size:14px;font-weight:500;overflow:hidden;
+ }
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row:is(:hover,.selected){
+  background:#29292d;color:#f1f2f4;
+ }
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .avatar.small,
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-group-icon{
+  width:32px;height:32px;min-width:32px;border-radius:50%;
+ }
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-group-icon{display:grid;place-items:center}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-row-text{
+  flex:1;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;
+ }
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-row-text strong{
+  font-size:14px;line-height:17px;font-weight:600;color:inherit;
+ }
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-row-text small{
+  display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  color:#8d909a;font-size:11px;line-height:13px;white-space:nowrap;
+ }
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row.selected .orbit-row-text small{color:#bdc0c9}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row time{display:none!important}
+ body[data-interface="discord"] .discord-dm-avatar{position:relative;display:inline-grid;place-items:center;flex:none;width:32px;height:32px}
+ body[data-interface="discord"] .discord-dm-presence{
+  position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;
+  border:3px solid #0b0b0d;border-radius:50%;background:#797c84;z-index:1;
+ }
+ body[data-interface="discord"] .discord-dm-presence.online{background:#23a55a}
+ body[data-interface="discord"] .discord-dm-presence.away{background:#f0b232}
+ body[data-interface="discord"] .discord-dm-presence.dnd{background:#f23f43}
+ body[data-interface="discord"] .orbit-app .orbit-account-wrap{
+  margin:0;padding:0 7px 7px;background:#0b0b0d;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-account-wrap .account{
+  height:58px;display:flex;align-items:center;gap:6px;
+  background:#171719!important;border:1px solid #242428!important;
+  border-radius:9px;padding:5px 8px;box-shadow:none;
+ }
+ body[data-interface="discord"] .orbit-app .account .discord-own-profile{
+  flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding:0;
+ }
+ body[data-interface="discord"] .orbit-app .account .account-text{min-width:0}
+ body[data-interface="discord"] .orbit-app .account .account-text strong{
+  font-size:12px;font-weight:750;line-height:15px;color:#f2f3f5;
+ }
+ body[data-interface="discord"] .orbit-app .account .account-text small{
+  font-size:11px;line-height:14px;color:#a3a5af;
+ }
+ body[data-interface="discord"] .orbit-app .account .icon-button{width:27px;height:30px}
+ body[data-interface="discord"] .orbit-app>.main{
+  grid-column:3;grid-row:2;display:flex;flex-direction:column;
+  min-width:0;min-height:0;width:100%;overflow:hidden;background:#000!important;
+ }
+ body[data-interface="discord"] .orbit-app>.main>.topbar{
+  width:100%;height:48px!important;min-height:48px!important;max-height:48px;
+  flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;
+  background:#000!important;border:0;border-bottom:1px solid #242428!important;
+  box-shadow:none!important;z-index:3;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .title{display:flex;align-items:center;gap:9px;min-width:0}
+ body[data-interface="discord"] .orbit-app .topbar .title>.avatar.small{
+  width:27px;height:27px;min-width:27px;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .orbit-room-name strong{
+  color:#f2f3f5;font-size:14px;font-weight:750;letter-spacing:0;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .orbit-room-name small{
+  display:inline!important;color:#9a9da7;font-size:11px;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .tabs{gap:13px;overflow:hidden}
+ body[data-interface="discord"] .orbit-app .topbar .tab{
+  min-height:30px;padding:4px 11px;border-radius:6px;
+  color:#b9bbc3;font-size:14px;font-weight:550;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .tab:is(:hover,.active){
+  background:#262629;color:#f2f3f5;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .tab.add:not(.active){
+  background:#5865f2;color:#fff;padding:5px 13px;font-weight:650;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .tab.add.active{
+  background:#262629;color:#50c878;
+ }
+ body[data-interface="discord"] .orbit-app .topbar :is(.icon-button,.call-button){
+  background:transparent;color:#aeb1ba;border-radius:5px;
+ }
+ body[data-interface="discord"] .orbit-app .topbar :is(.icon-button,.call-button):hover{
+  background:#1f2024;color:#fff;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .discord-message-search{
+  width:230px!important;height:31px;padding:0 9px!important;gap:6px;
+  justify-content:space-between!important;border:1px solid #232327!important;
+  background:#131316!important;color:#b5b7bf;
+ }
+ body[data-interface="discord"] .orbit-app .topbar .discord-message-search .discord-search-label{
+  display:inline!important;flex:1;text-align:left;font-size:12px;color:#92949c;
+ }
+ body[data-interface="discord"] .orbit-app>.main>.body{
+  min-width:0;min-height:0;flex:1;display:flex;background:#000!important;
+ }
+ body[data-interface="discord"] .orbit-app .body>.content{
+  min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;
+  background:#000!important;
+ }
+ body[data-interface="discord"] .orbit-app .chat{
+  display:flex;flex-direction:column;min-height:0;height:100%;flex:1;
+  background:#000!important;
+ }
+ body[data-interface="discord"] .orbit-app .messages{
+  flex:1;min-height:0;padding:12px 0 8px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-color:#27272b transparent;scrollbar-width:thin;background:#000;
+ }
+ body[data-interface="discord"] .orbit-app .message{
+  position:relative;display:flex;align-items:flex-start;gap:14px;flex:none;
+  min-height:0;margin:0;padding:3px 16px;line-height:1.36;background:transparent;
+  color:#e5e6e8;border:0;border-radius:0;
+ }
+ body[data-interface="discord"] .orbit-app .message:not(.is-grouped){padding-top:13px}
+ body[data-interface="discord"] .orbit-app .message:is(:hover,:focus-within){background:#0f0f11}
+ body[data-interface="discord"] .orbit-app .message>.avatar.big{
+  width:40px;height:40px;min-width:40px;flex:none;border-radius:50%;font-size:16px;
+ }
+ body[data-interface="discord"] .orbit-app .message.is-grouped{
+  padding-left:70px;margin-top:0;
+ }
+ body[data-interface="discord"] .orbit-app .message .message-data{flex:1;min-width:0}
+ body[data-interface="discord"] .orbit-app .message .message-meta{
+  display:flex;align-items:baseline;gap:7px;min-height:20px;
+ }
+ body[data-interface="discord"] .orbit-app .message .message-meta strong{
+  font-size:14px;font-weight:700;color:#eff0f3;
+ }
+ body[data-interface="discord"] .orbit-app .message .message-meta time{
+  font-size:10px;font-weight:450;color:#9497a1;margin:0;
+ }
+ body[data-interface="discord"] .orbit-app .message p{
+  margin:0;color:#d9dbe0;line-height:1.42;font-size:14px;font-weight:430;
+ }
+ body[data-interface="discord"] .orbit-app .message.is-grouped p{margin:0}
+ body[data-interface="discord"] .orbit-app .message .message-tools{
+  position:absolute;right:13px;top:-14px;z-index:2;
+  border:1px solid #2e3034;background:#17181b;border-radius:7px;
+ }
+ body[data-interface="discord"] .orbit-app .date-divider{
+  margin:14px 16px 10px;gap:8px;color:#989aa2;font-size:10px;font-weight:550;
+ }
+ body[data-interface="discord"] .orbit-app .date-divider:before,
+ body[data-interface="discord"] .orbit-app .date-divider:after{background:#29292d}
+ body[data-interface="discord"] .orbit-app .composer-wrap{
+  flex:none;min-width:0;padding:0 8px 8px;margin:0;background:#000!important;
+ }
+ body[data-interface="discord"] .orbit-app .composer{
+  min-height:58px;height:58px;display:flex;align-items:center;gap:8px;
+  background:#18181b!important;border:1px solid #27272b!important;
+  border-radius:8px;box-shadow:none;padding:8px 12px;
+ }
+ body[data-interface="discord"] .orbit-app .composer input[name=body]{
+  flex:1;min-width:0;border:0;background:transparent!important;
+  color:#e5e6ea;font-size:14px;padding:8px 4px;
+ }
+ body[data-interface="discord"] .orbit-app .composer input[name=body]::placeholder{color:#9497a1}
+ body[data-interface="discord"] .orbit-app .composer .composer-toolbar{
+  display:flex;align-items:center;gap:6px;min-width:0;
+ }
+ body[data-interface="discord"] .orbit-app .composer .icon-button{
+  width:31px;height:35px;min-width:31px;display:grid;place-items:center;
+  border:0;border-radius:6px;background:transparent;color:#adafb9;
+ }
+ body[data-interface="discord"] .orbit-app .composer .icon-button:hover{color:#fff;background:#27272c}
+ body[data-interface="discord"] .orbit-app .composer .send{
+  color:#c7c9fc;background:transparent!important;box-shadow:none;
+ }
+ body[data-interface="discord"] .orbit-app .composer-wrap>small{display:none!important}
+ body[data-interface="discord"] .orbit-app .rightbar{
+  flex:none;width:312px!important;min-width:312px;
+  padding:0!important;background:#0b0b0e!important;
+  border:0!important;border-left:1px solid #212126!important;
+  overflow:auto;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .discord-profile-scroll{height:calc(100% - 58px)}
+ body[data-interface="discord"] .orbit-app .rightbar .rc-profile{
+  width:100%;margin:0;border:0;background:transparent;border-radius:0;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-banner{
+  height:116px!important;border:0!important;background:#222127;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-banner img{
+  width:100%;height:100%;object-fit:cover;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-avatar{background:#0b0b0e}
+ body[data-interface="discord"] .orbit-app .rightbar .profile-content{
+  padding:44px 17px 15px;color:#e7e8eb;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-content h3{
+  font-size:20px;font-weight:750;letter-spacing:-.02em;margin:0 0 2px;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-handle{
+  font-size:12px;color:#b9bbc2;line-height:1.6;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-status{font-size:12px;color:#c4c6ca}
+ body[data-interface="discord"] .orbit-app .rightbar .profile-field{
+  padding:11px 0;border-top:1px solid #232327;margin:12px 0 0;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-field strong{
+  text-transform:none;letter-spacing:0;font-size:12px;color:#e6e7eb;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .profile-field p{
+  margin:7px 0 0;text-align:left;color:#bebfc7;font-size:12px;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .discord-profile-footer{
+  padding:8px 14px;height:58px;background:#0b0b0e;border-top:1px solid #202025;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .discord-profile-footer .profile-open{
+  width:100%;height:39px;min-height:39px;margin:0;border-radius:5px;
+  background:#26262a;border:1px solid #343439;color:#e8e9ed;
+  font-size:13px;font-weight:550;
+ }
+ body[data-interface="discord"] .orbit-app .rightbar .discord-profile-footer .profile-open:hover{
+  background:#33343a;color:#fff;
+ }
+ body[data-interface="discord"] .orbit-app .friend-page.orbit-friends{
+  flex:1;width:100%;max-width:none;margin:0;
+  padding:14px 23px 20px;background:#000;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-directory{display:flex;flex-direction:column}
+ body[data-interface="discord"] .orbit-app .orbit-directory .orbit-friends-search{
+  order:0;display:flex;align-items:center;height:40px;min-height:40px;
+  margin:0 0 19px;padding:0 12px;border-radius:5px;
+  border:1px solid #28282c!important;background:#111114!important;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-directory .orbit-friends-search input{
+  height:100%;font-size:14px;color:#e4e6ec;background:transparent!important;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading{
+  order:1;margin:0 0 10px;min-height:20px;padding:0;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading h2{
+  font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;color:#afb1b9;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading p,
+ body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-count{display:none!important}
+ body[data-interface="discord"] .orbit-app .orbit-directory #friend-list{order:2;min-width:0}
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend{
+  display:flex;align-items:center;gap:12px;height:62px;min-height:62px;
+  margin:0;padding:7px 8px;border:0;border-top:1px solid #242428!important;
+  background:transparent;border-radius:0;color:#e5e6e9;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend:hover{
+  background:#18181b;border-radius:5px;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .avatar{
+  width:38px;height:38px;font-size:14px;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta strong{
+  color:#e4e6e9;font-size:14px;font-weight:700;line-height:17px;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta small{
+  color:#9497a1;font-size:11px;line-height:15px;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools{
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools .icon-button{
+  width:34px;height:34px;border-radius:50%;background:#191a1e;color:#adb0bb;
+ }
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools .icon-button:hover{
+  background:#303038;color:#fff;
+ }
+ body[data-interface="discord"] .orbit-app[data-conversation=none] .rightbar.discord-active-now{
+  display:block!important;width:312px!important;min-width:312px!important;
+  padding:16px!important;background:#0b0b0e!important;
+ }
+ body[data-interface="discord"] .orbit-app .discord-active-panel h3{
+  margin:2px 0 18px;color:#e9eaf0;font-size:17px;font-weight:750;
+ }
+ body[data-interface="discord"] .orbit-app .discord-active-panel>p{
+  margin:0 0 15px;font-size:12px;color:#9a9ca6;
+ }
+ body[data-interface="discord"] .orbit-app .discord-active-person{
+  display:flex;align-items:center;gap:10px;width:100%;
+  min-height:61px;margin:0 0 8px;padding:8px;
+  border:1px solid #28282d;border-radius:9px;background:#131316;text-align:left;
+ }
+ body[data-interface="discord"] .orbit-app .discord-active-person:hover{background:#202024}
+ body[data-interface="discord"] .orbit-app .discord-active-empty{
+  padding:24px 0;text-align:left;color:#94979f;font-size:13px;
+ }
+ body[data-interface="discord"] .orbit-app #voice-stage{flex:none;min-height:0}
+ body[data-interface="discord"] .orbit-app #voice-stage .call-panel{
+  max-width:100%;border-radius:0;box-shadow:none;background:#0e0e10;
+ }
+ body[data-interface="discord"] .orbit-app #voice-stage .call-actions{
+  justify-content:center;gap:8px;
+ }
+ body[data-interface="discord"] .orbit-app #voice-stage .call-tile{
+  background:#1c1c20;border-color:#333339;
+ }
+ body[data-interface="discord"] .orbit-app #voice-stage :is(.pulse-secondary,.pulse-mic){
+  background:#28282d!important;border-color:#3a3b40!important;color:#f0f1f3!important;
+ }
+ body[data-interface="discord"] .orbit-app #voice-stage #hang-call{
+  background:#da373c!important;border-color:#da373c!important;color:#fff!important;
+ }
+ body[data-interface="discord"] .orbit-app :is(.rail,.side-scroll,.messages,.rightbar)::-webkit-scrollbar{width:7px}
+ body[data-interface="discord"] .orbit-app :is(.side-scroll,.messages,.rightbar)::-webkit-scrollbar-thumb{
+  background:#26262b;border-radius:5px;
+ }
+ body[data-interface="discord"] .orbit-app :is(button,input,textarea,select):focus-visible{
+  outline:2px solid #8991ff;outline-offset:2px;
+ }
+}
+@media(min-width:800px) and (max-width:1180px){
+ body[data-interface="discord"] .app.orbit-app{
+  --side-width:270px;grid-template-columns:72px 270px minmax(0,1fr)!important;
+ }
+ body[data-interface="discord"] .orbit-app>.sidebar{width:270px!important;min-width:270px;max-width:270px}
+ body[data-interface="discord"] .orbit-app .rightbar{width:270px!important;min-width:270px}
+ body[data-interface="discord"] .orbit-app .topbar .discord-message-search{width:155px!important}
+}
+@media(min-width:800px) and (max-width:1060px){
+ body[data-interface="discord"] .orbit-app .rightbar:not([data-overlay-open]){display:none}
+ body[data-interface="discord"] .orbit-app[data-details-overlay] .rightbar{display:block!important;position:absolute;right:0;top:48px;bottom:0;z-index:20}
+}
+@media(max-width:799px){
+ body[data-interface="discord"] .orbit-app>.discord-app-titlebar{display:none}
+ body[data-interface="discord"] .orbit-app{background:#08080a!important;--dc-canvas:#08080a;--dc-sidebar:#101013}
+ body[data-interface="discord"] .orbit-app .chat,
+ body[data-interface="discord"] .orbit-app .body>.content{background:#08080a!important}
+ body[data-interface="discord"] .orbit-app .messages{background:#08080a;padding-top:8px}
+ body[data-interface="discord"] .orbit-app .message{padding:6px 12px;gap:9px}
+ body[data-interface="discord"] .orbit-app .message.is-grouped{padding-left:60px}
+ body[data-interface="discord"] .orbit-app .composer-wrap{padding:0 8px 10px}
+ body[data-interface="discord"] .orbit-app .composer{border-radius:9px;background:#1c1c21;padding:8px}
+ body[data-interface="discord"] .orbit-app .topbar{background:#101013;border-bottom:1px solid #26262b}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row{min-height:44px}
+ body[data-interface="discord"] .orbit-app .rightbar{background:#111114}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-interface="discord"] .orbit-app .rail-button{transition:none}
+}
+/* Settings modal shares the same dark surface system. */
+@media(min-width:800px){
+ body[data-interface="discord"] .discord-settings-modal.settings-workspace{
+  background:#000b;backdrop-filter:blur(5px);
+ }
+ body[data-interface="discord"] .discord-settings-modal .settings-dialog{
+  width:min(1400px,calc(100vw - 80px))!important;
+  height:min(780px,calc(100dvh - 80px))!important;
+  background:#050506!important;border:1px solid #303036!important;border-radius:12px;
+  box-shadow:0 25px 80px #000b;
+ }
+ body[data-interface="discord"] .discord-settings-modal .settings-nav{
+  width:254px;background:#101013!important;border-right:1px solid #2a2b30!important;
+  padding:16px 14px!important;
+ }
+ body[data-interface="discord"] .discord-settings-modal .settings-dialog #dialogform{
+  grid-template-columns:254px minmax(0,1fr)!important;
+ }
+ body[data-interface="discord"] .discord-settings-modal .settings-pane{
+  background:#050506!important;color:#ebecf0;padding:32px 36px;
+ }
+ body[data-interface="discord"] .discord-settings-modal .settings-nav button[aria-pressed=true]{
+  background:#292a2f!important;color:#f3f4f6!important;
+ }
+ body[data-interface="discord"] .discord-settings-modal .settings-nav button:hover{
+  background:#202024!important;
+ }
+ body[data-interface="discord"] .discord-settings-modal .settings-pane input:not([type=checkbox]),
+ body[data-interface="discord"] .discord-settings-modal .settings-pane textarea,
+ body[data-interface="discord"] .discord-settings-modal .settings-pane select{
+  background:#1a1b1f!important;color:#f2f3f5!important;border:1px solid #38393e!important;
+ }
+}
+
 </style>
 </head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -1351,7 +1825,7 @@ function orbitRow(item,group=false){
  const meta=last?((last.sender===user.id?'You: ':'')+(last.body||last.media_name||'Attachment')):(group?'Group chat':item.nickname?'@'+item.username:'Direct message');
  const time=last?.created?new Date(last.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const selected=group?serverId===item.id:view.kind==='dm'&&view.id===item.id;
- return '<button type="button" class="row orbit-row '+(selected?'selected':'')+(unread?' has-unread':'')+'" '+(selected?'aria-current="true" ':'')+'data-act="'+(group?'group':'dm')+'" data-id="'+esc(item.id)+'" data-search="'+esc((name+' '+(item.username||'')).toLowerCase())+'">'+(group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':av(item.username,'small',item.id))+'<span class="orbit-row-text"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></span>'+(time?'<time>'+esc(time)+'</time>':'')+'</button>';
+ return '<button type="button" class="row orbit-row '+(selected?'selected':'')+(unread?' has-unread':'')+'" '+(selected?'aria-current="true" ':'')+'data-act="'+(group?'group':'dm')+'" data-id="'+esc(item.id)+'" data-search="'+esc((name+' '+(item.username||'')).toLowerCase())+'">'+(group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':('<span class="discord-dm-avatar">'+av(item.username,'small',item.id)+'<i class="discord-dm-presence '+esc(item.presence||'offline')+'" aria-hidden="true"></i></span>'))+'<span class="orbit-row-text"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></span>'+(time?'<time>'+esc(time)+'</time>':'')+'</button>';
 }
 function waListTabs(){
  return [['all','All'],['dm','Direct'],['group','Groups']].map(([id,label])=>'<button type="button" data-act="waFilter" data-id="'+id+'" aria-pressed="'+(listFilter===id)+'">'+label+'</button>').join('');
@@ -1420,6 +1894,7 @@ syncAvatars([user,...state.friends]);
  const detailOverlay=usesDetailsOverlay()&&overlayDetailsKey!==null;
  const detailExpanded=usesDetailsOverlay()?detailOverlay:preferences.hideDetails===false;
  const markup=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-interface="${interfaceMode()}" data-wa-screen="${screen}" data-message-layout="${messageLayout()}" data-conversation="${group?'group':dm?'dm':'none'}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${!wa&&orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'} ${detailOverlay?'data-details-overlay':''}>
+ <div class="discord-app-titlebar" aria-hidden="true">${fpage?icon('friends'):group?icon('friends'):icon('chat')}<span>${fpage?'Friends':group?esc(server?.name||'Group'):'Direct Messages'}</span></div>
  <nav class="rail" aria-label="RestCord navigation"><div class="orbit-dock">
  <button type="button" class="rail-button orbit-logo" data-act="home" aria-label="RestCord home">${icon('orbit')}</button>
  ${!wa?'<span class="discord-brand-caption" aria-hidden="true"></span>':''}
