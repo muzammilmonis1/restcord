@@ -10,7 +10,7 @@ assert.match(html, /const messageLayout=\(\)=>'stacked';/, 'Messages must use th
 assert.match(html, /const safeStyle=\(\)=>'compact';/, 'Bubble mode must not be selectable');
 assert.match(html, /@media\(max-width:799px\)[\s\S]*?\.orbit-app\[data-interface=discord\]/, 'Mobile Discord layout must exist');
 assert.match(html, /discord-call-restore/, 'Minimized mobile calls must remain reachable');
-assert.doesNotMatch(html, /whatsapp|interfaceOptions|maybeInterfaceHint/i, 'No alternate WhatsApp interface may remain in the client');
+assert.doesNotMatch(html, /whatsapp|interfaceOptions|maybeInterfaceHint|data-style=[\"']bubbles|doodles\\.svg/i, 'No alternate chat interface or bubble theme may remain in the client');
 assert.match(worker, /restcord-shell-v31/, 'Service worker cache must be versioned');
 assert.doesNotMatch(worker, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets must not be cached');
 assert.doesNotMatch(build, /whatsapp\.css|doodles\.svg/i, 'Legacy chat assets must not be copied into the build');
