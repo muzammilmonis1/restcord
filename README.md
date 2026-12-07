@@ -22,7 +22,7 @@ Set these in Vercel. Never commit credentials or paste secrets into source files
 
 Required: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and a random `AUTH_SECRET` of at least 32 characters.
 
-Use a dedicated MySQL 8 / compatible MariaDB database, UTF-8 (`utf8mb4`) and TLS. The current production configuration reports an encrypted connection, but does not have `DB_SSL_CA`; with `DB_SSL_MODE=required`, certificate verification is relaxed for compatibility. For full server-certificate verification, configure a trusted CA (if the provider uses a private CA) in `DB_SSL_CA` and set `DB_SSL_MODE=verify-full`. Test the change against a preview database before changing production.
+Use a dedicated MySQL 8 / compatible MariaDB database, UTF-8 (`utf8mb4`) and TLS. The current production configuration reports an encrypted connection, but does not have `DB_SSL_CA`; with `DB_SSL_MODE=required`, certificate verification is relaxed for compatibility. For full server-certificate verification, configure a trusted CA (if the provider uses a private CA) in `DB_SSL_CA` and set `DB_SSL_MODE=verify-full`. Test the change against a preview database before changing production. The public health response at `/api/rest?health=1` reports `encrypted` and `certificateVerified` separately; encrypted transport alone does not mean the server certificate was verified.
 
 The application uses schema version 10 and creates missing tables on startup. Back up production before any schema migration. Existing account and message data should be preserved.
 
