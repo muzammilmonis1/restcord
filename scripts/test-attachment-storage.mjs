@@ -25,7 +25,7 @@ class Response extends Writable {
 }
 
 async function fixture(overrides={}){
- const sql=[],requests=[],objects=new Map();
+ const sql=[],requests=[],objects=new Map(),logs=[];
  const state={allowed:true,putFails:false,metaFails:false,commitFails:false,forceFull:false,wrongRange:false,session:true,legacy:false,avatar:false,record:null,id:9,...overrides};
  const env={...envDefaults,...(state.env||{})};
  let staged=null, messagesSaved=0, inTx=false, savePending=false, poolOptions=null;
@@ -125,7 +125,7 @@ async function fixture(overrides={}){
   },
   async del(key,opts){assert.equal(opts.token,envDefaults.BLOB_READ_WRITE_TOKEN);requests.push({action:'del',key});objects.delete(key)}
  };
- const ctx=createContext({Buffer,URL,crypto:webcrypto,console:{error(){}},process:{env}});
+ const ctx=createContext({Buffer,URL,crypto:webcrypto,console:{error(...args){logs.push(args)}},process:{env}});
  const mods={
   'mysql2/promise':{default:{createPool:options=>{poolOptions=options;return raw}}},nodemailer:{default:{}},'web-push':{default:{}},'@vercel/functions':{waitUntil(){}},
   '@vercel/blob':blob
@@ -143,7 +143,7 @@ async function fixture(overrides={}){
  }
  const post=(action,detail={})=>request({method:'POST',query:{},body:{action,id:peer,kind:'dm',...detail}});
  const attachment={mime:'audio/ogg',name:'voice.ogg',data:file.toString('base64')};
- return {request,post,attachment,sql,requests,state,objects,saved:()=>messagesSaved,poolOptions:()=>poolOptions};
+ return {request,post,attachment,sql,requests,state,objects,logs:()=>logs,saved:()=>messagesSaved,poolOptions:()=>poolOptions};
 }
 
 test('new attachments use private objects and only write metadata to MySQL',async()=>{
@@ -365,7 +365,7 @@ test('coturn ICE credentials are short-lived and generated per signed-in user',a
  const urls='turn:turn.example.com:3478?transport=udp,turns:turn.example.com:5349';
  const f=await fixture({env:{RESTCORD_TURN_URLS:urls,RESTCORD_TURN_SECRET:secret}});
  const r=await f.post('voiceIce');
- assert.equal(r.statusCode,200);
+ assert.equal(r.statusCode,200,JSON.stringify({body:r.body,logs:f.logs()}));
  const ice=JSON.parse(r.body);
  assert.equal(ice.relay,true);
  assert.equal(ice.expiresIn,4*60*60);
