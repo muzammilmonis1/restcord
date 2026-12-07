@@ -1274,14 +1274,30 @@ function openChatSearch(trigger){
   trigger?.setAttribute('aria-expanded','true');
   form.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();openChatSearch()}});
  }
- chat.prepend(form);const input=form.querySelector('input'),status=form.querySelector('[role=status]');let at=-1;
- const seek=advance=>{
+ chat.prepend(form);const input=form.querySelector('input'),status=form.querySelector('[role=status]');let at=-1, selectedId=null;
+ if(dc){
+  const next=form.querySelector('[type=submit]');
+  next.setAttribute('aria-label','Next result (Enter)');
+  next.title='Next result (Enter)';
+  const prev=document.createElement('button');
+  prev.type='button';prev.className='secondary search-prev';prev.textContent='Prev';
+  prev.setAttribute('aria-label','Previous result (Shift + Enter)');prev.title='Previous result (Shift + Enter)';
+  next.before(prev);prev.onclick=()=>seek(false,-1);
+  form.addEventListener('restcord:messages-painted',()=>seek(false,0,true));
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.shiftKey){e.preventDefault();seek(false,-1)}});
+ }
+ const seek=(advance,direction=0,repaint=false)=>{
   const q=input.value.trim().toLowerCase(),rows=[...list.querySelectorAll('.message:not(.optimistic)')],hits=rows.filter(m=>q&&m.textContent.toLowerCase().includes(q));
   for(const row of rows)row.classList.remove('search-hit');
-  if(!hits.length){status.textContent=q?'No matches':'';return}
-  at=advance?(at+1)%hits.length:0;hits[at].classList.add('search-hit');hits[at].scrollIntoView({block:'nearest'});status.textContent=(at+1)+' of '+hits.length;
+  if(!hits.length){at=-1;selectedId=null;status.textContent=q?'No matches':'';return}
+  const retained=dc?hits.findIndex(m=>m.dataset.searchId===selectedId):-1;
+  if(dc){
+   at=repaint?Math.max(0,retained):direction?(Math.max(0,retained)+direction+hits.length)%hits.length:0;
+   selectedId=hits[at].dataset.searchId;
+  }else at=advance?(at+1)%hits.length:0;
+  hits[at].classList.add('search-hit');if(!repaint)hits[at].scrollIntoView({block:'nearest'});status.textContent=(at+1)+' of '+hits.length;
  };
- input.oninput=()=>seek(false);form.onsubmit=e=>{e.preventDefault();seek(true)};form.querySelector('[type=button]').onclick=()=>openChatSearch();input.focus();
+ input.oninput=()=>seek(false);form.onsubmit=e=>{e.preventDefault();seek(true,1)};form.querySelector('[type=button]:not(.search-prev)').onclick=()=>openChatSearch();input.focus();
 }
 function retryMessages(){const el=document.getElementById('messages');if(!el)return;el.setAttribute('aria-busy','true');el.innerHTML=skeletonRows(6);loadMessages(true).catch(()=>{})}
 async function loadMessages(force=false){if(view.kind==='friends'){const j=await api('signals',{cursor:signalCursor});queueSignals(j.signals);return}const key=view.kind+view.id,target={id:view.id,kind:view.kind},after=chatCacheKey===key&&chatCache.length?chatCache.at(-1).id:'0';try{const j=await api('messages',{...target,after,sync:true,cursor:signalCursor});queueSignals(j.signals);const el=document.getElementById('messages');if(!el||key!==view.kind+view.id)return;if(chatCacheKey!==key){chatCache=[];chatCacheKey=key}const map=new Map(chatCache.map(m=>[m.id,m]));for(const m of j.messages)map.set(m.id,m);chatCache=[...map.values()].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);if(typeof j.hasOlder==='boolean')olderByChat.set(key,j.hasOlder);conversationCache.set(key,chatCache);if(conversationCache.size>24){const expired=conversationCache.keys().next().value;conversationCache.delete(expired);olderByChat.delete(expired)}paintMessages(chatCache,force)}catch(e){const el=document.getElementById('messages');if(e.status===401)throw e;if(el&&chatKey!==key&&key===view.kind+view.id){el.setAttribute('aria-busy','false');el.innerHTML='<div class="empty"><strong>Could not load messages</strong><p>'+esc(e.message)+'</p><button class="primary load-retry" data-act="retryMessages">Try again</button></div>'}}}
@@ -1313,7 +1329,8 @@ function paintMessages(messages,force=false){
  const el=document.getElementById('messages');if(!el)return;
  const key=view.kind+view.id,version=messages.map(m=>m.id).join(',');
  if(!force&&key===chatKey&&version===chatVersion)return;
- const scroll=key!==chatKey||el.scrollHeight-el.scrollTop-el.clientHeight<120;
+ const search=document.querySelector('#discord-conversation-search');
+ const scroll=key!==chatKey||(!search?.querySelector('input')?.value.trim()&&el.scrollHeight-el.scrollTop-el.clientHeight<120);
  const oldTop=el.scrollTop,pending=el.querySelector('.optimistic'),notes=new Map([...el.querySelectorAll('.voice-note')].map(el=>[el.dataset.note,el]));chatKey=key;chatVersion=version;
  let prevDay='',prevTime=0,prevAuthor=null;
  el.setAttribute('aria-busy','false');
@@ -1324,7 +1341,7 @@ function paintMessages(messages,force=false){
   const name=own?user.username:knownName(m.sender,m.username);
   const grouped=safeStyle()==='compact'&&sameDay&&m.username===prevAuthor&&d.getTime()-prevTime<=300000&&d.getTime()>=prevTime;
   prevDay=day;prevAuthor=m.username;prevTime=d.getTime();
-  return divider+'<article class="message'+(grouped?' is-grouped':'')+(own?' is-own mine':'')+'" aria-label="'+esc(name+', '+time)+'">'+(grouped?'':av(m.username,'big',m.sender))+'<div class="message-data">'+(grouped?'':'<div class="message-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>')+(m.body?'<p>'+esc(m.body)+'</p>':'')+attachmentMarkup(m)+'</div>'+(m.body?'<div class="message-tools">'+ib('copy','Copy message text','copyMessage')+'</div>':'')+'</article>';
+  return divider+'<article class="message'+(grouped?' is-grouped':'')+(own?' is-own mine':'')+'" data-search-id="'+esc(m.id)+'" aria-label="'+esc(name+', '+time)+'">'+(grouped?'':av(m.username,'big',m.sender))+'<div class="message-data">'+(grouped?'':'<div class="message-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>')+(m.body?'<p>'+esc(m.body)+'</p>':'')+attachmentMarkup(m)+'</div>'+(m.body?'<div class="message-tools">'+ib('copy','Copy message text','copyMessage')+'</div>':'')+'</article>';
  }).join('');
  for(const fresh of el.querySelectorAll('.voice-note')){const old=notes.get(fresh.dataset.note);if(old)fresh.replaceWith(old)}
  wireVoiceNotes(el);orbitShared(messages);const latest=messages.at(-1);
@@ -1333,6 +1350,7 @@ function paintMessages(messages,force=false){
  }
  if(pending)el.append(pending);
  el.scrollTop=scroll?el.scrollHeight:oldTop;
+ search?.dispatchEvent(new Event('restcord:messages-painted'));
 }
 async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null}if(view.kind==='friends'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else if(view.kind!=='friends'&&!document.getElementById('messageform')?.elements.body.value)render()}}
 async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);else maybeInterfaceHint();refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
