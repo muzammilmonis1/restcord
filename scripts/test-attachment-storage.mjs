@@ -201,12 +201,12 @@ test('direct recovery confirms room participants and enforces host/guest signali
  const f=await fixture({room:{initiator:actor,guest:peer}});
  const first=await f.post('callStatus',{callId});
  assert.deepEqual(JSON.parse(first.body),{active:true,host:true});
- const offer=await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}});
+ const offer=await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}});
  assert.equal(offer.statusCode,200);
  assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,403);
  f.state.room={initiator:peer,guest:actor};
  assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,200);
- assert.equal((await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}})).statusCode,403);
+ assert.equal((await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}})).statusCode,403);
  assert.equal((await f.post('callSignal',{callId,signal:'reanswer',payload:{epoch:'bad'}})).statusCode,400);
  f.state.room=null;
  assert.equal(JSON.parse((await f.post('callStatus',{callId})).body).active,false);
