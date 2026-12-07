@@ -9,7 +9,7 @@ RestCord is a private, Discord-style messaging app. Desktop and mobile use the s
 - Compact message feed, grouped consecutive messages, optimistic sending, send/retry states, and drafts.
 - First history request loads the latest 25 messages. Older history is paginated; new messages and call signals are fetched incrementally.
 - JPG, PNG, WebP, PDF, and recorded voice-note attachments. Files are protected by conversation membership checks and are not end-to-end encrypted.
-- Direct voice calls and group voice calls (up to six participants). The current call implementation is audio-only; video calls are not enabled.
+- Direct voice and 1:1 camera video calls, plus group voice calls (up to six participants). Group calls remain audio-only. Camera permission is optional, so a user can still join a video call in listen-only mode if their camera is unavailable.
 - Browser push notifications, notification click-through, and installable PWA support. Push requires HTTPS, browser permission, and a supported service worker / device.
 - Profile photos, banners, display names, About me, presence, contact nicknames, and per-device appearance settings.
 - Discord-style responsive mobile navigation: the server/group rail stays available and the conversation list opens as a drawer.
@@ -63,13 +63,13 @@ Before production rollout, verify:
 2. Send DMs and group messages, attach images/PDFs/voice notes, retry a failed send, and page backwards through message history.
 3. Confirm a third account cannot read private DMs, group messages, or attachments.
 4. Test incoming push notifications with the browser open, in the background, and with the installed PWA where supported.
-5. Test direct voice and group voice calls on separate Wi-Fi/mobile networks, including mute, leave/rejoin, end, and page reload.
+5. Test direct voice, direct video, and group voice calls on separate Wi-Fi/mobile networks, including camera/mic toggles, mute, leave/rejoin, end, and page reload.
 6. Test narrow mobile, tablet, and desktop widths. Confirm the Discord rail, channel/group drawer, member details, and composer remain usable.
 7. Check the production health endpoint and Vercel runtime logs after release.
 
 ## Known limitations
 
-- Calls are audio-only; camera/video calling is not implemented yet.
+- Group voice channels are audio-only; camera video is supported for direct 1:1 calls.
 - Without TURN, calls may fail across restrictive networks.
 - Reloading a live call is not guaranteed to restore the peer connection.
 - TLS is encrypted in current production, but database server-certificate verification still needs a trusted CA configuration.
