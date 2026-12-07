@@ -356,7 +356,11 @@ test('coturn ICE credentials are short-lived and generated per signed-in user',a
  assert.equal(ice.iceServers.length,2);
  const turn=ice.iceServers[1];
  assert.deepEqual(turn.urls,['turn:turn.example.com:3478?transport=udp','turns:turn.example.com:5349']);
- assert.match(turn.username,new RegExp('^\\\\d+:'+actor+'$'));
+ assert.match(turn.username,new RegExp('^\\d+:'+actor+');
+ assert.equal(turn.credential,createHmac('sha1',secret).update(turn.username).digest('base64'));
+ assert.ok(!JSON.stringify(ice).includes(secret));
+});
+));
  assert.equal(turn.credential,createHmac('sha1',secret).update(turn.username).digest('base64'));
  assert.ok(!JSON.stringify(ice).includes(secret));
 });
