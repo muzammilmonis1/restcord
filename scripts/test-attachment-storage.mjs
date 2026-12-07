@@ -1,6 +1,6 @@
 // Run with node --experimental-vm-modules --test scripts/test-attachment-storage.mjs.
 import { readFileSync } from 'node:fs';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash, createHmac, webcrypto } from 'node:crypto';
 import { Writable } from 'node:stream';
 import { ReadableStream } from 'node:stream/web';
 import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
@@ -25,14 +25,16 @@ class Response extends Writable {
 }
 
 async function fixture(overrides={}){
- const sql=[],requests=[],objects=new Map();
+ const sql=[],requests=[],objects=new Map(),logs=[];
  const state={allowed:true,putFails:false,metaFails:false,commitFails:false,forceFull:false,wrongRange:false,session:true,legacy:false,avatar:false,record:null,id:9,...overrides};
  const env={...envDefaults,...(state.env||{})};
- let staged=null, messagesSaved=0, inTx=false, savePending=false;
+ let staged=null, messagesSaved=0, inTx=false, savePending=false, poolOptions=null;
  const raw={
   on(){},async getConnection(){return raw},release(){},
   async query(stmt,args=[]){
    sql.push({stmt,args});
+   if(stmt==='SELECT 1')return [[{ok:1}]];
+   if(stmt==="SHOW SESSION STATUS LIKE 'Ssl_cipher'")return [[{Variable_name:'Ssl_cipher',Value:'TLS_AES_256_GCM_SHA384'}]];
    if(/^SET /i.test(stmt)||/^(SELECT version|CREATE |INSERT IGNORE INTO rc_schema_version|INSERT IGNORE INTO rc_usernames)/i.test(stmt))return [[]];
    if(stmt==='begin'){inTx=true;staged=null;savePending=false;return [[]]}
    if(stmt==='rollback'){inTx=false;staged=null;savePending=false;return [[]]}
@@ -123,9 +125,9 @@ async function fixture(overrides={}){
   },
   async del(key,opts){assert.equal(opts.token,envDefaults.BLOB_READ_WRITE_TOKEN);requests.push({action:'del',key});objects.delete(key)}
  };
- const ctx=createContext({Buffer,URL,crypto:webcrypto,console:{error(){}},process:{env}});
+ const ctx=createContext({Buffer,URL,crypto:webcrypto,fetch:async()=>{throw new Error('Unexpected external fetch in unit test')},AbortSignal,console:{error(...args){logs.push(args)}},process:{env}});
  const mods={
-  'mysql2/promise':{default:{createPool:()=>raw}},nodemailer:{default:{}},'web-push':{default:{}},'@vercel/functions':{waitUntil(){}},
+  'mysql2/promise':{default:{createPool:options=>{poolOptions=options;return raw}}},nodemailer:{default:{}},'web-push':{default:{}},'@vercel/functions':{waitUntil(){}},
   '@vercel/blob':blob
  };
  const m=new SourceTextModule(source,{context:ctx});
@@ -141,7 +143,7 @@ async function fixture(overrides={}){
  }
  const post=(action,detail={})=>request({method:'POST',query:{},body:{action,id:peer,kind:'dm',...detail}});
  const attachment={mime:'audio/ogg',name:'voice.ogg',data:file.toString('base64')};
- return {request,post,attachment,sql,requests,state,objects,saved:()=>messagesSaved};
+ return {request,post,attachment,sql,requests,state,objects,logs:()=>logs,saved:()=>messagesSaved,poolOptions:()=>poolOptions};
 }
 
 test('new attachments use private objects and only write metadata to MySQL',async()=>{
@@ -199,12 +201,12 @@ test('direct recovery confirms room participants and enforces host/guest signali
  const f=await fixture({room:{initiator:actor,guest:peer}});
  const first=await f.post('callStatus',{callId});
  assert.deepEqual(JSON.parse(first.body),{active:true,host:true});
- const offer=await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0'}}});
+ const offer=await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}});
  assert.equal(offer.statusCode,200);
  assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,403);
  f.state.room={initiator:peer,guest:actor};
  assert.equal((await f.post('callSignal',{callId,signal:'recover',payload:{epoch}})).statusCode,200);
- assert.equal((await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0'}}})).statusCode,403);
+ assert.equal((await f.post('callSignal',{callId,signal:'reoffer',payload:{epoch,sdp:{type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111'}}})).statusCode,403);
  assert.equal((await f.post('callSignal',{callId,signal:'reanswer',payload:{epoch:'bad'}})).statusCode,400);
  f.state.room=null;
  assert.equal(JSON.parse((await f.post('callStatus',{callId})).body).active,false);
@@ -299,6 +301,22 @@ test('DM screen shares require an active call; normal voice still rejects screen
  f.state.room={initiator:actor,guest:peer};f.state.allowed=false;
  assert.equal((await route('scrOffer',offer)).statusCode,403);
 });
+test('direct video calls require an explicit video flag and audio/video SDP',async()=>{
+ const room='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+ const offer={type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n'};
+ const unmarked=await fixture();
+ assert.equal((await unmarked.post('callSignal',{id:peer,callId:room,signal:'offer',payload:{sdp:offer}})).statusCode,400);
+ const marked=await fixture();
+ assert.equal((await marked.post('callSignal',{id:peer,callId:room,signal:'offer',payload:{sdp:offer,video:true}})).statusCode,200);
+ const stored=marked.sql.find(x=>x.stmt.startsWith('insert into call_signals'));
+ const payload=JSON.parse(stored.args.at(-1));
+ assert.equal(payload.video,true);
+ assert.match(payload.sdp.sdp,/^m=audio /m);
+ assert.match(payload.sdp.sdp,/^m=video /m);
+ const extra={...offer,sdp:offer.sdp+'m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n'};
+ const invalid=await fixture();
+ assert.equal((await invalid.post('callSignal',{id:peer,callId:room,signal:'offer',payload:{sdp:extra,video:true}})).statusCode,400);
+});
 test('group screen signals need current call and both matching participant leases',async()=>{
  const f=await fixture({member:true,group:{call_id:scrRoom,host:actor},people:[{uid:actor,lease:txLease},{uid:peer,lease:rxLease}]});
  const params={op:'signal',lease:txLease,call:scrRoom,to:peer,toLease:rxLease,kind:'scrOffer',payload:scrSDP('offer','sendonly')};
@@ -311,4 +329,50 @@ test('group screen signals need current call and both matching participant lease
  f.state.member=false;
  assert.equal((await f.post('groupVoice',params)).statusCode,403);
  assert.equal(f.sql.filter(x=>x.stmt.startsWith('insert into rc_group_voice_signals')).length,1);
+});
+
+test('health separates encrypted MySQL transport from server-certificate verification',async()=>{
+ const relaxed=await fixture({env:{DB_SSL_MODE:'required',DB_SSL_CA:undefined}});
+ const r=await relaxed.request({method:'GET',query:{health:'1'}});
+ assert.equal(r.statusCode,200);
+ const health=JSON.parse(r.body);
+ assert.equal(health.database,'connected');
+ assert.equal(health.encrypted,true);
+ assert.equal(health.certificateVerified,false);
+ assert.equal(relaxed.poolOptions().ssl.rejectUnauthorized,false);
+
+ const ca='-----BEGIN CERTIFICATE-----\\nAQIDBA==\\n-----END CERTIFICATE-----';
+ const verified=await fixture({env:{DB_SSL_MODE:'verify-full',DB_SSL_CA:ca}});
+ const strict=await verified.request({method:'GET',query:{health:'1'}});
+ assert.equal(strict.statusCode,200);
+ assert.equal(JSON.parse(strict.body).certificateVerified,true);
+ assert.equal(verified.poolOptions().ssl.rejectUnauthorized,true);
+ assert.equal(verified.poolOptions().ssl.ca,'-----BEGIN CERTIFICATE-----\nAQIDBA==\n-----END CERTIFICATE-----');
+});
+
+test('voice ICE remains STUN-only without TURN configuration',async()=>{
+ const f=await fixture({env:{RESTCORD_TURN_URLS:undefined,RESTCORD_TURN_SECRET:undefined,CLOUDFLARE_TURN_KEY_ID:undefined,CLOUDFLARE_TURN_KEY_TOKEN:undefined}});
+ const r=await f.post('voiceIce');
+ assert.equal(r.statusCode,200);
+ const ice=JSON.parse(r.body);
+ assert.equal(ice.relay,false);
+ assert.equal(ice.iceServers.length,1);
+ assert.ok(ice.iceServers[0].urls.includes('stun:stun.cloudflare.com:3478'));
+});
+
+test('coturn ICE credentials are short-lived and generated per signed-in user',async()=>{
+ const secret='s'.repeat(48);
+ const urls='turn:turn.example.com:3478?transport=udp,turns:turn.example.com:5349';
+ const f=await fixture({env:{RESTCORD_TURN_URLS:urls,RESTCORD_TURN_SECRET:secret}});
+ const r=await f.post('voiceIce');
+ assert.equal(r.statusCode,200,JSON.stringify({body:r.body,logs:f.logs()}));
+ const ice=JSON.parse(r.body);
+ assert.equal(ice.relay,true);
+ assert.equal(ice.expiresIn,4*60*60);
+ assert.equal(ice.iceServers.length,2);
+ const turn=ice.iceServers[1];
+ assert.deepEqual(turn.urls,['turn:turn.example.com:3478?transport=udp','turns:turn.example.com:5349']);
+ assert.match(turn.username,new RegExp('^\\d+:'+actor+'$'));
+ assert.equal(turn.credential,createHmac('sha1',secret).update(turn.username).digest('base64'));
+ assert.ok(!JSON.stringify(ice).includes(secret));
 });

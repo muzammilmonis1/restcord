@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111b21"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/install-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>RestCord — Your place to connect</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#313338"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/install-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>RestCord — Your place to connect</title>
 <style>
 .sk{display:block;background:linear-gradient(100deg,#ffffff08 15%,#ffffff12 45%,#ffffff08 75%);background-size:240% 100%;animation:shimmer 1.35s linear infinite;border-radius:7px}.sk-line{height:13px;width:70%;margin-bottom:9px}.sk-line.short{width:40%}.sk-circle{width:42px;height:42px;border-radius:50%;flex:none}.sk-row{display:flex;align-items:flex-start;gap:14px;padding:13px 18px}.sk-text{flex:1;max-width:520px}.sk-rail{width:45px;height:45px;margin:9px auto;border-radius:15px}.sk-title{height:22px;width:130px;margin:15px 18px}.skeleton-page{padding:12px}.call-button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:40px;min-height:38px;border-radius:7px;color:#e0e2e7;background:#40434a;margin-left:4px;font-size:13px;font-weight:600;flex-shrink:0}.call-button .icon{width:18px;height:18px}.call-button.voice{background:#238c56;color:#fff}.call-button:hover{filter:brightness(1.15)}.friend-item .call-button{margin-left:5px}.topbar .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@keyframes shimmer{to{background-position:-240% 0}}@media(max-width:650px){.call-button span{display:none}.call-button{min-width:35px;padding:7px}.friend-item .call-button{margin-left:2px}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .call-panel{position:fixed;right:18px;bottom:72px;width:min(360px,calc(100vw - 36px));z-index:1200;background:#202225;border:1px solid #45474e;border-radius:14px;box-shadow:0 15px 60px #0009;padding:16px}.call-panel h3{margin:0 0 4px}.call-panel p{color:#b5bac1;margin:0 0 12px}.call-panel video{width:100%;max-height:210px;background:#111;border-radius:9px;object-fit:contain}.call-panel video.local{position:absolute;right:22px;bottom:72px;width:92px;height:70px;object-fit:cover}.call-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.call-actions button{padding:8px 12px;border-radius:7px;background:#41444b}.call-actions .accept{background:#238c56}.call-actions .end{background:#da373c}.message.optimistic{opacity:.55}.call-button{color:#b5bac1;padding:7px 10px;font-size:18px}.call-button:hover{background:#3e4148;color:white}.notification-button{padding:8px 12px;background:#5865f2;border-radius:6px;margin-top:10px;color:white}
@@ -44,24 +44,6 @@
  .friend-item .icon-button,.friend-item .circle-button{flex-shrink:0}
 }
 
-/* RestCord appearance */
-.app{--chat-wall:#1a2426;--chat-ink:#7ea79528;--bubble-other:#29343a;--bubble-own:#155344;--bubble-text:#f2fff7}
-.app[data-theme="mint"]{--chat-wall:#edf5ef;--chat-ink:#537e6450;--bubble-other:#fff;--bubble-own:#c8ebd3;--bubble-text:#1e382d}
-.app[data-theme="dusk"]{--chat-wall:#eae4f3;--chat-ink:#83619b52;--bubble-other:#fff;--bubble-own:#dec4f4;--bubble-text:#382440}
-.app[data-style="bubbles"] .messages{background-color:var(--chat-wall);background-image:url('/doodles.svg')}
-.app[data-style="compact"]:not([data-theme="night"]) .messages{background-color:var(--chat-wall);color:var(--bubble-text)}
-.app[data-style="compact"]:not([data-theme="night"]) .messages :is(p,time,.date-divider){color:var(--bubble-text)}
-.app[data-style="compact"]:not([data-theme="night"]) .message:hover{background:#00000008}
-.app[data-style="bubbles"] .message{display:flex;margin:0 14px 8px;padding:0;background:none}
-.app[data-style="bubbles"] .message .avatar{display:none}
-.app[data-style="bubbles"] .message .message-data{flex:0 1 auto;max-width:min(82%,680px);min-width:0;margin-left:0;border-radius:14px 14px 14px 4px;padding:8px 12px;background:var(--bubble-other);color:var(--bubble-text);box-shadow:0 2px 4px #0002}
-.app[data-style="bubbles"] .message.is-own{justify-content:flex-end}
-.app[data-style="bubbles"] .message.is-own .message-data{background:var(--bubble-own);border-radius:14px 14px 4px 14px}
-.app[data-style="bubbles"] .message p,.app[data-style="bubbles"] .message time,.app[data-style="bubbles"] .message .send-state{color:var(--bubble-text)}
-.app[data-style="bubbles"] .message time{opacity:.79}
-.app[data-style="bubbles"] .date-divider{align-self:center;border-radius:14px;background:var(--bubble-other);color:var(--bubble-text);padding:3px 12px}
-.app[data-style="bubbles"] .date-divider::before,.app[data-style="bubbles"] .date-divider::after{display:none}
-.app[data-style="bubbles"] .welcome h1,.app[data-style="bubbles"] .welcome p,.app[data-style="bubbles"] .messages .empty p,.app[data-style="bubbles"] .messages .empty strong{color:var(--bubble-text)}
 .media-image{display:block;width:auto;max-width:100%;max-height:220px;border-radius:9px;object-fit:contain;margin:6px 0}
 .media-audio{width:min(250px,55vw);height:39px;display:block;margin:4px 0}
 .media-pdf{display:block;color:inherit;text-decoration:underline;overflow-wrap:anywhere;margin:4px 0}
@@ -76,7 +58,7 @@
 .app-loader .brandmark{width:72px;height:72px;border-radius:24px;box-shadow:0 0 50px #626feb66}.app-loader .brandmark svg{width:43px;height:43px}
 @keyframes rest-intro{0%{opacity:1;transform:scale(1)}100%{opacity:0;visibility:hidden;transform:scale(1.025)}}
 @media(prefers-reduced-motion:reduce){.app-loader{display:none}}
-@media(max-width:370px){.composer-toolbar{gap:0}.composer .icon-button:not(.send){width:27px}.app[data-style="bubbles"] .message{margin-left:8px;margin-right:8px}}
+@media(max-width:370px){.composer-toolbar{gap:0}.composer .icon-button:not(.send){width:27px}}
 .chat-search{display:flex;align-items:center;gap:5px;padding:6px 9px;background:var(--side);border-bottom:1px solid var(--line);flex-shrink:0}.chat-search input{min-width:0;flex:1;padding:7px}.chat-search span{flex-shrink:0;color:var(--muted);font-size:11px}.chat-search .secondary{padding:6px}.message.search-hit .message-data{outline:1px solid #a8a0fa;border-radius:5px}.group-shortcut{font-size:14px}.group-audio audio{width:100%}.group-hint{margin:4px 9px;color:var(--muted);font-size:13px}.group-people{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:8px 12px}.group-people label{display:flex;align-items:center;gap:10px;padding:5px}.group-people input{margin:0;width:18px;height:18px}.group-add{margin-bottom:8px}.older{align-self:center;margin:8px auto;background:#282b35;color:#fff;border-radius:10px;padding:6px 12px;flex-shrink:0}
 .call-panel{top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));padding:24px;max-height:85dvh;overflow:auto}.call-panel .call-head{flex-direction:column;text-align:center;gap:10px}.call-panel .call-head .avatar{width:64px;height:64px;font-size:25px}.call-panel .call-actions{justify-content:center;flex-wrap:wrap}.call-panel .call-actions label{width:100%;text-align:center;color:var(--muted);font-size:13px}.call-panel .call-actions label input{width:auto;vertical-align:middle}
 .rc-profile{border:1px solid #ffffff15;border-radius:14px;overflow:hidden;background:#171925;color:#f3f2ff}.profile-banner{height:102px;background:linear-gradient(125deg,var(--profile-accent),#211c42);border-bottom:1px solid #ffffff20}.profile-content{position:relative;padding:44px 15px 16px}.profile-avatar{position:absolute;top:-31px;left:14px;padding:4px;background:#171925;border-radius:50%}.profile-avatar .avatar{width:58px;height:58px;font-size:23px}.profile-content h3{margin:0;font-size:19px;overflow-wrap:anywhere}.profile-handle,.profile-status{font-size:12px;color:#c4c2d4}.profile-status{margin-top:7px}.presence{position:absolute;right:4px;bottom:4px;width:15px;height:15px;border:3px solid #171925;background:#80869d;border-radius:50%}.presence-online{background:#42d78e}.presence-away{background:#eebd61}.presence-dnd{background:#ef6772}.profile-field{padding:11px 0;border-top:1px solid #ffffff15;margin-top:10px;overflow-wrap:anywhere}.profile-field strong{font-size:12px}.profile-field p,.rightbar .rc-profile .profile-field p{text-align:left;margin:2px 0 0;color:#dfdcee;white-space:pre-wrap}.profile-open{display:block;width:100%;background:#252839;margin-top:14px}.rightbar .rc-profile{min-height:286px}.settings-dialog{width:min(720px,100%);max-height:90dvh;overflow:auto}.settings-dialog #dialogform{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 20px}.settings-dialog .dialog-actions,.settings-dialog #dialog-error{grid-column:1/-1}.settings-pane{min-width:0}.settings-pane h3{margin:0 0 12px}.settings-nav{display:flex;flex-direction:column;gap:4px}.settings-nav button{text-align:left;padding:9px 11px;color:var(--muted);border-radius:7px}.settings-nav button[aria-pressed="true"]{background:#45416f;color:white}.settings-profile-preview{margin-bottom:14px}.settings-profile-preview .profile-banner{height:64px}.settings-pane textarea,.settings-pane input{width:100%;margin:5px 0 0}.settings-pane input[type=color]{padding:3px;height:36px}.settings-pane .setting-check{display:flex;gap:9px;align-items:center}.settings-pane .setting-check input{width:auto;margin:0}.settings-actions{display:flex;gap:8px;flex-wrap:wrap}.settings-dialog .dialog-actions{border-top:1px solid var(--line);padding-top:11px;margin-top:0}
@@ -657,8 +639,7 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .call-history-row small{color:var(--dim);margin-top:3px}
  .call-history-row[data-missed] strong{color:#fa8197}
  .call-history-row button{white-space:nowrap}
-/* Discord workspace: opt-in and desktop-only. The WhatsApp and mobile layouts
-   retain their own shell, styling, settings and message alignment. */
+/* Discord workspace: desktop and mobile share one consistent layout. */
 .discord-sidebar-nav,.discord-brand-caption,.discord-group-shortcut,.discord-search-label,.discord-account-status{display:none}
 @media(min-width:800px){
  .orbit-app[data-interface=discord]{
@@ -902,8 +883,121 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .orbit-app[data-interface=discord] .rightbar.discord-dm-details{width:clamp(255px,22vw,340px)}
 }
 
+
+/* Discord-only mobile workspace. Keep the same server rail, channel drawer and message feed at every width. */
+@media(max-width:799px){
+ .orbit-app[data-interface=discord]{
+  --dc-canvas:#313338;--dc-sidebar:#2b2d31;--dc-rail:#1e1f22;--dc-field:#383a40;
+  --dc-float:#232428;--dc-line:#3e4047;--dc-hover:#35373c;--dc-selected:#404249;
+  --dc-text:#f2f3f5;--dc-muted:#b5bac1;--dc-subtle:#949ba4;--dc-accent:#5865f2;
+  --bg:var(--dc-canvas);--side:var(--dc-sidebar);--rail:var(--dc-rail);--line:var(--dc-line);
+  --input:var(--dc-field);--text:var(--dc-text);--muted:var(--dc-muted);--dim:var(--dc-muted);
+  --hover:var(--dc-hover);--brand:var(--dc-accent);
+  background:var(--dc-canvas);color:var(--dc-text)
+ }
+ .orbit-app[data-interface=discord][data-theme=dusk]{--dc-canvas:#342d3c;--dc-sidebar:#2d2734;--dc-rail:#211d28;--dc-field:#403748;--dc-float:#26212d;--dc-line:#504559;--dc-selected:#4b4055;--dc-hover:#3f3648;--dc-accent:#8063dc}
+ .orbit-app[data-interface=discord][data-theme=mint]{--dc-canvas:#eef7f1;--dc-sidebar:#deeee4;--dc-rail:#d1e5d9;--dc-field:#fff;--dc-float:#d9e9de;--dc-line:#bcd4c5;--dc-hover:#d3e6da;--dc-selected:#c9dfd2;--dc-text:#193128;--dc-muted:#3b5649;--dc-subtle:#476356;--dc-accent:#157054}
+ .orbit-app[data-interface=discord]>.rail{width:54px;flex:0 0 54px;padding:9px 0;background:var(--dc-rail);border-right:1px solid var(--dc-line);gap:8px;overflow:auto}
+ .orbit-app[data-interface=discord]>.rail .orbit-dock{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;background:transparent}
+ .orbit-app[data-interface=discord]>.rail .rail-button{width:38px;height:38px;margin:0;border:0;border-radius:50%;background:var(--dc-sidebar);color:var(--dc-muted);box-shadow:none}
+ .orbit-app[data-interface=discord]>.rail .rail-button:is(:hover,.route-current){border-radius:13px;background:var(--dc-accent);color:#fff}
+ .orbit-app[data-interface=discord]>.rail .orbit-logo{border-radius:13px;background:var(--dc-accent);color:#fff}
+ .orbit-app[data-interface=discord]>.rail .route-current:before{left:-8px;width:4px;height:28px}
+ .orbit-app[data-interface=discord]>.rail .rail-button.add{color:#3ba55c}
+ .orbit-app[data-interface=discord]>.rail .rail-button.add:hover{background:#248044;color:#fff}
+ .orbit-app[data-interface=discord]>.rail .discord-brand-caption{display:block;width:27px;height:1px;margin:0;background:var(--dc-line)}
+ .orbit-app[data-interface=discord]>.rail .discord-group-shortcut{font-size:11px;font-weight:750}
+ .orbit-app[data-interface=discord]>.sidebar{width:210px;min-width:190px;background:var(--dc-sidebar);border-right:1px solid var(--dc-line);border-radius:0}
+ .orbit-app[data-interface=discord]>.sidebar .sidebar-top{height:56px!important;min-height:56px;padding:8px 10px;background:var(--dc-sidebar);border-bottom:1px solid var(--dc-line);box-shadow:none}
+ .orbit-app[data-interface=discord]>.sidebar .orbit-title{display:none}
+ .orbit-app[data-interface=discord]>.sidebar .sidebar-search{display:flex;align-items:center;gap:7px;height:34px;min-height:34px;padding:0 9px;border:0;border-radius:6px;background:var(--dc-float);color:var(--dc-muted)}
+ .orbit-app[data-interface=discord]>.sidebar .sidebar-search .icon{display:block;width:16px;height:16px}
+ .orbit-app[data-interface=discord]>.sidebar .sidebar-search kbd{display:none}
+ .orbit-app[data-interface=discord] .side-scroll{padding:8px;background:var(--dc-sidebar);scrollbar-color:var(--dc-float) transparent}
+ .orbit-app[data-interface=discord] .discord-sidebar-nav{display:grid;gap:2px;margin:0 0 12px}
+ .orbit-app[data-interface=discord] .discord-sidebar-nav .row{min-height:39px;padding:0 9px;gap:9px;border-radius:5px;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .discord-sidebar-nav .row:is(:hover,[aria-current=page]){background:var(--dc-selected);color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .side-label{margin:12px 0 3px;padding:0 7px;color:var(--dc-subtle);font-size:11px;font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+ .orbit-app[data-interface=discord] .side-scroll .orbit-row{min-height:41px;padding:3px 8px;gap:8px;border:0;border-radius:5px;background:transparent;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .side-scroll .orbit-row:is(:hover,.selected){background:var(--dc-selected);color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .orbit-row :is(.avatar,.orbit-group-icon){width:31px;height:31px}
+ .orbit-app[data-interface=discord] .orbit-row-text strong{font-size:13px;font-weight:550}
+ .orbit-app[data-interface=discord] :is(.orbit-row-text small,.orbit-row time){display:none}
+ .orbit-app[data-interface=discord] .orbit-account-wrap{padding:0 7px 7px}
+ .orbit-app[data-interface=discord] .orbit-account-wrap .account{height:48px;gap:7px;padding:4px 7px;border:1px solid var(--dc-line);border-radius:8px;background:var(--dc-float);color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .main{background:var(--dc-canvas)}
+ .orbit-app[data-interface=discord] .topbar{height:56px;min-height:56px;gap:7px;padding:0 9px;background:var(--dc-canvas);border-bottom:1px solid var(--dc-line);box-shadow:none}
+ .orbit-app[data-interface=discord] .topbar .mobile-toggle{display:grid!important;width:34px;height:34px;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .topbar .title{min-width:0;flex:0 1 auto;gap:7px;font-size:14px}
+ .orbit-app[data-interface=discord] .topbar .title .icon{display:block;width:20px;height:20px}
+ .orbit-app[data-interface=discord] .topbar .title :is(.avatar,.orbit-group-icon){display:grid;width:28px;height:28px}
+ .orbit-app[data-interface=discord] .orbit-room-name strong{font-size:14px}
+ .orbit-app[data-interface=discord] .orbit-room-name small{display:none}
+ .orbit-app[data-interface=discord] .topbar .grow{min-width:0}
+ .orbit-app[data-interface=discord] .topbar .tabs{margin-left:auto;gap:3px}
+ .orbit-app[data-interface=discord] .topbar .tabs .tab{min-height:31px;padding:4px 7px;font-size:11px}
+ .orbit-app[data-interface=discord] .topbar :is(.icon-button,.call-button){min-width:32px;width:32px;height:32px;padding:0;border-radius:6px;background:transparent;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .topbar :is(.icon-button,.call-button):hover{background:var(--dc-selected);color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .topbar .call-button span{display:none}
+ .orbit-app[data-interface=discord] .topbar .discord-message-search{display:grid;width:32px;height:32px}
+ .orbit-app[data-interface=discord] .discord-search-label{display:none}
+ .orbit-app[data-interface=discord] .topbar .split-toolbar{display:none!important}
+ .orbit-app[data-interface=discord] .body,.orbit-app[data-interface=discord] .content{min-width:0}
+ .orbit-app[data-interface=discord] .messages{padding:8px 0 4px;background:var(--dc-canvas)}
+ .orbit-app[data-interface=discord][data-style=compact] .message{padding:5px 12px;gap:9px;border-radius:0}
+ .orbit-app[data-interface=discord][data-style=compact] .message .avatar.big{width:34px;height:34px}
+ .orbit-app[data-interface=discord][data-style=compact] .message.is-grouped .message-data{margin-left:43px}
+ .orbit-app[data-interface=discord] .messages .message p{font-size:14px;line-height:1.45;color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .message-tools{background:var(--dc-float);border-color:var(--dc-line)}
+ .orbit-app[data-interface=discord] .composer-wrap{padding:4px 8px max(10px,env(safe-area-inset-bottom));background:var(--dc-canvas)}
+ .orbit-app[data-interface=discord] .composer{min-height:44px;padding:5px 6px;gap:4px;border:1px solid var(--dc-line);border-radius:8px;background:var(--dc-field)}
+ .orbit-app[data-interface=discord] .composer input{font-size:16px;color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .composer .send{width:33px;height:33px;border-radius:6px;background:var(--dc-accent);color:#fff}
+ .orbit-app[data-interface=discord] .composer .attach{background:transparent;color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .rightbar{display:none!important}
+ .orbit-app[data-interface=discord] .orbit-friends{width:100%;padding:16px 12px;background:var(--dc-canvas)}
+ .orbit-app[data-interface=discord] .orbit-friends-search{background:var(--dc-field);border-color:var(--dc-line)}
+ .orbit-app[data-interface=discord] .orbit-invite{background:var(--dc-sidebar);border-color:var(--dc-line)}
+ .orbit-app[data-interface=discord] .orbit-friend{border-color:var(--dc-line)}
+ .orbit-app[data-interface=discord] .orbit-friend:hover{background:var(--dc-hover)}
+ .orbit-app[data-interface=discord] .orbit-chat-empty{color:var(--dc-text)}
+ .orbit-app[data-interface=discord] .orbit-chat-empty p{color:var(--dc-muted)}
+ .orbit-app[data-interface=discord] .call-panel{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:18px;background:var(--dc-sidebar);border:1px solid var(--dc-line);border-radius:12px}
+ .orbit-app[data-interface=discord] .call-panel .call-head{flex-direction:row;text-align:left}
+ .orbit-app[data-interface=discord] .call-panel .call-actions{justify-content:center}
+ .orbit-app[data-interface=discord] .call-panel .call-actions button{border-radius:8px}
+ .orbit-app[data-interface=discord] .call-panel[data-minimized]{display:none}
+ .discord-call-restore{position:fixed;left:64px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:1300;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 13px;border:1px solid #41434a;border-radius:9px;background:#232428;color:#f2f3f5;box-shadow:0 8px 28px #0006;text-align:left}
+ .discord-call-restore .icon{width:18px;height:18px;color:#3ba55c}
+ body[data-interface=discord] .orbit-settings.settings-workspace{background:#1e1f22;padding:10px}
+ body[data-interface=discord] .orbit-settings .settings-dialog{background:var(--dc-canvas);border-color:var(--dc-line);color:var(--dc-text)}
+ body[data-interface=discord] .orbit-settings .settings-nav{background:var(--dc-sidebar);border-color:var(--dc-line)}
+ body[data-interface=discord] .orbit-settings .settings-nav button{color:var(--dc-muted)}
+ body[data-interface=discord] .orbit-settings .settings-nav button[aria-pressed=true]{background:var(--dc-selected);color:var(--dc-text)}
+ body[data-interface=discord] .orbit-settings .settings-pane{background:var(--dc-canvas);color:var(--dc-text)}
+ body[data-interface=discord] .orbit-settings .settings-dialog .settings-pane :is(input:not([type=checkbox]),textarea,select){background:var(--dc-field);border-color:var(--dc-line);color:var(--dc-text)}
+}
+@media(max-width:620px){
+ .orbit-app[data-interface=discord]>.sidebar{position:absolute;left:54px;top:56px;bottom:0;width:min(330px,calc(100% - 54px));height:calc(100% - 56px);z-index:6;display:none;box-shadow:8px 0 22px #0006}
+ .orbit-app[data-interface=discord].nav-open>.sidebar{display:flex}
+ .orbit-app[data-interface=discord].nav-open>.main{visibility:visible}
+ .orbit-app[data-interface=discord].nav-open>.main>.body{visibility:hidden}
+ .orbit-app[data-interface=discord] .topbar .tabs{max-width:46vw;overflow:auto}
+}
+
+
+.direct-video-stage{position:relative;min-height:190px;margin:8px 0 12px;border:1px solid #3f4148;border-radius:10px;overflow:hidden;background:#111}
+.direct-video-stage #remote-video{display:block;width:100%;height:min(42vh,320px);min-height:190px;max-height:320px;object-fit:cover;background:#111}
+.direct-video-stage #local-video{position:absolute;right:10px;bottom:10px;width:112px;height:82px;object-fit:cover;border:2px solid #f2f3f5;border-radius:8px;background:#1e1f22;box-shadow:0 4px 16px #0008}
+.direct-video-stage #local-video[hidden]{display:none}
+.video-stage-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#b5bac1;font-size:13px;pointer-events:none;z-index:1}
+.video-stage-placeholder[hidden]{display:none}
+.call-panel .call-actions #camera-call{display:inline-flex;align-items:center;gap:6px;background:#41444b;color:#f2f3f5}
+.call-panel .call-actions #camera-call[aria-pressed=true]{background:#5865f2;color:#fff}
+@media(max-width:799px){.direct-video-stage{min-height:160px}.direct-video-stage #remote-video{height:min(34vh,230px);min-height:160px}.direct-video-stage #local-video{width:88px;height:66px;right:8px;bottom:8px}}
+
 </style>
-<link rel="stylesheet" href="/whatsapp.css"></head><body>
+</head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
 <script>
 'use strict';
@@ -913,7 +1007,7 @@ paths.profile='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v1
 const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[n]||paths.chat)+'</svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const avatarIds=new Set(),profileRevision=new Map();
-const readPrefs=()=>{try{return JSON.parse(localStorage.getItem('rc:appearance'))||{}}catch{return {}}};
+const readPrefs=()=>{try{const value=JSON.parse(localStorage.getItem('rc:appearance'))||{};if(!value||typeof value!=='object'||Array.isArray(value))return {};delete value.interface;delete value.align;delete value.style;return value}catch{return {}}};
 let preferences=readPrefs();
 const desktopChat=matchMedia('(min-width: 800px)');
 const compactDetails=matchMedia('(min-width: 800px) and (width < 990px)');
@@ -937,18 +1031,18 @@ compactDetails.addEventListener('change',()=>{
  toggle?.setAttribute('aria-pressed',expanded);
  toggle?.setAttribute('aria-expanded',expanded);
 });
-const interfaceMode=()=>preferences.interface==='discord'?'discord':'whatsapp';
-const messageLayout=()=>['split','stacked'].includes(preferences.align)?preferences.align:interfaceMode()==='whatsapp'?'split':'stacked';
+const interfaceMode=()=>'discord';
+const messageLayout=()=>'stacked';
 const contactName=person=>person?.nickname||person?.username||'Unknown user';
 const knownName=(id,fallback)=>state.friends.find(f=>f.id===id&&f.accepted)?.nickname||fallback;
 let waScreen='list',listFilter='all',listQuery='';
 const preferredLayout=()=>['compact','bubbles'].includes(preferences.style)?preferences.style:'adaptive';
-const safeStyle=()=>interfaceMode()==='whatsapp'||messageLayout()==='split'?'bubbles':'compact';
+const safeStyle=()=>'compact';
 desktopChat.addEventListener('change',()=>{if(user)render()});
 const safeTheme=()=>['mint','dusk','night'].includes(preferences.theme)?preferences.theme:'night';
 const orbitAir=()=>preferences.desktop==='air';
 const safeDensity=()=>['dense','roomy'].includes(preferences.density)?preferences.density:'standard';
-function setPrefs(next){preferences=next;try{localStorage.setItem('rc:appearance',JSON.stringify(next))}catch{}}
+function setPrefs(next){preferences={...next};delete preferences.interface;delete preferences.align;delete preferences.style;try{localStorage.setItem('rc:appearance',JSON.stringify(preferences))}catch{}}
 function syncAvatars(rows){for(const row of rows||[]){if(row.has_avatar)avatarIds.add(row.id);else avatarIds.delete(row.id)}}
 const av=(name,cls='',id='')=>'<div class="avatar '+cls+'" style="background:'+['#5865f2','#23a55a','#eb459e','#f0a135','#3a8bbb','#845ad0'][[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]+'">'+esc(String(name||'?')[0].toUpperCase())+(id&&avatarIds.has(id)?'<img loading="lazy" alt="" class="avatar-photo" src="/api/rest?avatar='+encodeURIComponent(id)+(profileRevision.has(id)?'&amp;v='+profileRevision.get(id):'')+'" onerror="this.remove()">':'')+'</div>';
 const ib=(n,label,act,attrs='')=>'<button class="icon-button" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-act="'+act+'" '+attrs+'>'+icon(n)+'</button>';
@@ -992,13 +1086,13 @@ function render(){if(!user)return;document.body.dataset.interface=interfaceMode(
 syncAvatars([user,...state.friends]);
  const group=view.kind==='channel',dm=view.kind==='dm',fpage=!group&&!dm,profile=dm?profileCache.get(view.id)?.profile:null;
  const label=dm?knownName(view.id,state.friends.find(f=>f.id===view.id)?.username||view.name):view.name;
- const wa=interfaceMode()==='whatsapp',screen=fpage?waScreen:'chat';
+ const wa=false,screen='chat';
  if(overlayDetailsKey!==detailKey())overlayDetailsKey=null;
  const detailOverlay=usesDetailsOverlay()&&overlayDetailsKey!==null;
  const detailExpanded=usesDetailsOverlay()?detailOverlay:preferences.hideDetails===false;
  root.innerHTML=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-interface="${interfaceMode()}" data-wa-screen="${screen}" data-message-layout="${messageLayout()}" data-conversation="${group?'group':dm?'dm':'none'}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${!wa&&orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'} ${detailOverlay?'data-details-overlay':''}>
  <nav class="rail" aria-label="RestCord navigation"><div class="orbit-dock">
- <button type="button" class="rail-button orbit-logo" data-act="waChats" aria-label="RestCord home">${icon('orbit')}</button>
+ <button type="button" class="rail-button orbit-logo" data-act="home" aria-label="RestCord home">${icon('orbit')}</button>
  ${!wa?'<span class="discord-brand-caption" aria-hidden="true"></span>':''}
  <button type="button" class="rail-button rail-auxiliary" data-act="find" aria-label="Find a conversation" title="Find a conversation">${icon('home')}</button>
  <button type="button" class="rail-button rail-auxiliary ${fpage?'route-current':''}" data-act="home" aria-label="Friends" title="Friends">${icon('friends')}</button>
@@ -1024,7 +1118,7 @@ syncAvatars([user,...state.friends]);
  ${ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')}
  <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(label,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?'Direct message':'Your connections'}</small></span></div>
  ${fpage?`<div class="separator"></div><div class="tabs">${[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
- ${dm?`<button type="button" class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">${icon('phone')}<span>Call</span></button>`:`<button type="button" class="call-button voice" id="group-voice-button" data-act="groupVoice" title="Group voice" aria-label="Start group call">${icon('phone')}<span>Voice call</span></button>`}
+ ${dm?`<button type="button" class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">${icon('phone')}<span>Call</span></button><button type="button" class="call-button video" data-act="videoCall" title="Start video call" aria-label="Start video call">${icon('video')}<span>Video</span></button>`:`<button type="button" class="call-button voice" id="group-voice-button" data-act="groupVoice" title="Group voice" aria-label="Start group call">${icon('phone')}<span>Voice call</span></button>`}
  ${group&&server?.owner===user.id?ib('invite','Add group members','groupAdd'):''}
  ${wa?ib('search','Search messages','searchChat'):'<button type="button" class="icon-button discord-message-search" aria-expanded="false" data-act="searchChat" title="Search messages in this conversation" aria-label="Search messages"><span class="discord-search-label">Search</span>'+icon('search')+'</button>'}
  <button type="button" class="icon-button split-toolbar" data-act="toggleDetails" title="Conversation details" aria-label="Toggle side panel" aria-pressed="${detailExpanded}" ${wa?'':'aria-controls="rightbar" aria-expanded="'+detailExpanded+'"'}>${icon(group?'friends':'profile')}</button>
@@ -1034,9 +1128,7 @@ if(wa){
  const field=document.getElementById('wa-chat-search');
  field?.addEventListener('input',()=>{listQuery=field.value;applyWaFilter()});applyWaFilter();
 }
-if(view.kind==='friends'){
- if(wa&&screen==='list')renderWaHome();else renderFriends();
-}else renderChat();placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
+if(view.kind==='friends')renderFriends();else renderChat();placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
 function renderWaHome(){
  const c=document.getElementById('content');if(!c)return;
  c.innerHTML='<section class="wa-home"><span class="wa-home-mark">'+icon('orbit')+'</span><small>RESTCORD CHATS</small><h1>Pick up a conversation</h1><p>Open a chat from the list, add a friend by username, or make a group for your people.</p><div><button type="button" class="primary" data-act="addTab">'+icon('invite')+' Add a friend</button><button type="button" class="secondary" data-act="groupDialog">'+icon('plus')+' New group</button></div></section>';
@@ -1193,9 +1285,6 @@ async function removeProfileMedia(kind){
  profileRevision.set(id,Date.now());if(kind==='avatar'){user.has_avatar=false;avatarIds.delete(id)}else user.has_banner=false;
  selfProfile=await getProfile(id,true);render();await settingsDialog('profile');notify(kind==='banner'?'Banner removed.':'Profile photo removed.');
 }
-function interfaceOptions(name='interface'){
- return '<div class="interface-options">'+[['whatsapp','WhatsApp style','Avatar-first chats · split bubbles','chat'],['discord','Discord style','Workspace rail · compact feed','orbit']].map(([mode,title,sub,glyph])=>'<label class="interface-option"><input type="radio" name="'+name+'" value="'+mode+'" '+(interfaceMode()===mode?'checked':'')+'><span class="interface-glyph">'+icon(glyph)+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span></label>').join('')+'</div>';
-}
 let discordSettingsTrigger=null;
 async function settingsDialog(section='profile',trigger=null,panelNav=false){
  if(trigger){discordSettingsTrigger=interfaceMode()==='discord'&&desktopChat.matches?trigger:null}
@@ -1205,14 +1294,14 @@ async function settingsDialog(section='profile',trigger=null,panelNav=false){
  const tabIcons={profile:'friends',appearance:'chat',voice:'phone',notifications:'mail',account:'settings'};
  const tabs=[['profile','My profile'],['appearance','Appearance'],['voice','Voice'],['notifications','Notifications'],['account','My account']];
  const selected=tabs.find(([k])=>k===section)?.[1]||'My profile';
- const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Make this device’s workspace feel right for you.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Manage your username and account details.'};
+ const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Tune your Discord workspace on this device.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Manage your username and account details.'};
  const navTabs=interfaceMode()==='discord'&&desktopChat.matches?[tabs[0],tabs[4],tabs[1],tabs[2],tabs[3]]:tabs;
  const desktopDiscord=interfaceMode()==='discord'&&desktopChat.matches;
  const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+(desktopDiscord?'<div class="discord-settings-identity">'+av(profile.username,'small',id)+'<div><strong>'+esc(profile.display_name||profile.username)+'</strong><small>@'+esc(profile.username)+'</small></div></div><label class="discord-settings-search">'+icon('search')+'<input type="search" aria-label="Search settings" placeholder="Search settings"></label><p class="discord-settings-empty muted" role="status" hidden>No matching settings.</p>':'')+navTabs.map(([key,label])=>(desktopDiscord&&(key==='profile'||key==='appearance')?'<span class="discord-settings-label">'+(key==='profile'?'User Settings':'App Settings')+'</span>':'')+'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'"'+(desktopDiscord?(section===key?' aria-current="page"':' tabindex="-1"')+' aria-controls="discord-settings-pane"':'')+'>'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
  const choice=(name,value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
  const panels={
   profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><div class="profile-media-grid">'+[['avatar','Profile photo',profile.has_avatar],['banner','Profile banner',profile.has_banner]].map(([kind,label,exists])=>'<div class="profile-media-control"><label class="field">'+label+' <small>JPG, PNG or WebP · up to 5 MB</small><input name="'+kind+'" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(exists?'<button type="button" class="secondary" data-act="removeProfileMedia" data-id="'+kind+'">Remove '+(kind==='avatar'?'photo':'banner')+'</button>':'')+'</div>').join('')+'</div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div>',
-  appearance:'<section class="settings-choice"><h4>Interface</h4><p>Switch layouts anytime. Both show the same chats and groups.</p>'+interfaceOptions()+'</section><div class="appearance wa-settings-select"><label>Message alignment<select name="align">'+[['split','Split · received left, sent right'],['stacked','Same side · all messages on the left']].map(([v,l])=>choice('align',v,l,messageLayout())).join('')+'</select></label><label>Chat theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label><label>Discord sidebar<select name="desktop">'+[['core','Separate icon rail'],['air','Combined sidebar']].map(([v,l])=>choice('desktop',v,l,orbitAir()?'air':'core')).join('')+'</select></label><label>Desktop spacing<select name="density">'+[['standard','Default'],['dense','Compact'],['roomy','Spacious']].map(([v,l])=>choice('density',v,l,safeDensity())).join('')+'</select></label></div><p class="muted wa-setting-hint">Appearance is saved on this device. Profile and contact names follow your account.</p>',
+  appearance:'<section class="settings-choice"><h4>Discord workspace</h4><p>One consistent Discord-style interface across desktop and mobile.</p></section><div class="appearance discord-appearance"><label>Theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label><label>Sidebar layout<select name="desktop">'+[['core','Separate icon rail'],['air','Combined sidebar']].map(([v,l])=>choice('desktop',v,l,orbitAir()?'air':'core')).join('')+'</select></label><label>Desktop spacing<select name="density">'+[['standard','Default'],['dense','Compact'],['roomy','Spacious']].map(([v,l])=>choice('density',v,l,safeDensity())).join('')+'</select></label></div><p class="muted">The message feed stays compact and consistent. These preferences are saved on this device.</p>',
   voice:'<label class="setting-check"><input name="noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Reduce background noise</label><p class="muted">RestCord uses your browser’s microphone permission and default input. Calls are audio only.</p>',
   notifications:'<p class="muted">Browser permission: <strong>'+esc(window.Notification?.permission||'unavailable')+'</strong>. Push is managed per device.</p>'+ringtonePicker()+'<div class="settings-actions"><button type="button" class="primary" data-act="enablePush">Enable push</button><button type="button" class="secondary" data-act="disablePush">Disable push</button></div>',
   account:(desktopDiscord?'<div class="discord-account-summary">'+av(profile.username,'small',id)+'<div><strong>'+esc(profile.display_name||profile.username)+'</strong><small>@'+esc(profile.username)+'</small></div><button type="button" class="secondary" data-act="settingsTab" data-tab="profile">Edit Profile</button></div>':'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div>')+'<label class="field">Username<input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(user.username)+'"><small>3–24 letters, numbers, underscores or dots. Previous usernames stay reserved for you. Enter one here to switch back.</small></label><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
@@ -1228,7 +1317,7 @@ async function settingsDialog(section='profile',trigger=null,panelNav=false){
   }else if(section==='account'){
    const next=String(data.get('username')||'').trim().toLowerCase();
    if(next!==user.username){const changed=await api('setUsername',{username:next});user.username=changed.username;selfProfile=await getProfile(id,true)}
-  }else if(section==='appearance')setPrefs({...preferences,interface:data.get('interface'),align:data.get('align'),theme:data.get('theme'),density:data.get('density'),desktop:data.get('desktop')});
+  }else if(section==='appearance')setPrefs({...preferences,theme:data.get('theme'),density:data.get('density'),desktop:data.get('desktop')});
   else if(section==='voice')setPrefs({...preferences,noise:data.get('noise')==='on'});
   render();notify('Settings saved.');
  });
@@ -1253,7 +1342,7 @@ async function settingsDialog(section='profile',trigger=null,panelNav=false){
   const entries=[...nav.querySelectorAll('[data-act=settingsTab]')];
   const field=nav.querySelector('input[type=search]');
   const labels=[...nav.querySelectorAll('.discord-settings-label')];
-  const keywords={profile:'photo avatar banner display name bio status color',account:'username email login password logout',appearance:'theme spacing bubbles discord whatsapp layout',voice:'audio microphone relay noise',notifications:'push ringtone sound alerts'};
+  const keywords={profile:'photo avatar banner display name bio status color',account:'username email login password logout',appearance:'theme spacing compact discord sidebar layout',voice:'audio microphone relay noise',notifications:'push ringtone sound alerts'};
   field.addEventListener('input',()=>{
    const query=field.value.trim().toLowerCase();
    for(const entry of entries)entry.hidden=!!query&&!query.split(/ +/).every(t=>(entry.textContent.toLowerCase()+' '+keywords[entry.dataset.tab]).includes(t));
@@ -1289,12 +1378,6 @@ async function settingsDialog(section='profile',trigger=null,panelNav=false){
   const exit=settings.querySelector('.settings-exit');
   (panelNav?(nav.querySelector('[aria-current=page]')||exit):exit).focus({preventScroll:!panelNav});
  }else settings.querySelector('.settings-exit').focus({preventScroll:true});
- if(section==='appearance'){
-  modal.querySelector('#dialogform').addEventListener('change',e=>{
-   if(e.target.name==='interface')modal.querySelector('[name=align]').value=e.target.value==='whatsapp'?'split':'stacked';
-  });
- }
-
  if(section==='profile'){
   const form=modal.querySelector('#dialogform'),preview=form.querySelector('[data-profile-preview]');
   form.addEventListener('input',e=>{
@@ -1529,7 +1612,7 @@ function paintMessages(messages,force=false){
  search?.dispatchEvent(new Event('restcord:messages-painted'));
 }
 async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null}if(view.kind==='friends'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else if(view.kind!=='friends'&&!document.getElementById('messageform')?.elements.body.value)render()}}
-async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);else maybeInterfaceHint();refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
+async function enter(initial=null){clearInterval(interval);const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='all';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0;interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1600:850))return;lastPoll=now;polling=true;try{await loadMessages();rememberVoice();if(Date.now()-lastRefresh>=20000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
 function goHome(t='all'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
 function goChats(){waScreen='list';serverId=null;view={kind:'friends',name:'Chats'};tab='all';filter='';navOpen=false;render()}
 function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c)view={kind:'channel',id:c.id,name:s.name};else view={kind:'friends',name:'Friends'};render()}
@@ -1541,7 +1624,7 @@ if(a==='waGroups'){listFilter='group';goChats();return}
 if(a==='waFilter'){listFilter=id;applyWaFilter();return}
 if(a==='nickname'){editNickname(id);return}
 if(a==='removeProfileMedia'){await removeProfileMedia(id);return}
-if(a==='voiceMinimize'||a==='voiceExpand'){const c=groupCall||call;if(c){c.minimized=a==='voiceMinimize';placeCallPanels();if(c.minimized)document.querySelector('.wa-call-restore')?.focus({preventScroll:true});else document.querySelector('.call-panel:not([data-minimized]) .wa-call-minimize')?.focus({preventScroll:true})}return}
+if(a==='voiceMinimize'||a==='voiceExpand'){const c=groupCall||call;if(c){c.minimized=a==='voiceMinimize';placeCallPanels();if(c.minimized)document.querySelector('.discord-call-restore')?.focus({preventScroll:true});else document.querySelector('.call-panel:not([data-minimized]) .call-minimize')?.focus({preventScroll:true})}return}
 if(a==='focusComposer'){document.querySelector('#messageform input[name=body]')?.focus();return}
 if(a==='voiceMic'){const c=groupCall||call;if(c)toggleCallMic(c);return}
 if(a==='voiceExit'){if(groupCall)await leaveGroupCall();else if(call?.host)await endCall();else if(call?.paused||call?.failed)await endCall('leave',false);else if(call)await pauseCall(call,true);return}
@@ -1549,7 +1632,7 @@ if(a==='voiceJump'){if(groupCall||call)(groupCall||call).minimized=false;if(grou
 if(a==='callHistory'){await openCallHistory();return}
 if(a==='callHistoryRetry'){modal.hidden=true;await openCallHistory();return}
 if(a==='historyCallback'){const f=state.friends.find(x=>x.id===id&&x.accepted);if(f){await startCall(f.id,f.username);modal.hidden=true}return}
-if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username);return}
+if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'||a==='videoCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username,a==='videoCall');return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
 if(a==='copyMessage'){const message=b.closest('.message')?.querySelector('.message-data > p')?.textContent;if(message){await navigator.clipboard.writeText(message);notify('Message copied.')}return}
 if(a==='toggleDetails'){if(usesDetailsOverlay()){setDetailsOverlay(overlayDetailsKey!==detailKey());return}const hide=preferences.hideDetails===false;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);const detailButton=document.querySelector('.split-toolbar');detailButton?.setAttribute('aria-pressed',String(!hide));if(detailButton?.hasAttribute('aria-expanded'))detailButton.setAttribute('aria-expanded',String(!hide));if(b.closest('#rightbar'))document.querySelector('.split-toolbar')?.focus();return}if(a==='searchChat'){openChatSearch(b);return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab,null,true);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog('profile',b);return}else if(a==='find'){openJump(b)}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
@@ -1769,9 +1852,9 @@ function placeCallPanels(){
  paintVoiceDock();
  const stage=document.getElementById('voice-stage');
  const c=groupCall||call;
- let restore=document.querySelector('.wa-call-restore');
- if(c?.minimized&&!desktopChat.matches&&interfaceMode()==='whatsapp'){
-  if(!restore){restore=document.createElement('button');restore.type='button';restore.className='wa-call-restore';restore.dataset.act='voiceExpand';document.body.append(restore)}
+ let restore=document.querySelector('.discord-call-restore');
+ if(c?.minimized&&!desktopChat.matches){
+  if(!restore){restore=document.createElement('button');restore.type='button';restore.className='discord-call-restore';restore.dataset.act='voiceExpand';document.body.append(restore)}
   restore.innerHTML=icon('phone')+'<span>Back to call · '+esc(c.name)+'</span>';
  }else restore?.remove();
  for(const [node,same,c] of [[document.getElementById('call-panel'),view.kind==='dm'&&call?.peer===view.id&&!call?.incoming,call],[document.getElementById('group-voice-panel'),view.kind==='channel'&&groupCall?.id===serverId,groupCall]]){
@@ -1978,7 +2061,7 @@ function showGroupCall(c){
  let panel=document.getElementById('group-voice-panel');
  if(!panel){
   panel=document.createElement('section');panel.id='group-voice-panel';panel.className='call-panel';panel.setAttribute('aria-label','Group voice call');document.body.append(panel);
-  panel.innerHTML=waCallMinimize()+'<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" class="pulse-mic" data-gv="mute">Mute</button><button type="button" class="pulse-leave" data-gv="leave">'+icon('hang')+'<span>Leave</span></button><button type="button" class="pulse-secondary" data-gv="end">End for everyone</button></div><p class="mic-state" data-gv="mic-status"></p><div class="group-audio"></div>';
+  panel.innerHTML=callMinimize()+'<div class="call-head"><div class="brandmark">'+icon('phone')+'</div><div><h3></h3><p role="status"></p></div></div><div class="call-tiles" aria-hidden="true"></div><div class="call-actions"><button type="button" class="pulse-mic" data-gv="mute">Mute</button><button type="button" class="pulse-leave" data-gv="leave">'+icon('hang')+'<span>Leave</span></button><button type="button" class="pulse-secondary" data-gv="end">End for everyone</button></div><p class="mic-state" data-gv="mic-status"></p><div class="group-audio"></div>';
   panel.querySelector('[data-gv=mute]').onclick=()=>toggleCallMic(c);
   panel.querySelector('[data-gv=leave]').onclick=()=>leaveGroupCall();
   panel.querySelector('[data-gv=end]').onclick=()=>leaveGroupCall('end');
@@ -2156,18 +2239,20 @@ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='open'
 function base64bytes(s){const str=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(str,x=>x.charCodeAt(0))}
 async function removePush(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return;const r=await navigator.serviceWorker.getRegistration();const s=await r?.pushManager.getSubscription();if(s){await api('pushUnsubscribe',{endpoint:s.endpoint});await s.unsubscribe()}}
 async function togglePush(on){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Push is unavailable. On iPhone, install RestCord on the Home Screen first.');if(!on){await removePush();notify('Push notifications disabled.');return}const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Notification permission was not granted.');const reg=await navigator.serviceWorker.ready,key=(await api('pushKey')).key;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64bytes(key)});await api('pushSubscribe',{subscription:s.toJSON()});notify('Push notifications enabled on this device.')}
-function waCallMinimize(){return ib('back','Minimize call','voiceMinimize').replace('class="icon-button"','class="icon-button wa-call-minimize"')}
+function callMinimize(){return ib('back','Minimize call','voiceMinimize').replace('class="icon-button"','class="icon-button call-minimize"')}
 function callPanel(c){
  document.getElementById('call-panel')?.remove();
- const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label','Voice call');p.dataset.participants='2';p.toggleAttribute('data-incoming',!!c.incoming);p.toggleAttribute('data-connecting',c.pc?.connectionState!=='connected'||!!c.peerPaused||!!c.paused);
- const status=c.failed?failedVoiceStatus(c):c.incoming?'Incoming voice call':c.paused?(c.host?'Call paused':'You left the call'):(c.recovering||c.pc?.connectionState==='disconnected')?'Reconnecting…':c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
- p.innerHTML=waCallMinimize()+'<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div><div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div><audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
- (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.failed?'':c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button><button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
- (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused||c.failed?' hidden':'')+'>'+micStatus(c)+'</p>';
+ const p=document.createElement('section');p.id='call-panel';p.className='call-panel';p.setAttribute('aria-label',c.video?'Video call':'Voice call');p.dataset.participants='2';p.toggleAttribute('data-incoming',!!c.incoming);p.toggleAttribute('data-connecting',c.pc?.connectionState!=='connected'||!!c.peerPaused||!!c.paused);
+ const status=c.failed?failedVoiceStatus(c):c.incoming?(c.video?'Incoming video call':'Incoming voice call'):c.paused?(c.host?'Call paused':'You left the call'):(c.recovering||c.pc?.connectionState==='disconnected')?'Reconnecting…':c.peerPaused?'Other participant is away':c.pc?.connectionState==='connected'?'Connected':'Connecting…';
+ p.innerHTML=callMinimize()+'<div class="call-head">'+av(c.name,'big',c.peer)+'<div><h3>'+esc(c.name)+'</h3><p id="call-status" role="status">'+status+'</p></div></div>'+(c.video?'<div class="direct-video-stage"><div class="video-stage-placeholder" id="remote-video-placeholder">Waiting for video…</div><video id="remote-video" autoplay playsinline muted aria-label="Video from '+esc(c.name)+'"></video><video id="local-video" class="local" autoplay muted playsinline aria-label="Your camera" hidden></video></div>':'<div class="call-tiles" aria-hidden="true">'+pulseTile(c.peer,c.name)+pulseTile(user.id,user.username)+'</div>')+'<audio id="remote-audio" autoplay controls hidden></audio><div class="call-actions">'+
+ (c.incoming?'<button class="pulse-leave" id="accept-call">'+icon('phone')+'<span>Join</span></button><button class="pulse-secondary" id="hang-call">Decline</button>':(c.failed?'':c.paused?'<button class="pulse-leave" id="pause-call">'+(c.host?'Resume':'Rejoin')+'</button>':'<button class="pulse-mic" id="mute-call"></button>'+(c.video?'<button class="pulse-secondary" id="camera-call" type="button" aria-pressed="false">'+icon('video')+'<span>Turn camera on</span></button>':'')+'<button class="'+(c.host?'pulse-secondary':'pulse-leave')+'" id="pause-call">'+(c.host?'Pause':icon('hang')+'<span>Leave</span>')+'</button>')+
+ (c.host?'<button class="pulse-leave" id="hang-call">'+icon('hang')+'<span>End call</span></button>':c.failed?'<button id="close-call">Close on this device</button>':'')+'<label><input id="call-noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Noise reduction</label>')+'</div><p id="call-mic-status" class="mic-state"'+(!micStatus(c)||c.incoming||c.paused||c.failed?' hidden':'')+'>'+micStatus(c)+'</p><p id="call-camera-status" class="mic-state" hidden></p>';
  document.body.append(p);placeCallPanels();renderScreenShare(c);
+ const remoteVideo=p.querySelector('#remote-video');if(remoteVideo&&c.remoteVideo){remoteVideo.srcObject=c.remoteVideo;remoteVideo.play().catch(()=>{});const placeholder=p.querySelector('#remote-video-placeholder');if(placeholder)placeholder.hidden=true}
+ const localVideo=p.querySelector('#local-video');if(localVideo&&c.stream){localVideo.srcObject=c.stream;localVideo.hidden=!c.stream.getVideoTracks().some(t=>t.readyState==='live'&&t.enabled);localVideo.play().catch(()=>{})}
  const el=p.querySelector('#remote-audio');void applyVoicePlayback(c,el,c.peer);if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;})}mountVoiceControls(p,c);
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
- const close=p.querySelector('#close-call');if(close)close.onclick=()=>endCall('leave',false);
+ const close=p.querySelector('#close-call');if(close)close.onclick=()=>endCall('leave',false);const camera=p.querySelector('#camera-call');if(camera)camera.onclick=()=>toggleCallCamera(c);updateCallCameraUI(c);
  if(hang)hang.onclick=()=>endCall(c.incoming?'decline':'end');
  if(accept)accept.onclick=()=>acceptCall(c);
  if(pause)pause.onclick=()=>pauseCall(c,!c.paused).catch(e=>notify(e.message));
@@ -2234,21 +2319,31 @@ function signal(c,type,payload={}){return api('callSignal',{id:c.peer,callId:c.i
 function ring(c){if(preferences.ringtone==='off')return;const [tone,alternate]=ringtonePatterns[preferences.ringtone]||ringtonePatterns.classic;try{const audio=new (window.AudioContext||window.webkitAudioContext)();c.ring=audio;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=tone;g.gain.value=0;o.connect(g).connect(audio.destination);o.start();c.ringTimer=setInterval(()=>{if(audio.state==='running'){const t=audio.currentTime;o.frequency.setValueAtTime(tone,t);g.gain.setValueAtTime(.045,t);if(alternate){g.gain.setValueAtTime(0,t+.12);o.frequency.setValueAtTime(alternate,t+.2);g.gain.setValueAtTime(.035,t+.2)}g.gain.setValueAtTime(0,t+.35)}},1200)}catch{}}
 function stopRing(c){clearInterval(c.ringTimer);const audio=c.ring;c.ring=null;audio?.close().catch(()=>{})}
 const grabMic=(id=rcVoiceSettings.input)=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:preferences.noise!==false,...(id?{deviceId:{exact:id}}:{})},video:false});
-const releaseMic=c=>{c.stream?.getTracks().forEach(t=>t.stop());c.stream=null};
-// Keep the original addTrack negotiation when a real microphone is ready.
+const releaseMic=c=>{c.stream?.getTracks().forEach(t=>t.stop());c.cameraStream?.getTracks().forEach(t=>t.stop());c.stream=null;c.cameraStream=null};
+// Keep audio and camera on the same negotiated peer connection. Video is optional per direct call.
 async function configureVoiceSender(c,link,offerer){
- const pc=link.pc,track=!c.paused?c.stream?.getAudioTracks().find(t=>t.readyState==='live'):null;
+ const pc=link.pc,audioTrack=!c.paused?c.stream?.getAudioTracks().find(t=>t.readyState==='live'):null,videoTrack=!c.paused?c.stream?.getVideoTracks().find(t=>t.readyState==='live'):null;
  if(offerer){
-  link.sender=track?pc.addTrack(track,c.stream):pc.addTransceiver('audio',{direction:'sendrecv'}).sender;
+  link.sender=audioTrack?pc.addTrack(audioTrack,c.stream):pc.addTransceiver('audio',{direction:'sendrecv'}).sender;
+  if(c.video){
+   const video=pc.addTransceiver('video',{direction:'sendrecv'});
+   link.videoSender=video.sender;
+   if(videoTrack){link.videoSender.setStreams?.(c.stream);await link.videoSender.replaceTrack(videoTrack)}
+  }
+  if(link===c){c.sender=link.sender;c.videoSender=link.videoSender||null}
   return;
  }
  const audio=pc.getTransceivers().find(t=>!t.stopped&&t.receiver.track.kind==='audio');
  if(!audio)throw Error('This call has no audio channel.');
  audio.direction='sendrecv';link.sender=audio.sender;
- if(track&&link.sender.track!==track){
-  link.sender.setStreams?.(c.stream);
-  await link.sender.replaceTrack(track);
+ if(audioTrack&&link.sender.track!==audioTrack){link.sender.setStreams?.(c.stream);await link.sender.replaceTrack(audioTrack)}
+ if(c.video){
+  const video=pc.getTransceivers().find(t=>!t.stopped&&t.receiver.track.kind==='video');
+  if(!video)throw Error('This call has no video channel.');
+  video.direction='sendrecv';link.videoSender=video.sender;
+  if(videoTrack&&link.videoSender.track!==videoTrack){link.videoSender.setStreams?.(c.stream);await link.videoSender.replaceTrack(videoTrack)}
  }
+ if(link===c){c.sender=link.sender;c.videoSender=link.videoSender||null}
 }
 // With a ready mic, keep the proven pre-listen-only answer ordering.
 async function prepareDirectAnswer(c,pc,offer){
@@ -2285,7 +2380,7 @@ async function enableCallMic(c){
   if(!track)throw Error('No microphone track');
   if(!mayCaptureMic(c)){stream.getTracks().forEach(t=>t.stop());return}
   // A late permission grant attaches to the already negotiated sender without reconnecting.
-  track.enabled=false;c.stream=stream;
+  track.enabled=false;const existingVideo=c.stream?.getVideoTracks().filter(t=>t.readyState==='live')||[];for(const videoTrack of existingVideo)if(!stream.getTracks().includes(videoTrack))stream.addTrack(videoTrack);c.stream=stream;
   const senders=c.peers?[...c.peers.values()].map(p=>p.sender).filter(Boolean):[c.sender].filter(Boolean);
   await Promise.all(senders.map(sender=>{
    if(sender.track===track)return;
@@ -2295,6 +2390,7 @@ async function enableCallMic(c){
   if(!mayCaptureMic(c)){stream.getTracks().forEach(t=>t.stop());if(c.stream===stream)c.stream=null;return}
   track.enabled=true;c.muted=false;c.micMissing=false;
   track.addEventListener('ended',()=>{if(c.stream!==stream)return;releaseMic(c);c.muted=true;c.micMissing=true;updateMicUI(c)},{once:true});
+  if(c.video&&!c.stream.getVideoTracks().some(t=>t.readyState==='live'))void enableCallCamera(c);
  }catch{
   stream?.getTracks().forEach(t=>t.stop());if(c.stream===stream)c.stream=null;
   if(mayCaptureMic(c)){c.micMissing=true;c.muted=true}
@@ -2306,6 +2402,34 @@ function toggleCallMic(c){
  if(!track){enableCallMic(c);return}
  c.muted=!c.muted;track.enabled=!c.muted;updateMicUI(c);
 }
+function updateCallCameraUI(c){
+ const track=c.stream?.getVideoTracks().find(t=>t.readyState==='live'),button=document.getElementById('camera-call'),local=document.getElementById('local-video'),status=document.getElementById('call-camera-status');
+ if(button){button.disabled=!!c.cameraBusy;button.setAttribute('aria-pressed',String(Boolean(track?.enabled)));button.innerHTML=icon('video')+'<span>'+(track?.enabled?'Turn camera off':'Turn camera on')+'</span>'}
+ if(local){local.hidden=!track?.enabled;if(track?.enabled&&c.stream&&local.srcObject!==c.stream){local.srcObject=c.stream;local.play().catch(()=>{})}}
+ if(status){status.textContent=c.cameraBusy?'Starting camera…':c.cameraMissing?'Camera unavailable. Check browser permission.':'';status.hidden=!status.textContent}
+}
+async function enableCallCamera(c){
+ if(!c.video||!mayCaptureMic(c)||c.cameraBusy||c.stream?.getVideoTracks().some(t=>t.readyState==='live'))return;
+ c.cameraBusy=true;updateCallCameraUI(c);let camera;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera unavailable');
+  camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});
+  const track=camera.getVideoTracks().find(t=>t.readyState==='live');if(!track)throw Error('No camera track');
+  if(!mayCaptureMic(c)){camera.getTracks().forEach(t=>t.stop());return}
+  if(!c.stream)c.stream=new MediaStream();c.stream.addTrack(track);c.cameraStream=camera;
+  const senders=c.peers?[...c.peers.values()].map(p=>p.videoSender).filter(Boolean):[c.videoSender].filter(Boolean);
+  await Promise.all(senders.map(sender=>{sender.setStreams?.(c.stream);return sender.replaceTrack(track)}));
+  c.cameraMissing=false;track.addEventListener('ended',()=>{if(c.cameraStream!==camera)return;c.cameraStream=null;c.cameraMissing=true;updateCallCameraUI(c)},{once:true});
+  const local=document.getElementById('local-video');if(local){local.srcObject=c.stream;local.hidden=false;local.play().catch(()=>{})}
+ }catch{camera?.getTracks().forEach(t=>t.stop());c.cameraMissing=true}
+ finally{c.cameraBusy=false;updateCallCameraUI(c)}
+}
+function toggleCallCamera(c){
+ if(!activeVoice(c)||!c.video||c.cameraBusy)return;
+ const track=c.stream?.getVideoTracks().find(t=>t.readyState==='live');
+ if(!track){void enableCallCamera(c);return}
+ track.enabled=!track.enabled;updateCallCameraUI(c);
+}
 async function rtc(c){
  if(!window.RTCPeerConnection)throw Error('This browser does not support secure calls.');
  const config=await iceConfig();
@@ -2313,7 +2437,7 @@ async function rtc(c){
  c.relayAvailable=config.relay;
  const pc=new RTCPeerConnection(voicePeerConfig(config,c.preferRelay));c.pc=pc;
  pc.onicecandidate=e=>{if(!e.candidate||call!==c||c.pc!==pc)return;const candidate=e.candidate.toJSON();if(!c.sentDescription)c.outIce.push(candidate);else signal(c,'ice',{candidate,epoch:c.epoch}).catch(()=>{})};
- pc.ontrack=e=>{if(call!==c||c.pc!==pc||e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;void applyVoicePlayback(c,el,c.peer);if(!c.paused)el.play().catch(()=>{el.hidden=false;callStatus('Connected · press play for audio')})}};
+ pc.ontrack=e=>{if(call!==c||c.pc!==pc)return;if(e.track.kind==='video'){c.remoteVideo=e.streams[0]||new MediaStream([e.track]);const video=document.getElementById('remote-video');if(video){video.srcObject=c.remoteVideo;video.play().catch(()=>{})}const placeholder=document.getElementById('remote-video-placeholder');if(placeholder)placeholder.hidden=true;return}if(e.track.kind!=='audio')return;c.remote=e.streams[0]||new MediaStream([e.track]);const el=document.getElementById('remote-audio');if(el){el.srcObject=c.remote;void applyVoicePlayback(c,el,c.peer);if(!c.paused)el.play().catch(()=>{el.hidden=false;callStatus('Connected · press play for audio')})}};
  pc.onconnectionstatechange=()=>{
   if(call!==c||c.pc!==pc||c.failed)return;
   if(pc.connectionState==='connected'){
@@ -2336,22 +2460,22 @@ function watchDirectConnection(c){
  if(call!==c||c.failed||c.pc?.connectionState==='connected')return;
  c.timeout=setTimeout(()=>{if(call===c&&!c.failed&&c.pc?.connectionState!=='connected')retryCallNetwork(c)},18000);
 }
-function newCall(peer,name,id,incoming){return {peer,name,id,incoming,host:!incoming,pc:null,stream:null,remote:null,muted:true,inIce:[],outIce:[],sentDescription:false}}
-async function startCall(peer,name){
+function newCall(peer,name,id,incoming,video=false){return {peer,name,id,incoming,video:!!video,host:!incoming,pc:null,stream:null,cameraStream:null,videoSender:null,remote:null,remoteVideo:null,muted:true,cameraBusy:false,cameraMissing:false,inIce:[],outIce:[],sentDescription:false}}
+async function startCall(peer,name,video=false){
  if(call||groupCall||openingGroupCall)throw Error('Leave your current call first.');if(recording)throw Error('Finish the voice note before calling.');
- const c=newCall(peer,knownName(peer,name),crypto.randomUUID(),false);call=c;callPanel(c);
- try{const mic=primeMic(c),pc=await rtc(c);await mic;if(call!==c)return;await configureVoiceSender(c,c,true);await pc.setLocalDescription(await pc.createOffer());await signal(c,'offer',{sdp:pc.localDescription.toJSON()});if(call===c&&!c.answered){callStatus('Ringing…');c.timeout=setTimeout(()=>{if(call===c&&!c.answered){notify('No answer.');endCall('end')}},40000)}await flushIce(c)}
+ const c=newCall(peer,knownName(peer,name),crypto.randomUUID(),false,video);call=c;callPanel(c);
+ try{const mic=primeMic(c),pc=await rtc(c);await mic;if(call!==c)return;await configureVoiceSender(c,c,true);await pc.setLocalDescription(await pc.createOffer());await signal(c,'offer',{sdp:pc.localDescription.toJSON(),video:c.video});if(call===c&&!c.answered){callStatus('Ringing…');c.timeout=setTimeout(()=>{if(call===c&&!c.answered){notify('No answer.');endCall('end')}},40000)}await flushIce(c)}
  catch(e){if(call===c)await endCall('end');throw e}
 }
 async function acceptCall(c){
  if(call!==c||!c.incoming||c.accepting)return;if(recording){notify('Finish recording before joining.');return}
  c.accepting=true;stopRing(c);clearTimeout(c.timeout);
- try{const mic=primeMic(c),pc=await rtc(c);await mic;if(call!==c||c.pc!==pc)return;await prepareDirectAnswer(c,pc,c.offer);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON()});c.incoming=false;c.answered=true;rememberVoice();callPanel(c);watchDirectConnection(c);await flushIce(c)}
+ try{const mic=primeMic(c),pc=await rtc(c);await mic;if(call!==c||c.pc!==pc)return;await prepareDirectAnswer(c,pc,c.offer);await pc.setLocalDescription(await pc.createAnswer());await signal(c,'answer',{sdp:pc.localDescription.toJSON(),video:c.video});c.incoming=false;c.answered=true;rememberVoice();callPanel(c);watchDirectConnection(c);await flushIce(c)}
  catch(e){notify(e.message);await endCall('decline')}
 }
 function failCallNetwork(c){
  if(call!==c)return;
- clearTimeout(c.timeout);clearTimeout(c.disconnect);c.recovering=false;c.failed=true;c.muted=true;if(c.screen)stopScreenShare(c,true,true);const pc=c.pc;c.pc=null;c.sender=null;c.remote=null;pc?.close();releaseMic(c);clearVoice();callPanel(c);
+ clearTimeout(c.timeout);clearTimeout(c.disconnect);c.recovering=false;c.failed=true;c.muted=true;if(c.screen)stopScreenShare(c,true,true);const pc=c.pc;c.pc=null;c.sender=null;c.videoSender=null;c.remote=null;c.remoteVideo=null;pc?.close();releaseMic(c);clearVoice();callPanel(c);
 }
 async function retryCallNetwork(c){
  if(call!==c||!c.answered||c.incoming||c.failed)return;
@@ -2368,7 +2492,7 @@ function recoveryTimeout(c){
  c.timeout=setTimeout(()=>{if(call===c&&c.recovering&&!c.failed)failCallNetwork(c)},22000);
 }
 async function recoveryPeer(c,epoch,preferRelay=false){
- const old=c.pc;c.pc=null;old?.close();clearTimeout(c.disconnect);c.epoch=epoch;c.inIce=[];c.outIce=[];c.sentDescription=false;c.sender=null;c.remote=null;c.recovering=true;c.preferRelay=preferRelay;recoveryTimeout(c);callPanel(c);
+ const old=c.pc;c.pc=null;old?.close();clearTimeout(c.disconnect);c.epoch=epoch;c.inIce=[];c.outIce=[];c.sentDescription=false;c.sender=null;c.videoSender=null;c.remote=null;c.remoteVideo=null;c.recovering=true;c.preferRelay=preferRelay;recoveryTimeout(c);callPanel(c);
  return rtc(c);
 }
 async function reofferCall(c,preferRelay=false){
@@ -2376,10 +2500,11 @@ async function reofferCall(c,preferRelay=false){
  c.offering=true;
  try{
  const pc=await recoveryPeer(c,crypto.randomUUID(),preferRelay);
+ await primeMic(c);
  await configureVoiceSender(c,c,true);
  await pc.setLocalDescription(await pc.createOffer());
  if(call!==c||c.pc!==pc)return;
- await signal(c,'reoffer',{epoch:c.epoch,relay:preferRelay&&c.relayAvailable,sdp:pc.localDescription.toJSON()});if(c.pc===pc)await flushIce(c);
+ await signal(c,'reoffer',{epoch:c.epoch,relay:preferRelay&&c.relayAvailable,sdp:pc.localDescription.toJSON(),video:c.video});if(c.pc===pc)await flushIce(c);
  }finally{c.offering=false}
 }
 async function pauseCall(c,paused){
@@ -2387,7 +2512,7 @@ async function pauseCall(c,paused){
  if(!paused&&recording)throw Error('Finish your voice note before returning to the call.');
  c.updating=true;
  try{
-  if(paused){if(c.screen)stopScreenShare(c,true,true);await c.sender.replaceTrack(null);releaseMic(c);c.paused=true;callPanel(c);await signal(c,c.host?'hold':'leave')}
+  if(paused){if(c.screen)stopScreenShare(c,true,true);await Promise.all([c.sender?.replaceTrack(null),c.videoSender?.replaceTrack(null)]);releaseMic(c);c.paused=true;callPanel(c);await signal(c,c.host?'hold':'leave')}
   else{
    if(!c.pc||c.pc.connectionState==='failed')throw Error('Connection lost. Start a new call.');
    const reopen=!c.muted;
@@ -2402,13 +2527,13 @@ async function handleSignal(s){
  const p=s.payload;
  if(s.kind==='offer'){
   if(groupCall||openingGroupCall){await api('callSignal',{id:s.caller,callId:s.call_id,signal:'busy'}).catch(()=>{});return}
-  if(p.video||/^m=video /m.test(p.sdp?.sdp||'')){await api('callSignal',{id:s.caller,callId:s.call_id,signal:'busy'}).catch(()=>{});return}
+  if(Boolean(p.video)!==/^m=video /m.test(p.sdp?.sdp||'')){await api('callSignal',{id:s.caller,callId:s.call_id,signal:'busy'}).catch(()=>{});return}
   if(call){
    if(call.id===s.call_id)return;
    if(call.host&&call.peer===s.caller&&call.id>s.call_id)await endCall('end');
    else {await api('callSignal',{id:s.caller,callId:s.call_id,signal:'busy'}).catch(()=>{});return}
   }
-  const c=newCall(s.caller,knownName(s.caller,s.username),s.call_id,true);c.offer=p.sdp;call=c;callPanel(c);ring(c);c.timeout=setTimeout(()=>{if(call===c&&c.incoming){endCall('decline',false);refreshCallHistoryCount()}},40000);return;
+  const c=newCall(s.caller,knownName(s.caller,s.username),s.call_id,true,Boolean(p.video));c.offer=p.sdp;call=c;callPanel(c);ring(c);c.timeout=setTimeout(()=>{if(call===c&&c.incoming){endCall('decline',false);refreshCallHistoryCount()}},40000);return;
  }
  const c=call;if(!c||c.id!==s.call_id||c.peer!==s.caller)return;
  if(['end','decline','busy'].includes(s.kind)){notify(s.kind==='busy'?'User is busy':s.kind==='decline'?'Call declined':'Call ended');await endCall('end',false);return}
@@ -2417,30 +2542,23 @@ async function handleSignal(s){
  if(s.kind.startsWith('scr')){await handleScreenSignal(c,{uid:c.peer,username:c.name},s.kind,p);return}
  if(s.kind==='recover'&&c.host&&c.answered){if(p.relay===true&&c.recovering&&c.networkRetry)return;if(p.relay===true)c.networkRetry=true;try{await reofferCall(c,p.relay===true)}catch{failCallNetwork(c)}return}
  if(s.kind==='reoffer'&&!c.host&&c.answered){
+  if(Boolean(p.video)!==Boolean(c.video)){failCallNetwork(c);return}
   if(p.epoch===c.epoch)return;
   try{
    const pc=await recoveryPeer(c,p.epoch,p.relay===true);
+   await primeMic(c);
    await prepareDirectAnswer(c,pc,p.sdp);await pc.setLocalDescription(await pc.createAnswer());
    if(call!==c||pc!==c.pc)return;
-   await signal(c,'reanswer',{epoch:c.epoch,sdp:pc.localDescription.toJSON()});if(c.pc===pc)await flushIce(c);
+   await signal(c,'reanswer',{epoch:c.epoch,sdp:pc.localDescription.toJSON(),video:c.video});if(c.pc===pc)await flushIce(c);
   }catch{if(c.epoch===p.epoch&&!c.failed)failCallNetwork(c)}
   return;
  }
- if(s.kind==='reanswer'&&c.host&&p.epoch===c.epoch&&c.pc&&!c.pc.remoteDescription){await c.pc.setRemoteDescription(p.sdp);await flushIce(c);return}
- if(s.kind==='answer'&&c.host&&!c.epoch&&c.pc&&!c.pc.remoteDescription){c.answered=true;rememberVoice();watchDirectConnection(c);await c.pc.setRemoteDescription(p.sdp);await flushIce(c)}
+ if(s.kind==='reanswer'&&c.host&&p.epoch===c.epoch&&c.pc&&!c.pc.remoteDescription){if(Boolean(p.video)!==Boolean(c.video)){failCallNetwork(c);return}await c.pc.setRemoteDescription(p.sdp);await flushIce(c);return}
+ if(s.kind==='answer'&&c.host&&!c.epoch&&c.pc&&!c.pc.remoteDescription){if(Boolean(p.video)!==Boolean(c.video)){await endCall('end');notify('The call media type did not match.');return}c.answered=true;rememberVoice();watchDirectConnection(c);await c.pc.setRemoteDescription(p.sdp);await flushIce(c)}
  if(s.kind==='ice'&&p.epoch===c.epoch){if(c.pc?.remoteDescription)try{await c.pc.addIceCandidate(p.candidate)}catch{}else c.inIce.push(p.candidate)}
 }
 function queueSignals(rows=[]){for(const s of rows){if(BigInt(s.id)<=BigInt(signalCursor))continue;signalCursor=s.id;signalQueue=signalQueue.then(()=>handleSignal(s)).catch(e=>{console.warn(e);notify('Call signaling interrupted.')})}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)loadMessages().catch(()=>{})});
-function maybeInterfaceHint(){
- if(preferences.interface||document.querySelector('.wa-switch-onboard'))return;
- try{if(localStorage.getItem('rc:interface-hint'))return;localStorage.setItem('rc:interface-hint','seen')}catch{}
- const box=document.createElement('section');box.className='wa-switch-onboard';box.setAttribute('aria-label','Choose your interface');
- box.innerHTML='<div class="wa-hint-head"><strong>Choose your interface</strong><button type="button" aria-label="Dismiss interface chooser">'+icon('close')+'</button></div><p>WhatsApp style is on. You can change this in Settings.</p>'+interfaceOptions('quick-mode');
- box.querySelector('button').onclick=()=>box.remove();
- box.onchange=e=>{if(e.target.name==='quick-mode'){const mode=e.target.value;setPrefs({...preferences,interface:mode,align:mode==='whatsapp'?'split':'stacked'});box.remove();render()}};
- document.body.append(box);
-}
 let installPrompt,installTimer;
 function hideInstall(){clearTimeout(installTimer);document.querySelector('.install-suggestion')?.remove()}
 function showInstall(apple=false){

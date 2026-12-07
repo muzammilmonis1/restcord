@@ -104,6 +104,14 @@ function defer(p){waitUntil(p.catch(e=>console.error('RestCord async task:',e.co
 async function sendPush(c,where,params,payload,ttl=90){const rows=(await c.query('select p.endpoint_hash,p.subscription from push_subscriptions p '+where,params)).rows;const details=vapid();for(let i=0;i<rows.length;i+=20)await Promise.allSettled(rows.slice(i,i+20).map(async r=>{try{const s=JSON.parse(r.subscription);if(!validSubscription(s))return;await webpush.sendNotification(s,JSON.stringify(payload),{vapidDetails:details,TTL:ttl,urgency:'high',timeout:5000})}catch(e){if(e.statusCode===404||e.statusCode===410)await c.query('delete from push_subscriptions where endpoint_hash=$1',[r.endpoint_hash]);else console.error('RestCord push failed:',e.statusCode||e.code||e.name)}}))}
 async function signals(c,id,after){const cursor=/^\d{1,20}$/.test(String(after))?String(after):'0';return (await c.query("select s.id,s.caller,s.call_id,s.kind,s.payload,u.username from call_signals s join users u on u.id=s.caller where s.recipient=$1 and s.id>$2 and s.created>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 65 SECOND) and (s.kind<>'offer' or exists(select 1 from rc_calls r where r.id=s.call_id and r.expires>UTC_TIMESTAMP(3))) order by s.id asc limit 100",[id,cursor])).rows.map(x=>({...x,payload:JSON.parse(x.payload)}))}
 const screenSignals=new Set(['scrOffer','scrAnswer','scrIce','scrStop']);
+function directCallDescription(kind,payload){
+ const text=payload?.sdp?.sdp;
+ if(payload?.video!==undefined&&typeof payload.video!=='boolean')throw fail(400,'Invalid video-call flag.');
+ if(payload?.sdp?.type!==kind||typeof text!=='string'||!/^v=0(?:\r?\n)/.test(text)||text.length>12500)throw fail(400,'Invalid call description.');
+ const media=[...text.matchAll(/^m=([^\s]+) /gm)].map(x=>x[1]),video=payload.video===true;
+ if(media.length!==(video?2:1)||media.filter(x=>x==='audio').length!==1||media.filter(x=>x==='video').length!==(video?1:0)||media.some(x=>!['audio','video'].includes(x)))throw fail(400,'Call media does not match the requested call type.');
+ return {...payload,video};
+}
 function screenPayload(kind,p){
  if(!validId(p?.share))throw fail(400,'Invalid screen-share ID.');
  if(kind==='scrStop')return {share:p.share};
@@ -298,7 +306,7 @@ async function readMedia(req,res){
 }
 export default async function handler(req,res){
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
-if(req.method==='GET'&&req.query?.health==='1'){try{const c=await db();await c.query('SELECT 1');const tls=await c.query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");return res.status(200).json({database:'connected',encrypted:Boolean(tls.rows[0]?.Value),smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}catch(e){console.error('RestCord database health:',e.code||e.name,String(e.message||'').replaceAll(process.env.DB_PASSWORD||'__none__','[redacted]').slice(0,300));return res.status(503).json({database:'unavailable',smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}}
+if(req.method==='GET'&&req.query?.health==='1'){try{const c=await db();await c.query('SELECT 1');const tls=await c.query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");const certificateVerified=process.env.DB_SSL!=='disabled'&&(process.env.DB_SSL_MODE!=='required'||Boolean(process.env.DB_SSL_CA));return res.status(200).json({database:'connected',encrypted:Boolean(tls.rows[0]?.Value),certificateVerified,smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}catch(e){console.error('RestCord database health:',e.code||e.name,String(e.message||'').replaceAll(process.env.DB_PASSWORD||'__none__','[redacted]').slice(0,300));return res.status(503).json({database:'unavailable',encrypted:false,certificateVerified:false,smtpConfigured:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS)})}}
 if(req.method==='GET'&&(req.query?.media||req.query?.avatar||req.query?.banner)){try{return await readMedia(req,res)}catch(e){return res.status(e.status||500).json({error:e.status?e.message:'Unable to load file.'})}}
 if(req.method!=='POST')return res.status(405).json({error:'POST required'});
 if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return res.status(403).json({error:'Invalid origin'});
@@ -430,15 +438,15 @@ const kind=b.signal,callId=b.callId;let payload=b.payload||{};
 if(!validId(target)||target===id||!validId(callId)||(!['offer','answer','ice','end','decline','busy','leave','join','hold','resume','recover','reoffer','reanswer'].includes(kind)&&!screenSignals.has(kind))||!u.allowed)throw fail(403,'Call access denied.');
 if(JSON.stringify(payload).length>14000)throw fail(400,'Invalid call payload.');
 if(screenSignals.has(kind))payload=screenPayload(kind,payload);
-if(kind==='offer'||kind==='answer'){if(payload.sdp?.type!==kind||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0'))throw fail(400,'Invalid call description.')}
-if(['recover','reoffer','reanswer'].includes(kind)&&(!validId(payload.epoch)||
- (kind!=='recover'&&(payload.sdp?.type!==(kind==='reoffer'?'offer':'answer')||typeof payload.sdp.sdp!=='string'||!payload.sdp.sdp.startsWith('v=0')||/^m=video /m.test(payload.sdp.sdp)))))throw fail(400,'Invalid call recovery payload.');
-if(kind==='answer'&&/^m=video /m.test(payload.sdp.sdp))throw fail(400,'RestCord calls are audio-only.');
+if(kind==='offer'||kind==='answer')payload=directCallDescription(kind,payload);
+if(['recover','reoffer','reanswer'].includes(kind)){
+ if(!validId(payload.epoch))throw fail(400,'Invalid call recovery payload.');
+ if(kind!=='recover')payload=directCallDescription(kind==='reoffer'?'offer':'answer',payload);
+}
 if(kind==='ice'&&(typeof payload.candidate?.candidate!=='string'||payload.candidate.candidate.length>2000))throw fail(400,'Invalid ICE candidate.');
 await limit(c,(screenSignals.has(kind)?'screen-signal:':'signal:')+id,240,60);
 await tx(c,async t=>{
  if(kind==='offer'){
-   if(payload.video||/^m=video /m.test(payload.sdp.sdp))throw fail(400,'RestCord calls are audio-only.');
    await t.query('insert into rc_calls values($1,$2,$3,DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 8 HOUR))',[callId,id,target]);
    await t.query('insert into rc_call_history(id,caller,callee) values($1,$2,$3)',[callId,id,target]);
  }else{
