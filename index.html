@@ -847,6 +847,61 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .orbit-app[data-interface=discord]>.rail .rail-button{transition:none}
 }
 
+/* Discord desktop: density and layout only. Theme tokens stay unchanged. */
+@media(min-width:800px){
+ .orbit-app[data-interface=discord]{--rail-width:58px;--side-width:clamp(224px,20vw,285px);--head-height:43px}
+ .orbit-app[data-interface=discord]:has(#voice-stage .call-panel){--rail-width:58px;--side-width:clamp(224px,20vw,285px);--head-height:43px}
+ .orbit-app[data-interface=discord][data-density=dense],.orbit-app[data-interface=discord][data-density=dense]:has(#voice-stage .call-panel){--rail-width:54px;--side-width:clamp(201px,18vw,247px);--head-height:41px}
+ .orbit-app[data-interface=discord][data-density=roomy],.orbit-app[data-interface=discord][data-density=roomy]:has(#voice-stage .call-panel){--head-height:50px}
+ .orbit-app[data-interface=discord]>.rail .rail-button{width:38px;height:38px}
+ .orbit-app[data-interface=discord]>.rail .route-current::before{left:-10px}
+ .orbit-app[data-interface=discord]>.sidebar .sidebar-search{height:28px;min-height:28px}
+ .orbit-app[data-interface=discord] .topbar .title{min-width:0}
+ .orbit-app[data-interface=discord] .topbar .orbit-room-name strong{font-size:15px}
+ .orbit-app[data-interface=discord] .side-scroll .orbit-row{min-height:37px}
+ .orbit-app[data-interface=discord]:not([data-density=roomy])[data-style=compact] .message{line-height:1.39;padding-block:3px}
+ .orbit-app[data-interface=discord]:not([data-density=roomy])[data-style=compact] .message.is-grouped{padding-block:1px}
+ .orbit-app[data-interface=discord] .rightbar.discord-dm-details{overflow:hidden;padding:0}
+ .orbit-app[data-interface=discord] .discord-profile-scroll{height:calc(100% - 58px);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .orbit-app[data-interface=discord] .discord-profile-scroll .rc-profile{background:transparent;color:var(--dc-text);border:0;border-radius:0}
+ .orbit-app[data-interface=discord] .discord-profile-scroll .profile-banner{height:118px}
+ .orbit-app[data-interface=discord] .discord-profile-scroll .profile-avatar{background:var(--dc-sidebar)}
+ .orbit-app[data-interface=discord] .discord-profile-scroll .profile-content{padding:39px 15px 10px}
+ .orbit-app[data-interface=discord] .discord-profile-scroll .profile-content h3{font-size:21px}
+ .orbit-app[data-interface=discord] .discord-profile-scroll :is(.profile-handle,.profile-status,.profile-field p){color:var(--dc-muted);overflow-wrap:anywhere}
+ .orbit-app[data-interface=discord] .discord-profile-scroll .rc-profile .profile-open{display:none}
+ .orbit-app[data-interface=discord] .discord-profile-footer{height:58px;padding:9px 13px;border-top:1px solid var(--dc-line);background:var(--dc-sidebar)}
+ .orbit-app[data-interface=discord] .discord-profile-footer .profile-open{margin:0;width:100%;min-height:37px}
+ body[data-interface=discord] .discord-settings-modal.settings-workspace{background:#0b0b0fb8;padding:20px;place-items:center}
+ body[data-interface=discord] .discord-settings-modal .settings-dialog{position:relative;width:min(1060px,100%)!important;height:min(782px,100%);max-height:100%;border:1px solid #41434a;border-radius:13px;padding:0;overflow:hidden;background:#313338;box-shadow:0 22px 70px #0006}
+ .discord-settings-modal .settings-dialog>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .discord-settings-modal .settings-dialog #dialogform{flex:1;min-height:0;display:grid;grid-template-columns:213px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:0;overflow:hidden}
+ .discord-settings-modal .settings-nav{grid-column:1;grid-row:1/-1;background:#2b2d31;padding:16px 10px;overflow:auto;min-height:0;border-right:1px solid #41434a;border-radius:0}
+ .discord-settings-modal .settings-nav [hidden]{display:none!important}
+ .discord-settings-modal .discord-settings-identity,.discord-settings-modal .discord-account-summary{display:flex;align-items:center;gap:10px;min-width:0}
+ .discord-settings-modal .discord-settings-identity{padding:2px 6px 11px}
+ .discord-settings-modal :is(.discord-settings-identity,.discord-account-summary)>div:not(.avatar){min-width:0;display:grid}
+ .discord-settings-modal :is(.discord-settings-identity,.discord-account-summary) :is(strong,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .discord-settings-modal :is(.discord-settings-identity,.discord-account-summary) small{color:#b5bac1}
+ .discord-settings-modal .discord-settings-search{display:flex;align-items:center;gap:7px;margin:0 4px 9px;border:1px solid #41434a;padding:0 7px;background:#232428;color:#b5bac1;border-radius:6px}
+ .discord-settings-modal .discord-settings-search:focus-within{border-color:#8189ff}
+ .discord-settings-modal .discord-settings-search .icon{width:15px;flex:none}
+ .discord-settings-modal .discord-settings-search input{padding:6px 0;min-height:32px;width:100%;min-width:0;border:0;background:none;color:#f2f3f5;font:inherit;font-size:13px;outline:none}
+ .discord-settings-modal .discord-settings-empty{padding:4px 6px;font-size:12px}
+ .discord-settings-modal .settings-dialog .settings-pane{grid-column:2;grid-row:1;min-width:0;min-height:0;align-content:start;overflow:auto;overscroll-behavior:contain;padding:24px 36px 25px 26px}
+ .discord-settings-modal .settings-pane .orbit-settings-heading{margin:0 24px 18px 0}
+ .discord-settings-modal .settings-dialog #dialog-error,.discord-settings-modal .settings-dialog .dialog-actions{grid-column:2;margin:0;padding:10px 24px}
+ .discord-settings-modal .settings-dialog .dialog-actions{border-top:1px solid #41434a}
+ .discord-settings-modal .settings-exit{top:12px;right:12px;z-index:2}
+ .discord-settings-modal .settings-exit .icon{width:29px;height:29px}
+ .discord-settings-modal .discord-account-summary{background:#232428;border:1px solid #41434a;border-radius:8px;padding:12px;margin-bottom:13px}
+ .discord-settings-modal .discord-account-summary>button{margin-left:auto;flex:none}
+ .discord-settings-modal [data-settings-page=account] :is(.field,.profile-field){padding:10px 12px;border:1px solid #41434a;background:#2b2d31;border-radius:6px}
+}
+@media(min-width:990px){
+ .orbit-app[data-interface=discord] .rightbar.discord-dm-details{width:clamp(255px,22vw,340px)}
+}
+
 </style>
 <link rel="stylesheet" href="/whatsapp.css"></head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -1078,7 +1133,22 @@ function renderRight(){
  const id=view.id;
  if(view.kind==='dm'){
   const fallback={id,username:view.name},cached=profileCache.get(id)?.profile;
-  const fill=p=>{r.innerHTML=orbitDetailHead(knownName(p.id,p.username),'Direct message')+profileCard(p)+'<section id="orbit-shared"></section>';orbitShared(conversationCache.get('dm'+id)||[])};
+  const fill=p=>{
+   const desktop=interfaceMode()==='discord'&&desktopChat.matches;
+   const profileBody=profileCard(p,desktop);
+   const scrollTop=r.querySelector('.discord-profile-scroll')?.scrollTop||0;
+   const panel=desktop?r.querySelector('.discord-profile-scroll'):null;
+   if(panel){
+    // Keep the pinned action and focused controls mounted during the profile refresh.
+    const current=panel.querySelector('.rc-profile');
+    const next=document.createElement('template');next.innerHTML=profileBody;
+    current?.replaceWith(next.content);
+    panel.scrollTop=scrollTop;
+   }else if(desktop){
+    r.classList.add('discord-dm-details');
+    r.innerHTML='<div class="discord-profile-scroll">'+profileBody+'<section id="orbit-shared"></section></div><div class="discord-profile-footer"><button class="secondary profile-open" type="button" data-act="viewProfile" data-id="'+esc(p.id)+'">View Full Profile</button></div>';
+   }else r.innerHTML=orbitDetailHead(knownName(p.id,p.username),'Direct message')+profileBody+'<section id="orbit-shared"></section>';
+   orbitShared(conversationCache.get('dm'+id)||[])};
   fill(cached||fallback);
   getProfile(id).then(p=>{if(view.kind!=='dm'||view.id!==id||!r.isConnected)return;fill(p);const info=document.getElementById('orbit-room-info');if(info&&presenceNames[p.presence])info.textContent=presenceNames[p.presence];const name=document.querySelector('.orbit-room-name strong');if(name)name.textContent=knownName(p.id,p.username);const avatar=document.querySelector('.orbit-room-name')?.parentElement?.querySelector('.avatar');if(avatar&&p.has_avatar&&!avatar.querySelector('img'))avatar.outerHTML=av(p.username,'small',p.id)}).catch(()=>{});
  }else{
@@ -1138,14 +1208,14 @@ async function settingsDialog(section='profile',trigger=null,panelNav=false){
  const descriptions={profile:'Choose how you appear to friends and groups.',appearance:'Make this device’s workspace feel right for you.',voice:'Manage your microphone preferences.',notifications:'Manage push notifications on this device.',account:'Manage your username and account details.'};
  const navTabs=interfaceMode()==='discord'&&desktopChat.matches?[tabs[0],tabs[4],tabs[1],tabs[2],tabs[3]]:tabs;
  const desktopDiscord=interfaceMode()==='discord'&&desktopChat.matches;
- const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+navTabs.map(([key,label])=>(desktopDiscord&&(key==='profile'||key==='appearance')?'<span class="discord-settings-label">'+(key==='profile'?'User Settings':'App Settings')+'</span>':'')+'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'"'+(desktopDiscord?(section===key?' aria-current="page"':' tabindex="-1"')+' aria-controls="discord-settings-pane"':'')+'>'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
+ const sidebar='<nav class="settings-nav" aria-label="Settings sections">'+(desktopDiscord?'<div class="discord-settings-identity">'+av(profile.username,'small',id)+'<div><strong>'+esc(profile.display_name||profile.username)+'</strong><small>@'+esc(profile.username)+'</small></div></div><label class="discord-settings-search">'+icon('search')+'<input type="search" aria-label="Search settings" placeholder="Search settings"></label><p class="discord-settings-empty muted" role="status" hidden>No matching settings.</p>':'')+navTabs.map(([key,label])=>(desktopDiscord&&(key==='profile'||key==='appearance')?'<span class="discord-settings-label">'+(key==='profile'?'User Settings':'App Settings')+'</span>':'')+'<button type="button" data-act="settingsTab" data-tab="'+key+'" aria-pressed="'+(section===key)+'"'+(desktopDiscord?(section===key?' aria-current="page"':' tabindex="-1"')+' aria-controls="discord-settings-pane"':'')+'>'+icon(tabIcons[key])+'<span>'+label+'</span></button>').join('')+'</nav>';
  const choice=(name,value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
  const panels={
   profile:'<div class="settings-profile-preview"><div class="preview-label">PROFILE PREVIEW</div><div data-profile-preview>'+profileCard(profile,true)+'</div></div><div class="profile-media-grid">'+[['avatar','Profile photo',profile.has_avatar],['banner','Profile banner',profile.has_banner]].map(([kind,label,exists])=>'<div class="profile-media-control"><label class="field">'+label+' <small>JPG, PNG or WebP · up to 5 MB</small><input name="'+kind+'" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(exists?'<button type="button" class="secondary" data-act="removeProfileMedia" data-id="'+kind+'">Remove '+(kind==='avatar'?'photo':'banner')+'</button>':'')+'</div>').join('')+'</div><label class="field">Display name<input name="display" maxlength="32" value="'+esc(profile.display_name||'')+'" placeholder="'+esc(profile.username)+'"></label><label class="field">About me<textarea name="bio" rows="3" maxlength="190" placeholder="Tell friends a little about you">'+esc(profile.bio||'')+'</textarea></label><div class="appearance"><label>Status<select name="presence">'+Object.entries(presenceNames).filter(([x])=>x!=='offline').map(([x,label])=>choice('presence',x,label,profile.presence||'online')).join('')+'</select></label><label>Profile color<input name="accent" type="color" value="'+validAccent(profile.accent)+'"></label></div>',
   appearance:'<section class="settings-choice"><h4>Interface</h4><p>Switch layouts anytime. Both show the same chats and groups.</p>'+interfaceOptions()+'</section><div class="appearance wa-settings-select"><label>Message alignment<select name="align">'+[['split','Split · received left, sent right'],['stacked','Same side · all messages on the left']].map(([v,l])=>choice('align',v,l,messageLayout())).join('')+'</select></label><label>Chat theme<select name="theme">'+[['night','Night'],['mint','Soft mint'],['dusk','Soft lilac']].map(([v,l])=>choice('theme',v,l,safeTheme())).join('')+'</select></label><label>Discord sidebar<select name="desktop">'+[['core','Separate icon rail'],['air','Combined sidebar']].map(([v,l])=>choice('desktop',v,l,orbitAir()?'air':'core')).join('')+'</select></label><label>Desktop spacing<select name="density">'+[['standard','Default'],['dense','Compact'],['roomy','Spacious']].map(([v,l])=>choice('density',v,l,safeDensity())).join('')+'</select></label></div><p class="muted wa-setting-hint">Appearance is saved on this device. Profile and contact names follow your account.</p>',
   voice:'<label class="setting-check"><input name="noise" type="checkbox" '+(preferences.noise!==false?'checked':'')+'> Reduce background noise</label><p class="muted">RestCord uses your browser’s microphone permission and default input. Calls are audio only.</p>',
   notifications:'<p class="muted">Browser permission: <strong>'+esc(window.Notification?.permission||'unavailable')+'</strong>. Push is managed per device.</p>'+ringtonePicker()+'<div class="settings-actions"><button type="button" class="primary" data-act="enablePush">Enable push</button><button type="button" class="secondary" data-act="disablePush">Disable push</button></div>',
-  account:'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div><label class="field">Username<input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(user.username)+'"><small>3–24 letters, numbers, underscores or dots. Previous usernames stay reserved for you. Enter one here to switch back.</small></label><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
+  account:(desktopDiscord?'<div class="discord-account-summary">'+av(profile.username,'small',id)+'<div><strong>'+esc(profile.display_name||profile.username)+'</strong><small>@'+esc(profile.username)+'</small></div><button type="button" class="secondary" data-act="settingsTab" data-tab="profile">Edit Profile</button></div>':'<div class="settings-profile-preview">'+profileCard(profile,true)+'</div>')+'<label class="field">Username<input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(user.username)+'"><small>3–24 letters, numbers, underscores or dots. Previous usernames stay reserved for you. Enter one here to switch back.</small></label><div class="profile-field"><strong>Email</strong><p>'+esc(user.email)+'</p></div><p class="muted">If you need to reset your password, use Forgot password on the sign-in screen.</p><button type="button" class="secondary" data-act="logout">Log out</button>'
  };
  const editable=['profile','appearance','voice','account'].includes(section);
  dialog('Settings','',sidebar+'<div class="settings-pane" data-settings-page="'+esc(section)+'"><header class="orbit-settings-heading"><h3>'+selected+'</h3><p>'+descriptions[section]+'</p></header>'+panels[section]+'</div>',editable?'Save settings':null,async data=>{
@@ -1181,12 +1251,32 @@ async function settingsDialog(section='profile',trigger=null,panelNav=false){
   pane.id='discord-settings-pane';
   const nav=settings.querySelector('.settings-nav');
   const entries=[...nav.querySelectorAll('[data-act=settingsTab]')];
+  const field=nav.querySelector('input[type=search]');
+  const labels=[...nav.querySelectorAll('.discord-settings-label')];
+  const keywords={profile:'photo avatar banner display name bio status color',account:'username email login password logout',appearance:'theme spacing bubbles discord whatsapp layout',voice:'audio microphone relay noise',notifications:'push ringtone sound alerts'};
+  field.addEventListener('input',()=>{
+   const query=field.value.trim().toLowerCase();
+   for(const entry of entries)entry.hidden=!!query&&!query.split(/ +/).every(t=>(entry.textContent.toLowerCase()+' '+keywords[entry.dataset.tab]).includes(t));
+   for(const label of labels){
+    let node=label.nextElementSibling,hasVisible=false;
+    while(node?.matches('[data-act=settingsTab]')){hasVisible||=!node.hidden;node=node.nextElementSibling}
+    label.hidden=!hasVisible;
+   }
+   const available=entries.filter(entry=>!entry.hidden);
+   for(const entry of entries)entry.tabIndex=entry===(available.find(x=>x.getAttribute('aria-current')==='page')||available[0])?0:-1;
+   nav.querySelector('.discord-settings-empty').hidden=available.length>0;
+  });
+  field.addEventListener('keydown',e=>{
+   const first=entries.find(entry=>!entry.hidden);
+   if(['Enter','ArrowDown'].includes(e.key)){e.preventDefault();if(!first)return;if(e.key==='Enter')first.click();else{for(const entry of entries)entry.tabIndex=entry===first?0:-1;first.focus()}}
+  });
   nav.addEventListener('keydown',e=>{
-   const at=entries.indexOf(e.target);
+   const visible=entries.filter(entry=>!entry.hidden);
+   const at=visible.indexOf(e.target);
    if(at<0||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
    e.preventDefault();
-   const target=e.key==='Home'?0:e.key==='End'?entries.length-1:(at+(e.key==='ArrowUp'?-1:1)+entries.length)%entries.length;
-   if(target!==at)entries[target].click();
+   const target=e.key==='Home'?0:e.key==='End'?visible.length-1:(at+(e.key==='ArrowUp'?-1:1)+visible.length)%visible.length;
+   if(target!==at)visible[target].click();
   });
   settings.addEventListener('keydown',e=>{
    if(e.key!=='Tab')return;
