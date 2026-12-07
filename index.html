@@ -1035,6 +1035,145 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  .orbit-app[data-interface=discord] .orbit-row.has-unread:after{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#fff;margin-left:auto}
 }
 
+
+/* Discord-native voice stage: compact, aligned, and part of the conversation. */
+@media(min-width:800px){
+ body[data-interface=discord] .orbit-app #voice-stage:not(:empty){
+  flex:0 0 auto;width:100%;max-height:260px;overflow:hidden;
+  border-bottom:1px solid #292b31;background:#111214;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-panel{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;width:100%;min-height:0;max-height:260px;overflow:auto;
+  padding:12px 18px 11px;margin:0;border:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(180deg,#1d1e22 0%,#151619 100%);
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-minimize{display:none}
+ body[data-interface=discord] .orbit-app #voice-stage #call-panel .call-head{
+  display:flex;order:0;align-self:stretch;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:9px;margin:0;text-align:left;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage #call-panel .call-head .avatar{
+  display:grid;width:28px;height:28px;flex:none;font-size:12px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage #call-panel .call-head h3{
+  display:block;margin:0;color:#f2f3f5;font-size:13px;font-weight:700;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage #call-panel .call-head p{
+  color:#aeb3bd;font-size:11px;margin:1px 0 0;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-tiles{
+  display:flex;order:1;align-items:center;justify-content:center;gap:10px;width:100%;margin:0;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-tile{
+  display:flex;flex:0 1 158px;align-items:center;justify-content:flex-start;gap:10px;
+  width:158px;min-width:120px;max-width:180px;min-height:68px;padding:8px 12px;
+  border:1px solid #353840;border-radius:9px;background:#24262b;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-tile .avatar{
+  width:38px;height:38px;flex:none;border:0;font-size:16px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-tile span{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#f2f3f5;font-size:12px;font-weight:650;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-tile.pulse-self .avatar{
+  box-shadow:0 0 0 2px #5865f2;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-stage{
+  order:2;width:100%;max-width:900px;margin:0;padding:0;text-align:center;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-status{
+  margin:0;color:#b8bec8;font-size:11px;line-height:1.4;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-status:before{
+  content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;
+  border-radius:50%;background:#23a55a;box-shadow:0 0 8px #23a55a66;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-card{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+  margin:0 auto;padding:7px 10px;max-width:900px;border:1px solid #343740;
+  border-radius:8px;background:#202227;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-card figcaption{
+  grid-column:1/-1;text-align:left;color:#c5cad3;font-size:11px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-card video{
+  grid-column:1/-1;width:100%;max-height:110px;object-fit:contain;background:#0b0c0e;border-radius:5px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-view-controls{
+  display:flex;gap:6px;justify-content:flex-end;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .screen-share-view-controls button{
+  padding:5px 9px;border-radius:6px;background:#30333a;color:#e6e8ed;font-size:11px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions{
+  display:flex;order:3;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;margin:0;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions :is(.pulse-mic,.pulse-secondary,.pulse-leave){
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:40px;height:38px;
+  padding:0 13px;border:1px solid #3a3d45;border-radius:999px;background:#303239;color:#f0f1f3;
+  font-size:12px;font-weight:650;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions .pulse-mic{
+  width:40px;height:40px;padding:0;border-radius:50%;background:#303239;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions #hang-call{
+  min-width:44px;background:#da373c;border-color:#da373c;color:#fff;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions #pause-call{background:#303239}
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions .screen-share-toggle[aria-pressed=true]{
+  background:#24563d;border-color:#347b55;color:#d9ffea;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions label{
+  display:inline-flex;align-items:center;gap:5px;width:auto;padding:0;color:#aeb3bd;font-size:10px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .call-actions label input{
+  width:13px;height:13px;margin:0;accent-color:#5865f2;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .rc-call-controls{
+  display:flex;order:4;align-items:center;justify-content:center;gap:9px;width:100%;margin:0;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .rc-call-tools{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .rc-call-tools :is(time,button){
+  display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 9px;
+  border:1px solid #343740;border-radius:6px;background:#24262b;color:#bfc4cd;font-size:10px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .rc-audio-form{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  width:100%;padding:8px;border:1px solid #343740;border-radius:8px;background:#1b1d21;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .rc-audio-form label{
+  display:flex;align-items:center;gap:6px;color:#bfc4cd;font-size:11px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .rc-audio-form select{
+  max-width:180px;padding:5px 7px;border:1px solid #3a3d45;border-radius:5px;background:#24262b;color:#f2f3f5;font-size:11px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .rc-audio-note{color:#aeb3bd;font-size:10px}
+ body[data-interface=discord] .orbit-app #voice-stage .mic-state{
+  order:5;margin:0;color:#aeb3bd;font-size:10px;text-align:center;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .direct-video-stage{
+  order:1;width:min(100%,720px);min-height:140px;margin:0 auto 4px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage .direct-video-stage #remote-video{
+  height:min(27dvh,210px);min-height:140px;max-height:210px;
+ }
+ body[data-interface=discord] .orbit-app #voice-stage #call-panel:has(.direct-video-stage){
+  max-height:min(390px,48dvh);overflow:auto;
+ }
+}
+@media(max-width:799px){
+ body[data-interface=discord] .call-panel{
+  width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 32px);
+  padding:16px;background:#1d1e22;border:1px solid #343740;border-radius:12px;
+ }
+ body[data-interface=discord] .call-panel .call-head{flex-direction:row;text-align:left}
+ body[data-interface=discord] .call-panel .call-actions{justify-content:center}
+}
+
 </style>
 </head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -2706,6 +2845,26 @@ function showInstall(apple=false){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;showInstall()});
 window.addEventListener('appinstalled',()=>{installPrompt=null;hideInstall()});
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)window.addEventListener('load',()=>showInstall(true),{once:true});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);
+let pendingAppUpdate=false;
+let hasServiceWorkerController=Boolean(navigator.serviceWorker?.controller);
+function hasActiveVoiceSession(){return Boolean(call||groupCall||openingGroupCall)}
+function maybeApplyAppUpdate(){
+ if(!pendingAppUpdate||hasActiveVoiceSession())return;
+ pendingAppUpdate=false;
+ location.reload();
+}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!hasServiceWorkerController){hasServiceWorkerController=true;return}
+  pendingAppUpdate=true;maybeApplyAppUpdate();
+ });
+ navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
+  const check=()=>reg.update().catch(()=>{});
+  check();setInterval(check,30000);
+  window.addEventListener('focus',check);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ }).catch(console.warn);
+ setInterval(maybeApplyAppUpdate,1500);
+}
 appSkeleton();api('bootstrap').then(j=>{user=j.user;enter(j)}).catch(e=>{auth('login');if(e.status!==401&&e.status!==503)notify(e.message)});
 </script></body></html>
