@@ -1085,7 +1085,7 @@ function setPrefs(next){preferences={...next};delete preferences.interface;delet
 function syncAvatars(rows){for(const row of rows||[]){if(row.has_avatar)avatarIds.add(row.id);else avatarIds.delete(row.id)}}
 const av=(name,cls='',id='')=>'<div class="avatar '+cls+'" style="background:'+['#5865f2','#23a55a','#eb459e','#f0a135','#3a8bbb','#845ad0'][[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]+'">'+esc(String(name||'?')[0].toUpperCase())+(id&&avatarIds.has(id)?'<img loading="lazy" alt="" class="avatar-photo" src="/api/rest?avatar='+encodeURIComponent(id)+(profileRevision.has(id)?'&amp;v='+profileRevision.get(id):'')+'" onerror="this.remove()">':'')+'</div>';
 const ib=(n,label,act,attrs='')=>'<button class="icon-button" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-act="'+act+'" '+attrs+'>'+icon(n)+'</button>';
-let user=null,state={friends:[],servers:[]},view={kind:'friends',id:null,name:'Friends'},tab='online',serverId=null,authMode='login',email='',filter='',pending=false,toastTimer,interval,chatKey='',chatVersion='',navOpen=false,renderedRouteKey='',inboxCursor='0',unreadByChat=new Map();
+let user=null,state={friends:[],servers:[]},view={kind:'friends',id:null,name:'Friends'},tab='online',serverId=null,authMode='login',email='',filter='',pending=false,toastTimer,interval,chatKey='',chatVersion='',navOpen=false,renderedRouteKey='',inboxCursor='0',lastHeartbeat=0,unreadByChat=new Map();
 async function api(action,data={},signal){
  if(!signal&&(['callSignal','callStatus','signals'].includes(action)||(action==='messages'&&call))&&typeof AbortSignal.timeout==='function')signal=AbortSignal.timeout(8000);
  const r=await fetch('/api/rest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),credentials:'same-origin',signal});let j;try{j=await r.json()}catch{throw new Error('The server is unavailable. Please try again.')}if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;throw e}return j}
@@ -1202,7 +1202,7 @@ syncAvatars([user,...state.friends]);
  ${wa?ib('back','Back to chats','waChats').replace('class="icon-button"','class="icon-button wa-back"'):''}
  ${ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')}
  <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(label,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?'Direct message':'Your connections'}</small></span></div>
- ${fpage?`<div class="separator"></div><div class="tabs">${[['all','All'],['pending','Pending'+(requests?' '+requests:'')],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
+ ${fpage?`<div class="separator"></div><div class="tabs">${[['online','Online'],['all','All'],['pending','Pending'+(requests?' '+requests:'' )],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
  ${dm?`<button type="button" class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">${icon('phone')}<span>Call</span></button><button type="button" class="call-button video" data-act="videoCall" title="Start video call" aria-label="Start video call">${icon('video')}<span>Video</span></button>`:`<button type="button" class="call-button voice" id="group-voice-button" data-act="groupVoice" title="Group voice" aria-label="Start group call">${icon('phone')}<span>Voice call</span></button>`}
  ${group&&server?.owner===user.id?ib('invite','Add group members','groupAdd'):''}
  ${wa?ib('search','Search messages','searchChat'):'<button type="button" class="icon-button discord-message-search" aria-expanded="false" data-act="searchChat" title="Search messages in this conversation" aria-label="Search messages"><span class="discord-search-label">Search</span>'+icon('search')+'</button>'}
@@ -1525,14 +1525,31 @@ function renderChat(){
  record.onclick=()=>recordVoice(record,addFile).catch(e=>notify(e.message));
  wireEmoji(f,composer,key);composer.value=drafts.get(key)||'';composer.addEventListener('input',()=>saveDraft(key,composer.value));
  f.addEventListener('submit',async e=>{
-  e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key),btn=f.querySelector('.send');if((!body&&!file)||btn.disabled)return;
-  btn.disabled=true;composer.value='';saveDraft(key,'');
-  const el=document.getElementById('messages'),pending=document.createElement('article');
-  pending.className='message optimistic is-own mine';pending.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
-  el.append(pending);el.scrollTop=el.scrollHeight;
-  try{await api('send',{...target,body,...(file?{attachment:await attachmentOf(file)}:{})});if(pendingFiles.get(key)===file)pendingFiles.delete(key);if(f.isConnected)syncFile();}
-  catch(err){if(!drafts.has(key))saveDraft(key,body);if(f.isConnected&&!composer.value)composer.value=drafts.get(key)||'';notify(err.message);}
-  finally{pending.remove();if(f.isConnected){btn.disabled=false;composer.focus();}if(key===view.kind+view.id)await loadMessages(true).catch(()=>{});}
+  e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key);if(!body&&!file)return;
+  if(file){pendingFiles.delete(key);if(f.isConnected)syncFile()}
+  composer.value='';saveDraft(key,'');
+  const el=document.getElementById('messages'),pendingMessage=document.createElement('article');
+  pendingMessage.className='message optimistic is-own mine';pendingMessage.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
+  el?.append(pendingMessage);if(el)el.scrollTop=el.scrollHeight;
+  try{
+   const attachment=file?await attachmentOf(file):null;
+   const response=await api('send',{...target,body,...(attachment?{attachment}:{})});
+   pendingMessage.remove();
+   if(response.message){
+    const cached=conversationCache.get(key)||(chatCacheKey===key?chatCache:[]),map=new Map(cached.map(m=>[String(m.id),m]));
+    map.set(String(response.message.id),response.message);
+    const updated=[...map.values()].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);
+    conversationCache.set(key,updated);
+    if(key===view.kind+view.id){chatCache=updated;chatCacheKey=key;paintMessages(updated,true)}
+    updateInboxRow(response.message,false);
+   }else if(key===view.kind+view.id)loadMessages(true).catch(()=>{});
+   if(f.isConnected)syncFile();
+  }catch(err){
+   pendingMessage.remove();
+   if(body&&f.isConnected&&!composer.value){composer.value=body;saveDraft(key,body)}
+   if(file&&!pendingFiles.has(key)){pendingFiles.set(key,file);if(f.isConnected)syncFile()}
+   notify(err.message);
+  }finally{if(f.isConnected)composer.focus()}
  });
 }
 function wireEmoji(form,composer,key){
