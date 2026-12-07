@@ -748,6 +748,28 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  body[data-interface=discord] .orbit-settings .settings-nav button:is([aria-pressed=true],:hover){color:#f2f3f5;background:#404249;box-shadow:none}
  body[data-interface=discord] .orbit-settings .settings-dialog .primary{background:#5865f2}
 }
+/* Desktop Discord profile editor: real preview, neutral settings controls. */
+@media(min-width:800px){
+ .discord-settings-modal .settings-dialog .settings-pane .rc-profile{background:#232428;border:1px solid #41434a;border-radius:8px;color:#f2f3f5}
+ .discord-settings-modal .settings-dialog .settings-pane .profile-avatar{background:#232428}
+ .discord-settings-modal .settings-dialog .settings-pane .profile-banner{background:var(--profile-accent,#6664d9);border-bottom:0}
+ .discord-settings-modal .settings-dialog .settings-pane .profile-banner::after{display:none}
+ .discord-settings-modal .settings-dialog .settings-pane :is(.profile-handle,.profile-status,.profile-field p){color:#b5bac1}
+ .discord-settings-modal .settings-dialog .settings-pane .profile-content{padding-top:37px}
+ .discord-settings-modal .settings-dialog .settings-pane .profile-content h3{font-size:19px}
+ .discord-settings-modal .settings-dialog .settings-pane .profile-media-control .field{min-width:0}
+ .discord-settings-modal .settings-dialog .settings-pane .profile-media-control .field small{display:block;margin:4px 0 0;color:#b5bac1}
+ .discord-settings-modal .settings-dialog .settings-pane input[type=file]{width:100%;max-width:100%;padding:5px 6px;font-size:13px;min-height:42px}
+ .discord-settings-modal .settings-dialog .settings-pane input[type=file]::file-selector-button{background:#404249!important;border-color:#53555e!important;color:#f2f3f5!important}
+ .discord-settings-modal .settings-dialog .settings-pane :is(input,textarea)::placeholder{color:#949ba4}
+ .discord-settings-modal .settings-dialog .settings-pane :is(input,textarea,select):focus-visible{outline-color:#8189ff;border-color:#8189ff}
+}
+@media(min-width:950px){
+ .discord-settings-modal .settings-dialog .settings-pane[data-settings-page=profile]{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 24px}
+ .discord-settings-modal .settings-dialog .settings-pane[data-settings-page=profile]>.orbit-settings-heading{grid-column:1/-1}
+ .discord-settings-modal .settings-dialog .settings-pane[data-settings-page=profile]>.profile-media-grid{grid-column:1;min-width:0}
+ .discord-settings-modal .settings-dialog .settings-pane[data-settings-page=profile]>.settings-profile-preview{grid-column:2;grid-row:2/span 6;min-width:0;align-self:start}
+}
 /* Reference pass: keep the group rail, app chrome and switcher predictable. */
 @media(min-width:800px){
  .orbit-app[data-interface=discord][data-orbit-air]>.rail{display:none}
