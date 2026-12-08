@@ -1794,6 +1794,87 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  }
 }
 
+/* Desktop workspace: shared surfaces and a contextual group rail. */
+.discord-group-context,.discord-group-search{display:none}
+body[data-interface="discord"] .orbit-logo .restcord-home-glyph{width:25px;height:25px;flex:none}
+body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo{background:#102c59!important;color:#a9ceff!important}
+body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo:is(:hover,:focus-visible,.route-current){background:#184583!important;color:#fff!important}
+@media(min-width:800px){
+ body[data-interface="discord"] .app.orbit-app{
+  --workspace-rail:#16171c;--workspace-nav:#1d1e24;--workspace-main:#24252c;
+  --workspace-edge:#32343d;--workspace-surface:#2b2d35;--workspace-hov:#30323b;
+  --workspace-selected:#373a46;--workspace-fg:#f0f2f7;
+  --dc-rail:var(--workspace-rail);--dc-sidebar:var(--workspace-nav);--dc-canvas:var(--workspace-main);
+  --dc-hover:var(--workspace-hov);--dc-selected:var(--workspace-selected);--dc-line:var(--workspace-edge);
+  --dc-field:var(--workspace-surface);--dc-float:#30323c;
+  --rail:var(--workspace-rail);--side:var(--workspace-nav);--bg:var(--workspace-main);
+  --line:var(--workspace-edge);--input:var(--workspace-surface);
+  background:var(--workspace-rail)!important;
+ }
+ body[data-interface="discord"] .orbit-app>.discord-app-titlebar{background:var(--workspace-rail);border-bottom:0;color:#c5c7d0}
+ body[data-interface="discord"] .orbit-app>.rail{background:var(--workspace-rail)!important;padding-top:9px}
+ body[data-interface="discord"] .orbit-app>.rail .orbit-dock{gap:8px}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button{background:#252731;color:#d7dae4}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button:is(:hover,:focus-visible,.route-current){background:#394467;color:#fff}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.add{color:#6ad3a1}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.add:hover{background:#285748;color:#e8fff4}
+ body[data-interface="discord"] .orbit-app>.sidebar{background:var(--workspace-nav)!important;border:1px solid var(--workspace-edge)!important;border-right:0!important;border-bottom:0!important;border-radius:12px 0 0 0!important}
+ body[data-interface="discord"] .orbit-app>.sidebar .sidebar-top{background:transparent!important;border-bottom-color:var(--workspace-edge)!important;padding-inline:11px!important;flex-direction:row;align-items:center}
+ body[data-interface="discord"] .orbit-app .sidebar-search{background:#15161b!important;border-color:#343640;text-align:left}
+ body[data-interface="discord"] .orbit-app .sidebar-search:hover{background:#23252c!important}
+ body[data-interface="discord"] .orbit-app .side-scroll{padding-inline:9px}
+ body[data-interface="discord"] .orbit-app .discord-sidebar-nav{padding-bottom:8px;margin-bottom:9px;border-bottom-color:#30313a}
+ body[data-interface="discord"] .orbit-app .discord-sidebar-nav .row{min-height:36px}
+ body[data-interface="discord"] .orbit-app :is(.discord-sidebar-nav .row,.side-scroll .orbit-row):is(:hover,[aria-current=page],.selected){background:var(--workspace-selected);color:var(--workspace-fg)}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row{min-height:40px;height:40px}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-row-text small{display:none!important}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row.has-unread .orbit-row-text strong{color:#fff;font-weight:750}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row.has-unread::after{content:"";background:#a4c8ff;width:6px;height:6px;border-radius:50%;flex:none}
+ body[data-interface="discord"] .orbit-app .discord-dm-presence{border-color:var(--workspace-nav)}
+ body[data-interface="discord"] .orbit-app .orbit-account-wrap{background:var(--workspace-nav);padding:7px}
+ body[data-interface="discord"] .orbit-app .orbit-account-wrap .account{background:#22242d!important;border-color:#383b47!important;height:52px}
+ body[data-interface="discord"] .orbit-app[data-conversation=group] .discord-home-list{display:none}
+ body[data-interface="discord"] .orbit-app[data-conversation=group] .discord-group-context{display:grid;gap:3px}
+ body[data-interface="discord"] .orbit-app[data-conversation=group] .discord-group-search{display:grid;place-items:center;flex:none;width:31px;height:31px;margin-left:4px;border-radius:6px}
+ body[data-interface="discord"] .orbit-app[data-conversation=group] .sidebar-search{background:transparent!important;border-color:transparent;font-weight:720;padding-left:4px;width:auto;flex:1;min-width:0}
+ body[data-interface="discord"] .orbit-app[data-conversation=group] .sidebar-search span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body[data-interface="discord"] .orbit-app[data-conversation=group] .sidebar-search:hover{background:var(--workspace-hov)!important}
+ .discord-group-context .discord-group-room{display:flex;align-items:center;gap:10px;min-height:36px;border-radius:6px;padding:0 10px;text-align:left;color:#b4b7c5}
+ .discord-group-context .discord-group-room:is(:hover,:focus-visible,[aria-current=page]),.discord-group-search:hover{background:var(--workspace-selected);color:#fff}
+ .discord-group-context .icon{width:17px;height:17px}
+ body[data-interface="discord"] .orbit-app>.main{border:1px solid var(--workspace-edge);border-width:1px 0 0 1px}
+ body[data-interface="discord"] .orbit-app:is(.app)>.main,
+ body[data-interface="discord"] .orbit-app>.main>.topbar,
+ body[data-interface="discord"] .orbit-app>.main>.body,
+ body[data-interface="discord"] .orbit-app .body>.content,
+ body[data-interface="discord"] .orbit-app .chat{background:var(--workspace-main)!important}
+ body[data-interface="discord"] .orbit-app :is(.messages,.friend-page.orbit-friends){background:var(--workspace-main)}
+ body[data-interface="discord"] .orbit-app>.main>.topbar{border-bottom-color:var(--workspace-edge)!important}
+ body[data-interface="discord"] .orbit-app .topbar .orbit-room-name small{display:none!important}
+ body[data-interface="discord"] .orbit-app .topbar .tabs{gap:4px}
+ body[data-interface="discord"] .orbit-app .topbar .tab:is(:hover,.active){background:var(--workspace-selected)}
+ body[data-interface="discord"] .orbit-app .topbar .discord-message-search,
+ body[data-interface="discord"] .orbit-app .orbit-directory .orbit-friends-search{background:#191a20!important;border-color:#373943!important}
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend{border-top-color:var(--workspace-edge)}
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend:hover,
+ body[data-interface="discord"] .orbit-app .message:is(:hover,:focus-within){background:#2a2c34}
+ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools .icon-button{background:#1d1f26}
+ body[data-interface="discord"] .orbit-app .date-divider::before,
+ body[data-interface="discord"] .orbit-app .date-divider::after{background:#3a3c46}
+ body[data-interface="discord"] .orbit-app .composer-wrap{background:var(--workspace-main)!important}
+ body[data-interface="discord"] .orbit-app .side-scroll .orbit-row.selected{background:var(--workspace-selected)!important;color:var(--workspace-fg);box-shadow:none}
+ body[data-interface="discord"] .orbit-app .composer{background:var(--workspace-surface)!important;border-color:#3b3e4a!important;border-radius:9px}
+ body[data-interface="discord"] .orbit-app .composer:focus-within{border-color:#7286bc!important}
+ body[data-interface="discord"] .orbit-app .composer .icon-button:hover{background:#3a3e4b}
+ body[data-interface="discord"] .orbit-app .rightbar,
+ body[data-interface="discord"] .orbit-app[data-conversation=none] .rightbar.discord-active-now,
+ body[data-interface="discord"] .orbit-app .rightbar .discord-profile-footer{background:var(--workspace-nav)!important;border-color:var(--workspace-edge)!important}
+ body[data-interface="discord"] .orbit-app .discord-active-person{background:#252731;border-color:var(--workspace-edge)}
+ body[data-interface="discord"] .orbit-app .rightbar .profile-avatar{background:var(--workspace-nav)}
+ body[data-interface="discord"] .orbit-app #voice-stage .call-panel{background:#1a1b22;border-bottom:1px solid var(--workspace-edge)}
+ body[data-interface="discord"] .orbit-app #voice-stage .call-tile{background:#2b2d38;border-color:#3a3d4b}
+}
+
 </style>
 </head><body>
 <div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -1968,7 +2049,7 @@ syncAvatars([user,...state.friends]);
  const markup=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-interface="${interfaceMode()}" data-wa-screen="${screen}" data-message-layout="${messageLayout()}" data-conversation="${group?'group':dm?'dm':'none'}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${!wa&&orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'} ${detailOverlay?'data-details-overlay':''}>
  <div class="discord-app-titlebar"><nav class="discord-title-nav" aria-label="Conversation history">${ib('back','Go back','routeBack','type="button" '+(routeDestination(-1)<0?'disabled':''))}${ib('back','Go forward','routeForward','type="button" '+(routeDestination(1)<0?'disabled':''))}</nav><div class="discord-title-label" aria-hidden="true">${fpage||group?icon('friends'):icon('chat')}<span>${fpage?'Friends':group?esc(server?.name||'Group'):'Direct Messages'}</span></div><nav class="discord-title-nav discord-title-tools" aria-label="Workspace tools">${ib('inbox','Inbox','titleInbox','type="button" '+(unreadByChat.size?'data-unread':''))}${ib('help','Help and shortcuts','titleHelp','type="button"')}</nav></div>
  <nav class="rail" aria-label="RestCord navigation"><div class="orbit-dock">
- <button type="button" class="rail-button orbit-logo ${!group?'route-current':''}" data-act="home" aria-label="RestCord home" ${!group?'aria-current="location"':''}>${icon('orbit')}<span class="discord-home-tooltip" aria-hidden="true">RestCord Home</span></button>
+ <button type="button" class="rail-button orbit-logo ${!group?'route-current':''}" data-act="home" aria-label="RestCord home" ${!group?'aria-current="location"':''}><svg class="icon restcord-home-glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5 5.5A2.5 2.5 0 0 1 7.5 3H14a5 5 0 0 1 1.1 9.88l4.32 6.09a1 1 0 0 1-.82 1.58h-2.38a1.2 1.2 0 0 1-.99-.52l-4.6-6.58H9v4.21l-3.55 2.58A.28.28 0 0 1 5 20V5.5Zm4 1.28v3.13h4.62a1.56 1.56 0 0 0 0-3.13H9Z"/><circle cx="19.9" cy="4" r="1.55" fill="currentColor" opacity=".67"/></svg><span class="discord-home-tooltip" aria-hidden="true">RestCord Home</span></button>
  ${!wa?'<span class="discord-brand-caption" aria-hidden="true"></span>':''}
  <button type="button" class="rail-button rail-auxiliary" data-act="find" aria-label="Find a conversation" title="Find a conversation">${icon('home')}</button>
  <button type="button" class="rail-button rail-auxiliary ${fpage?'route-current':''}" data-act="home" aria-label="Friends" title="Friends">${icon('friends')}</button>
@@ -1979,14 +2060,16 @@ syncAvatars([user,...state.friends]);
  <aside class="sidebar" aria-label="Conversations">
  <div class="sidebar-top">${wa?'<div class="wa-list-title"><div><span>RESTCORD</span><strong>Chats</strong></div>'+ib('plus','New chat','addTab')+callHistoryButton()+ib('settings','Open settings','settings')+'</div>':''}<strong class="orbit-title">${icon('orbit')}RestCord</strong>
  <div class="orbit-air-tabs">${!wa?callHistoryButton():''}<button type="button" data-act="find">${icon('chat')} Chats</button><button type="button" data-act="home">${icon('friends')} Friends</button><button type="button" data-act="groupDialog">${icon('plus')} Group</button></div>
- ${wa?'<label class="wa-list-search">'+icon('search')+'<input id="wa-chat-search" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off" value="'+esc(listQuery)+'"></label><div class="wa-list-filters" aria-label="Filter conversations">'+waListTabs()+'</div>':'<button type="button" class="sidebar-search" data-act="find"><span>Find a conversation</span>'+icon('search')+'<kbd>'+(navigator.platform?.startsWith('Mac')?'⌘':'Ctrl')+' K</kbd></button>'}</div>
+ ${wa?'<label class="wa-list-search">'+icon('search')+'<input id="wa-chat-search" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off" value="'+esc(listQuery)+'"></label><div class="wa-list-filters" aria-label="Filter conversations">'+waListTabs()+'</div>':(group&&desktopChat.matches?'<button type="button" class="sidebar-search" data-act="groupInfo" aria-label="Group details"><span>'+esc(server?.name||label)+'</span>'+icon('more')+'</button>'+ib('search','Find a conversation','find').replace('class="icon-button"','class="icon-button discord-group-search"'):'<button type="button" class="sidebar-search" data-act="find"><span>Find a conversation</span>'+icon('search')+'<kbd>'+(navigator.platform?.startsWith('Mac')?'⌘':'Ctrl')+' K</kbd></button>')}</div>
  <div class="side-scroll">
+ ${group?'<nav class="discord-group-context" aria-label="Group navigation"><div class="side-label"><span>Group conversation</span></div><button type="button" class="discord-group-room" aria-current="page" data-act="group" data-id="'+esc(server?.id||serverId)+'">'+icon('chat')+'<span>Chat</span></button><button type="button" class="discord-group-room" data-act="groupInfo">'+icon('friends')+'<span>Group details</span></button>'+(server?.owner===user.id?'<button type="button" class="discord-group-room" data-act="groupAdd">'+icon('invite')+'<span>Add members</span></button>':'')+'</nav>':''}
+ <div class="discord-home-list">
  ${!wa?'<nav class="discord-sidebar-nav" aria-label="Friends and groups"><button type="button" class="row" data-act="home" aria-current="'+(fpage?'page':'false')+'">'+icon('friends')+'<span>Friends</span></button><button type="button" class="row" data-act="groupDialog">'+icon('plus')+'<span>Create Group</span></button>'+callHistoryButton('row discord-call-history')+'</nav>':''}
  <div class="side-label" data-list-section="dm"><span>${wa?'People':'Direct Messages'}</span>${ib('plus','Add a friend','addTab')}</div>
  ${friends.map(f=>orbitRow(f)).join('')||'<p class="group-hint" data-list-section="dm">No direct messages yet</p>'}
  <div class="side-label" data-list-section="group"><span>Groups</span>${ib('plus','Create group','groupDialog')}</div>
  ${state.servers.map(g=>orbitRow(g,true)).join('')||'<p class="group-hint" data-list-section="group">No groups yet</p>'}
- ${wa?'<p class="group-hint wa-no-results" hidden>No matching conversations.</p>':''}</div><div class="orbit-account-wrap"><div id="orbit-voice-status"></div><div class="account">${!wa&&desktopChat.matches?'<button type="button" class="discord-own-profile" data-act="settings" aria-label="Open my profile settings">'+av(user.username,'small',user.id)+'<span class="discord-account-status" aria-hidden="true"></span><span class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></span></button>':av(user.username,'small',user.id)+'<div class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></div>'}${ib('settings','Open settings','settings')}${ib('logout','Log out','logout')}</div></div>
+ ${wa?'<p class="group-hint wa-no-results" hidden>No matching conversations.</p>':''}</div></div><div class="orbit-account-wrap"><div id="orbit-voice-status"></div><div class="account">${!wa&&desktopChat.matches?'<button type="button" class="discord-own-profile" data-act="settings" aria-label="Open my profile settings">'+av(user.username,'small',user.id)+'<span class="discord-account-status" aria-hidden="true"></span><span class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></span></button>':av(user.username,'small',user.id)+'<div class="account-text"><strong>'+esc(user.username)+'</strong><small>RestCord account</small></div>'}${ib('settings','Open settings','settings')}${ib('logout','Log out','logout')}</div></div>
  </aside>
  ${wa?'<nav class="wa-mobile-nav" aria-label="RestCord navigation">'+[['waChats','chat','Chats',screen==='list'&&listFilter!=='group'],['waGroups','friends','Groups',screen==='list'&&listFilter==='group'],['home','invite','Friends',screen==='friends'],['settings','settings','Settings',false]].map(([act,glyph,text,active])=>'<button type="button" data-act="'+act+'" aria-current="'+(active?'page':'false')+'">'+icon(glyph)+'<span>'+text+'</span></button>').join('')+'</nav>':''}
  <main class="main"><header class="topbar">
@@ -3580,15 +3663,4 @@ function maybeApplyAppUpdate(){
 if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(!hasServiceWorkerController){hasServiceWorkerController=true;return}
-  pendingAppUpdate=true;maybeApplyAppUpdate();
- });
- navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
-  const check=()=>reg.update().catch(()=>{});
-  check();setInterval(check,30000);
-  window.addEventListener('focus',check);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
- }).catch(console.warn);
- setInterval(maybeApplyAppUpdate,1500);
-}
-appSkeleton();api('bootstrap').then(j=>{user=j.user;enter(j)}).catch(e=>{auth('login');if(e.status!==401&&e.status!==503)notify(e.message)});
-</script></body></html>
+  pendingAppUpdate=true;maybeApplyAppU
