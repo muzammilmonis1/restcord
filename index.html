@@ -3663,4 +3663,15 @@ function maybeApplyAppUpdate(){
 if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(!hasServiceWorkerController){hasServiceWorkerController=true;return}
-  pendingAppUpdate=true;maybeApplyAppU
+  pendingAppUpdate=true;maybeApplyAppUpdate();
+ });
+ navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
+  const check=()=>reg.update().catch(()=>{});
+  check();setInterval(check,30000);
+  window.addEventListener('focus',check);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ }).catch(console.warn);
+ setInterval(maybeApplyAppUpdate,1500);
+}
+appSkeleton();api('bootstrap').then(j=>{user=j.user;enter(j)}).catch(e=>{auth('login');if(e.status!==401&&e.status!==503)notify(e.message)});
+</script></body></html>
