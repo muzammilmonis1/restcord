@@ -1263,7 +1263,7 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
  body[data-interface=discord] .orbit-app[data-interface=discord] #voice-stage .call-panel{
   grid-template-columns:minmax(0,1fr) auto;
   grid-template-areas:"head head" "tiles tiles" "actions controls" "screen screen" "mic mic";
-  max-height:184px!important;
+  max-height:144px!important;
  }
  body[data-interface=discord] .orbit-app[data-interface=discord] #voice-stage .call-tiles{justify-content:center}
  body[data-interface=discord] .orbit-app[data-interface=discord] #voice-stage .call-tile{width:130px;max-width:160px}
@@ -1280,6 +1280,7 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
 }
 
 
+ .discord-home-tooltip{display:none}
 /* RestCord reference-calibrated Discord desktop workspace, 2026-12-08.
    UI geometry compared through the connected Rest Control extension at 1920px. */
 @media(min-width:800px){
@@ -1303,6 +1304,27 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
   color:#dbdde2;font-size:12px;font-weight:650;letter-spacing:.02em;user-select:none;
  }
  body[data-interface="discord"] .discord-app-titlebar .icon{width:15px;height:15px;color:#a9acb5}
+ body[data-interface="discord"] .discord-title-nav{
+  position:absolute;inset-inline-start:12px;top:0;height:100%;display:flex;align-items:center;gap:4px;
+ }
+ body[data-interface="discord"] .discord-title-tools{inset-inline-start:auto;inset-inline-end:10px}
+ body[data-interface="discord"] .discord-title-tools [data-act="titleInbox"]{position:relative}
+ body[data-interface="discord"] .discord-title-tools [data-unread]::after{
+  content:"";position:absolute;inset-inline-end:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#f23f42;pointer-events:none;
+ }
+ .restcord-title-modal .title-panel-list{display:grid;gap:6px;margin-block:12px}
+ .restcord-title-modal .title-panel-list button{text-align:start;padding:9px 12px}
+ .restcord-title-modal .title-panel-list .empty{padding:10px 0}
+ body[data-interface="discord"] .discord-title-nav .icon-button{
+  display:grid;place-items:center;width:28px;height:26px;min-width:28px;min-height:26px;
+  border:0;border-radius:5px;background:transparent;padding:0;color:var(--dc-text);
+ }
+ body[data-interface="discord"] .discord-title-nav .icon-button .icon{width:18px;height:18px;color:inherit}
+ body[data-interface="discord"] .discord-title-nav .icon-button:not(:disabled):hover{background:var(--dc-hover)}
+ body[data-interface="discord"] .discord-title-nav [data-act="routeForward"] .icon{transform:scaleX(-1)}
+ body[data-interface="discord"] .discord-title-nav .icon-button:disabled{opacity:.35;cursor:default}
+ body[data-interface="discord"] .discord-title-label{display:flex;align-items:center;gap:7px;min-width:0}
+ body[data-interface="discord"] .discord-title-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55vw}
  body[data-interface="discord"] .orbit-app>.rail{
   grid-column:1;grid-row:2;min-width:72px;width:72px!important;max-width:72px;
   height:100%;border:0!important;border-radius:0!important;background:#030303!important;
@@ -1319,15 +1341,31 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
   border-radius:13px;background:#5865f2;color:#fff;
  }
  body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo{
-  background:#5865f2!important;color:white!important;
+  position:relative;background:#171719!important;color:#e9eaf1!important;
+ }
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo:is(:hover,:focus-visible,.route-current){
+  background:var(--dc-accent)!important;color:#fff!important;border-radius:13px;
+ }
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo::before{
+  content:"";position:absolute;left:-15px;top:50%;transform:translateY(-50%);
+  width:4px;height:0;border-radius:0 4px 4px 0;background:#f2f3f5;
+  transition:height .15s ease;
+ }
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo:is(:hover,:focus-visible)::before{height:16px}
+ body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo.route-current::before{height:32px}
+ body[data-interface="discord"] .orbit-app>.rail .discord-home-tooltip{
+  position:fixed;top:61px;left:68px;transform:translateY(-50%);
+  display:none;z-index:9;pointer-events:none;white-space:nowrap;
+  background:var(--dc-float);color:var(--dc-text);padding:6px 10px;border-radius:6px;
+  font-size:13px;font-weight:600;box-shadow:0 4px 12px #0009;
+ }
+ body[data-interface="discord"] .rail-button.orbit-logo:is(:hover,:focus-visible)>.discord-home-tooltip{display:block}
+ @media(prefers-reduced-motion:reduce){
+  body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo::before{transition:none}
  }
  body[data-interface="discord"] .orbit-app>.rail .rail-button.add{background:#202124;color:#39b66e}
  body[data-interface="discord"] .orbit-app>.rail .rail-button.add:hover{background:#248d51;color:#fff}
  body[data-interface="discord"] .orbit-app>.rail .rail-button .icon{width:24px;height:24px}
- body[data-interface="discord"] .orbit-app>.rail .rail-button:first-child:before{
-  content:"";position:absolute;left:-15px;top:11px;width:4px;height:20px;
-  border-radius:0 4px 4px 0;background:#f2f3f5;
- }
  body[data-interface="discord"] .orbit-app>.sidebar{
   grid-column:2;grid-row:2;display:flex!important;flex-direction:column;
   width:304px!important;min-width:304px;max-width:304px;height:100%;
@@ -1667,6 +1705,9 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
   padding:24px 0;text-align:left;color:#94979f;font-size:13px;
  }
  body[data-interface="discord"] .orbit-app #voice-stage{flex:none;min-height:0}
+ body[data-interface="discord"] .orbit-app[data-interface="discord"] #voice-stage:has(.direct-video-stage,.screen-share-card){
+  max-height:260px;
+ }
  body[data-interface="discord"] .orbit-app #voice-stage .call-panel{
   max-width:100%;border-radius:0;box-shadow:none;background:#0e0e10;
  }
@@ -1759,7 +1800,7 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
 <script>
 'use strict';
 const root=document.getElementById('root'), modal=document.getElementById('modal'), toast=document.getElementById('toast');
-const paths={orbit:'<circle cx="12" cy="12" r="7.1" stroke-dasharray="33 13" transform="rotate(-28 12 12)"/><path d="M20.8 4.6c2.2 2.5.5 5.4-4.1 9.1s-11.3 7.2-13.5 4.9c-1.2-1.3.6-4 2.2-5.7"/><circle cx="18.9" cy="5.6" r="2.3" fill="currentColor" stroke="none"/>',home:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',download:'<path d="M12 3v12m-4-4 4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',preview:'<path d="M14 3h7v7m0-7-9 9M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',file:'<path d="M6 3h8l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v5h4M8 12h6m-6 4h6"/>',logo:'<path d="M4 13V9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4h-4l-4 3v-3H7"/><path d="M7 11h3l2-3 2 5 2-2h1"/>',friends:'<circle cx="9" cy="8" r="3"/><path d="M2.5 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3.5 4v2"/>',plus:'<path d="M12 5v14M5 12h14"/>',hash:'<path d="m9 3-4 18M19 3l-4 18M3 9h18M2 15h18"/>',chat:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.1A8.5 8.5 0 1 1 21 11.5Z"/>',check:'<path d="m5 12 4 4L19 6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-.5 2.2-2 .9-2-.9-2 3.4L5 10v2.1l-1.5 1.5 2 3.5 2-.9 2 .9L10 20h4l.5-2.9 2-.9 2 .9 2-3.5L19 12v-2l1.5-1.4-2-3.4-2 .9-2-.9L14 3Z"/>',logout:'<path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/>',send:'<path d="m3 3 18 9-18 9 3-9-3-9Zm3 9h15"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chevron:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',link:'<path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 10a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1"/>',server:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.1M7 17.5h.1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'};
+const paths={inbox:'<path d="M4 5h16l2 9v5H2v-5z"/><path d="M2 14h6l2 2h4l2-2h6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-.8 1-2 1.1-2 3M12 17h.01"/>',orbit:'<circle cx="12" cy="12" r="7.1" stroke-dasharray="33 13" transform="rotate(-28 12 12)"/><path d="M20.8 4.6c2.2 2.5.5 5.4-4.1 9.1s-11.3 7.2-13.5 4.9c-1.2-1.3.6-4 2.2-5.7"/><circle cx="18.9" cy="5.6" r="2.3" fill="currentColor" stroke="none"/>',home:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',download:'<path d="M12 3v12m-4-4 4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',preview:'<path d="M14 3h7v7m0-7-9 9M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',file:'<path d="M6 3h8l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v5h4M8 12h6m-6 4h6"/>',logo:'<path d="M4 13V9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4h-4l-4 3v-3H7"/><path d="M7 11h3l2-3 2 5 2-2h1"/>',friends:'<circle cx="9" cy="8" r="3"/><path d="M2.5 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3.5 4v2"/>',plus:'<path d="M12 5v14M5 12h14"/>',hash:'<path d="m9 3-4 18M19 3l-4 18M3 9h18M2 15h18"/>',chat:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.1A8.5 8.5 0 1 1 21 11.5Z"/>',check:'<path d="m5 12 4 4L19 6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-.5 2.2-2 .9-2-.9-2 3.4L5 10v2.1l-1.5 1.5 2 3.5 2-.9 2 .9L10 20h4l.5-2.9 2-.9 2 .9 2-3.5L19 12v-2l1.5-1.4-2-3.4-2 .9-2-.9L14 3Z"/>',logout:'<path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/>',send:'<path d="m3 3 18 9-18 9 3-9-3-9Zm3 9h15"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chevron:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',link:'<path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 10a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1"/>',server:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.1M7 17.5h.1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'};
 paths.profile='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 16a2.5 2.5 0 0 1 5 0"/>';paths.invite='<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m4-12v8m-4-4h8"/>';paths.copy='<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>';paths.phone='<path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72l.54 3.37a2 2 0 0 1-.57 2.1L7.8 10.46a16 16 0 0 0 5.74 5.74l1.27-1.27a2 2 0 0 1 2.1-.57l3.37.54A2 2 0 0 1 22 16.9z"/>';paths.video='<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>';
 const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[n]||paths.chat)+'</svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -1885,7 +1926,37 @@ function patchRoot(markup){
  morphNode(current,fresh);
 }
 
-function render(){if(!user)return;document.body.dataset.interface=interfaceMode();if(recording)stopVoice(true);for(const panel of document.querySelectorAll('#voice-stage > .call-panel'))document.body.append(panel);const server=selectedServer(),friends=state.friends.filter(f=>f.accepted),requests=state.friends.filter(f=>!f.accepted&&f.requester!==user.id).length;
+const routeTrail=[];let routeTrailIndex=-1;
+function rememberRoute(){
+ const key=JSON.stringify([view.kind,view.id||null,view.kind==='friends'?tab:null,serverId||null]);
+ if(routeTrail[routeTrailIndex]?.key===key)return;
+ routeTrail.splice(routeTrailIndex+1);
+ routeTrail.push({key,view:{...view},tab,serverId});
+ if(routeTrail.length>40)routeTrail.shift();
+ routeTrailIndex=routeTrail.length-1;
+}
+function routeDestination(direction){
+ for(let i=routeTrailIndex+direction;i>=0&&i<routeTrail.length;i+=direction){
+  const r=routeTrail[i];
+  if(r.view.kind==='friends'||(r.view.kind==='dm'&&state.friends.some(f=>f.accepted&&f.id===r.view.id))||
+     (r.view.kind==='channel'&&state.servers.some(g=>g.id===r.serverId&&g.channels?.some(c=>c.id===r.view.id))))return i;
+ }
+ return -1;
+}
+function stepRoute(direction){
+ if(recording){notify('Finish or cancel your voice note before switching conversations.');return}
+ const target=routeDestination(direction);
+ if(target<0)return;
+ routeTrailIndex=target;
+ const r=routeTrail[target];
+ view={...r.view};tab=r.tab;serverId=r.serverId;filter='';navOpen=false;
+ waScreen=view.kind==='friends'?'friends':'chat';
+ render();
+ const nav=document.querySelector('.discord-title-nav');
+ const acted=nav?.querySelector('[data-act="'+(direction<0?'routeBack':'routeForward')+'"]');
+ (acted?.disabled?nav?.querySelector('button:not(:disabled)'):acted)?.focus({preventScroll:true});
+}
+function render(){if(!user)return;rememberRoute();document.body.dataset.interface=interfaceMode();if(recording)stopVoice(true);for(const panel of document.querySelectorAll('#voice-stage > .call-panel'))document.body.append(panel);const server=selectedServer(),friends=state.friends.filter(f=>f.accepted),requests=state.friends.filter(f=>!f.accepted&&f.requester!==user.id).length;
 syncAvatars([user,...state.friends]);
  const group=view.kind==='channel',dm=view.kind==='dm',fpage=!group&&!dm,profile=dm?profileCache.get(view.id)?.profile:null;
  const label=dm?knownName(view.id,state.friends.find(f=>f.id===view.id)?.username||view.name):view.name;
@@ -1893,10 +1964,11 @@ syncAvatars([user,...state.friends]);
  if(overlayDetailsKey!==detailKey())overlayDetailsKey=null;
  const detailOverlay=usesDetailsOverlay()&&overlayDetailsKey!==null;
  const detailExpanded=usesDetailsOverlay()?detailOverlay:preferences.hideDetails===false;
+ if(!fpage)unreadByChat.delete(view.kind+view.id);
  const markup=`<div class="app orbit-app ${navOpen?'nav-open':''}" data-interface="${interfaceMode()}" data-wa-screen="${screen}" data-message-layout="${messageLayout()}" data-conversation="${group?'group':dm?'dm':'none'}" data-style="${safeStyle()}" data-theme="${safeTheme()}" data-density="${safeDensity()}" ${!wa&&orbitAir()?'data-orbit-air':''} ${preferences.hideDetails===false?'':'data-hide-details'} ${detailOverlay?'data-details-overlay':''}>
- <div class="discord-app-titlebar" aria-hidden="true">${fpage?icon('friends'):group?icon('friends'):icon('chat')}<span>${fpage?'Friends':group?esc(server?.name||'Group'):'Direct Messages'}</span></div>
+ <div class="discord-app-titlebar"><nav class="discord-title-nav" aria-label="Conversation history">${ib('back','Go back','routeBack','type="button" '+(routeDestination(-1)<0?'disabled':''))}${ib('back','Go forward','routeForward','type="button" '+(routeDestination(1)<0?'disabled':''))}</nav><div class="discord-title-label" aria-hidden="true">${fpage||group?icon('friends'):icon('chat')}<span>${fpage?'Friends':group?esc(server?.name||'Group'):'Direct Messages'}</span></div><nav class="discord-title-nav discord-title-tools" aria-label="Workspace tools">${ib('inbox','Inbox','titleInbox','type="button" '+(unreadByChat.size?'data-unread':''))}${ib('help','Help and shortcuts','titleHelp','type="button"')}</nav></div>
  <nav class="rail" aria-label="RestCord navigation"><div class="orbit-dock">
- <button type="button" class="rail-button orbit-logo" data-act="home" aria-label="RestCord home">${icon('orbit')}</button>
+ <button type="button" class="rail-button orbit-logo ${!group?'route-current':''}" data-act="home" aria-label="RestCord home" ${!group?'aria-current="location"':''}>${icon('orbit')}<span class="discord-home-tooltip" aria-hidden="true">RestCord Home</span></button>
  ${!wa?'<span class="discord-brand-caption" aria-hidden="true"></span>':''}
  <button type="button" class="rail-button rail-auxiliary" data-act="find" aria-label="Find a conversation" title="Find a conversation">${icon('home')}</button>
  <button type="button" class="rail-button rail-auxiliary ${fpage?'route-current':''}" data-act="home" aria-label="Friends" title="Friends">${icon('friends')}</button>
@@ -1928,7 +2000,7 @@ syncAvatars([user,...state.friends]);
  <button type="button" class="icon-button split-toolbar" data-act="toggleDetails" title="Conversation details" aria-label="Toggle side panel" aria-pressed="${detailExpanded}" ${wa?'':'aria-controls="rightbar" aria-expanded="'+detailExpanded+'"'}>${icon(group?'friends':'profile')}</button>
  ${ib('more',group?'Group details':'Conversation profile',group?'groupInfo':'conversationInfo')}`}
  </header><div class="body"><section class="content" id="content"></section><aside class="rightbar" id="rightbar" aria-label="Conversation details" ${wa?'':'tabindex="-1"'}></aside></div></main></div>`;
-patchRoot(markup);
+patchRoot(markup);paintTitleInbox();
 const routeKey=[view.kind,view.id||'',view.name||'',tab,serverId||''].join('|');
 const routeChanged=routeKey!==renderedRouteKey;renderedRouteKey=routeKey;
 if(wa){
@@ -2074,7 +2146,33 @@ function renderRight(){
   }).catch(()=>{const members=r.querySelector('#members');if(members)members.textContent='Could not load members.'});
  }
 }
-const mediaLimit=2*1024*1024,pendingFiles=new Map();
+const mediaLimit=2*1024*1024,pendingFiles=new Map(),outbox=new Map();
+function renderOutbox(key,el){
+ if(!el)return;
+ for(const entry of outbox.values())if(entry.key===key)el.append(entry.node);
+}
+function finishOutbox(entry){outbox.delete(entry.node);entry.node.remove()}
+function showUnconfirmed(entry){
+ const state=entry.node.querySelector('.send-state');
+ state.textContent='Delivery unconfirmed';
+ const restore=document.createElement('button');
+ restore.type='button';restore.className='secondary';restore.textContent='Restore draft';
+ restore.onclick=()=>{
+  if(entry.key!==view.kind+view.id)return;
+  const f=document.getElementById('messageform'),input=f?.elements.body;
+  if(!input)return;
+  if(input.value.trim()||pendingFiles.has(entry.key)){
+   notify('Finish or clear your current draft before restoring this message.');return;
+  }
+  if(entry.file&&!f.addPendingFile(entry.file))return;
+  input.value=entry.body;saveDraft(entry.key,entry.body);finishOutbox(entry);input.focus();
+ };
+ const dismiss=document.createElement('button');
+ dismiss.type='button';dismiss.className='secondary';dismiss.textContent='Dismiss notice';
+ dismiss.title='Remove the local copy; this does not delete any delivered message';
+ dismiss.onclick=()=>finishOutbox(entry);
+ entry.node.querySelector('.message-data').append(restore,dismiss);
+}
 const imageTypes=['image/jpeg','image/png','image/webp'];
 const audioTypes=['audio/webm','audio/ogg','audio/mp4'];
 function attachmentOf(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({mime:file.type.split(';')[0],name:file.name,data:String(r.result).split(',')[1]});r.onerror=()=>reject(Error('Could not read the file.'));r.readAsDataURL(file)})}
@@ -2234,6 +2332,7 @@ function renderChat(){
  const key=view.kind+view.id,target={id:view.id,kind:view.kind},f=document.getElementById('messageform'),composer=f.elements.body,chip=c.querySelector('.compose-file'),record=f.querySelector('.record');
  chatKey='';chatVersion='';chatCache=conversationCache.get(key)||[];chatCacheKey=key;
  if(conversationCache.has(key))paintMessages(chatCache,true);
+ else renderOutbox(key,document.getElementById('messages'));
  loadMessages().catch(()=>{});document.getElementById('messages').addEventListener('scroll',e=>{if(e.currentTarget.scrollTop<24&&e.currentTarget.scrollHeight>e.currentTarget.clientHeight+24)loadOlder()},{passive:true});
  const syncFile=()=>{const file=pendingFiles.get(key);chip.hidden=!file;chip.querySelector('span').textContent=file?.name||''};
  function addFile(file){if(!file||file.size>mediaLimit||!file.size){notify('Max file size is 2 MiB.');return false}if(pendingFiles.size>=12&&!pendingFiles.has(key)){notify('Remove a pending attachment before adding another.');return false}pendingFiles.set(key,file);if(f.isConnected)syncFile();return true}
@@ -2245,15 +2344,18 @@ function renderChat(){
  wireEmoji(f,composer,key);composer.value=drafts.get(key)||'';composer.addEventListener('input',()=>saveDraft(key,composer.value));
  f.addEventListener('submit',async e=>{
   e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key);if(!body&&!file)return;
+  if(outbox.size>=30){notify('Some messages are still pending. Wait or restore an unsent message first.');return}
   if(file){pendingFiles.delete(key);if(f.isConnected)syncFile()}
   composer.value='';saveDraft(key,'');
   const el=document.getElementById('messages'),pendingMessage=document.createElement('article');
   pendingMessage.className='message optimistic is-own mine';pendingMessage.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
+  const entry={key,body,file,node:pendingMessage};outbox.set(pendingMessage,entry);
   el?.append(pendingMessage);if(el)el.scrollTop=el.scrollHeight;
   try{
    const attachment=file?await attachmentOf(file):null;
    const response=await api('send',{...target,body,...(attachment?{attachment}:{})});
-   pendingMessage.remove();
+   if(!outbox.has(pendingMessage))return;
+   finishOutbox(entry);
    if(response.message){
     const cached=conversationCache.get(key)||(chatCacheKey===key?chatCache:[]),map=new Map(cached.map(m=>[String(m.id),m]));
     map.set(String(response.message.id),response.message);
@@ -2264,10 +2366,9 @@ function renderChat(){
    }else if(key===view.kind+view.id)loadMessages(true).catch(()=>{});
    if(f.isConnected)syncFile();
   }catch(err){
-   pendingMessage.remove();
-   if(body&&f.isConnected&&!composer.value){composer.value=body;saveDraft(key,body)}
-   if(file&&!pendingFiles.has(key)){pendingFiles.set(key,file);if(f.isConnected)syncFile()}
-   notify(err.message);
+   if(!outbox.has(pendingMessage))return;
+   showUnconfirmed(entry);
+   if(key===view.kind+view.id)notify('Delivery could not be confirmed. Check the chat before sending again.');
   }finally{if(f.isConnected)composer.focus()}
  });
 }
@@ -2307,11 +2408,43 @@ async function recordVoice(button,addFile){
 }
 let chatCache=[],chatCacheKey='',signalCursor='0',signalQueue=Promise.resolve(),conversationCache=new Map(),drafts=new Map(),olderByChat=new Map(),olderPending=new Set();
 function saveDraft(key,text){if(text){drafts.set(key,text);if(drafts.size>24)drafts.delete(drafts.keys().next().value)}else drafts.delete(key)}
-let discordJumpTrigger=null;
+let discordJumpTrigger=null,titlePanelTrigger=null;
+function unreadRows(){
+ const rows=[];
+ for(const f of state.friends)if(f.accepted&&unreadByChat.has('dm'+f.id))rows.push({id:f.id,name:contactName(f),dm:true});
+ for(const g of state.servers)if(g.channels?.some(c=>unreadByChat.has('channel'+c.id)))rows.push({id:g.id,name:g.name,dm:false});
+ return rows;
+}
+function paintTitleInbox(){
+ const btn=document.querySelector('[data-act="titleInbox"]'),rows=unreadRows(),count=rows.length;
+ btn?.toggleAttribute('data-unread',count>0);
+ btn?.setAttribute('aria-label',count?'Inbox · '+count+' unread conversations':'Inbox');
+ const panel=modal.querySelector('[data-title-inbox]');
+ if(modal.hidden||!panel)return;
+ const signature=JSON.stringify(rows);if(panel.dataset.signature===signature)return;panel.dataset.signature=signature;
+ const active=panel.contains(document.activeElement)?document.activeElement.dataset.id:null;
+ panel.innerHTML=rows.length?rows.map(row=>'<button type="button" class="secondary" data-act="titleOpenUnread" data-id="'+esc(row.id)+'" data-kind="'+(row.dm?'dm':'group')+'">'+esc(row.name)+'</button>').join(''):'<p class="empty">No new unread conversations in this session.</p>';
+ if(active)[...panel.querySelectorAll('button')].find(b=>b.dataset.id===active)?.focus({preventScroll:true});
+}
+function openTitlePanel(which,trigger){
+ if(!modal.hidden)return;
+ titlePanelTrigger=trigger;
+ if(which==='inbox'){
+  dialog('Inbox','Unread conversations in this session.','<div class="title-panel-list" data-title-inbox></div>',null,null);
+  paintTitleInbox();
+ }else{
+  const shortcut=navigator.platform?.startsWith('Mac')?'Command + K':'Ctrl + K';
+  dialog('Help and shortcuts','Get around RestCord without leaving the workspace.','<div class="title-panel-list"><p><strong>'+shortcut+'</strong> · Find a conversation</p><p><strong>Enter</strong> · Send a message</p><p><strong>Esc</strong> · Close a dialog</p><button type="button" class="secondary" data-act="titleOpenSettings">Open Settings</button></div>',null,null);
+ }
+ modal.classList.add('restcord-title-modal');
+ modal.querySelector('.title-panel-list button, [data-act="closeModal"]')?.focus({preventScroll:true});
+}
 function closeModal(){
  const returnTo=modal.classList.contains('discord-jump')&&!modal.hidden;
  const returnSettings=modal.classList.contains('discord-settings-modal')&&!modal.hidden;
+ const titleOpener=modal.classList.contains('restcord-title-modal')&&!modal.hidden?titlePanelTrigger:null;
  modal.hidden=true;
+ if(titleOpener){titlePanelTrigger=null;if(titleOpener.isConnected)titleOpener.focus({preventScroll:true})}
  if(returnTo){
   const target=discordJumpTrigger?.isConnected&&discordJumpTrigger.getClientRects().length?discordJumpTrigger:document.querySelector('.sidebar-search');
   discordJumpTrigger=null;
@@ -2394,8 +2527,8 @@ function openChatSearch(trigger){
  };
  input.oninput=()=>seek(false);form.onsubmit=e=>{e.preventDefault();seek(true,1)};form.querySelector('[type=button]:not(.search-prev)').onclick=()=>openChatSearch();input.focus();
 }
-function retryMessages(){const el=document.getElementById('messages');if(!el)return;el.setAttribute('aria-busy','true');el.innerHTML=skeletonRows(6);loadMessages(true).catch(()=>{})}
-async function loadMessages(force=false){if(view.kind==='friends'){const j=await api('signals',{cursor:signalCursor});queueSignals(j.signals);return}const key=view.kind+view.id,target={id:view.id,kind:view.kind},after=chatCacheKey===key&&chatCache.length?chatCache.at(-1).id:'0';try{const j=await api('messages',{...target,after,sync:true,cursor:signalCursor});queueSignals(j.signals);const el=document.getElementById('messages');if(!el||key!==view.kind+view.id)return;if(chatCacheKey!==key){chatCache=[];chatCacheKey=key}const map=new Map(chatCache.map(m=>[String(m.id),m]));for(const m of j.messages)map.set(String(m.id),m);chatCache=[...map.values()].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);if(typeof j.hasOlder==='boolean')olderByChat.set(key,j.hasOlder);conversationCache.set(key,chatCache);if(conversationCache.size>24){const expired=conversationCache.keys().next().value;conversationCache.delete(expired);olderByChat.delete(expired)}paintMessages(chatCache,force)}catch(e){const el=document.getElementById('messages');if(e.status===401)throw e;if(el&&chatKey!==key&&key===view.kind+view.id){el.setAttribute('aria-busy','false');el.innerHTML='<div class="empty"><strong>Could not load messages</strong><p>'+esc(e.message)+'</p><button class="primary load-retry" data-act="retryMessages">Try again</button></div>'}}}
+function retryMessages(){const el=document.getElementById('messages');if(!el)return;el.setAttribute('aria-busy','true');el.innerHTML=skeletonRows(6);renderOutbox(view.kind+view.id,el);loadMessages(true).catch(()=>{})}
+async function loadMessages(force=false){if(view.kind==='friends'){const j=await api('signals',{cursor:signalCursor});queueSignals(j.signals);return}const key=view.kind+view.id,target={id:view.id,kind:view.kind},after=chatCacheKey===key&&chatCache.length?chatCache.at(-1).id:'0';try{const j=await api('messages',{...target,after,sync:true,cursor:signalCursor});queueSignals(j.signals);const el=document.getElementById('messages');if(!el||key!==view.kind+view.id)return;if(chatCacheKey!==key){chatCache=[];chatCacheKey=key}const map=new Map(chatCache.map(m=>[String(m.id),m]));for(const m of j.messages)map.set(String(m.id),m);chatCache=[...map.values()].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);if(typeof j.hasOlder==='boolean')olderByChat.set(key,j.hasOlder);conversationCache.set(key,chatCache);if(conversationCache.size>24){const expired=conversationCache.keys().next().value;conversationCache.delete(expired);olderByChat.delete(expired)}paintMessages(chatCache,force)}catch(e){const el=document.getElementById('messages');if(e.status===401)throw e;if(el&&chatKey!==key&&key===view.kind+view.id){el.setAttribute('aria-busy','false');el.innerHTML='<div class="empty"><strong>Could not load messages</strong><p>'+esc(e.message)+'</p><button class="primary load-retry" data-act="retryMessages">Try again</button></div>';renderOutbox(key,el)}}}
 function updateInboxRow(m,initial=false){
  const dm=m.recipient!==null&&m.recipient!==undefined,peer=dm?(m.sender===user.id?m.recipient:m.sender):null;
  const key=dm?'dm'+peer:'channel'+m.channel;let row=null;
@@ -2404,6 +2537,7 @@ function updateInboxRow(m,initial=false){
  const current=dm?view.kind==='dm'&&view.id===peer:view.kind==='channel'&&view.id===m.channel;
  if(!initial&&m.sender!==user.id&&!current)unreadByChat.set(key,true);
  if(current)unreadByChat.delete(key);
+ paintTitleInbox();
  if(!row)return;
  row.classList.toggle('has-unread',unreadByChat.has(key));
  const small=row.querySelector('.orbit-row-text small');if(small)small.textContent=(m.sender===user.id?'You: ':'')+(m.body||'Attachment');
@@ -2442,7 +2576,7 @@ function paintMessages(messages,force=false){
  if(!force&&key===chatKey&&version===chatVersion)return;
  const search=document.querySelector('#discord-conversation-search');
  const scroll=key!==chatKey||(!search?.querySelector('input')?.value.trim()&&el.scrollHeight-el.scrollTop-el.clientHeight<120);
- const oldTop=el.scrollTop,pending=[...el.querySelectorAll('.optimistic')],notes=new Map([...el.querySelectorAll('.voice-note')].map(el=>[el.dataset.note,el]));chatKey=key;chatVersion=version;
+ const oldTop=el.scrollTop,notes=new Map([...el.querySelectorAll('.voice-note')].map(el=>[el.dataset.note,el]));chatKey=key;chatVersion=version;
  let prevDay='',prevTime=0,prevAuthor=null;
  el.setAttribute('aria-busy','false');
  el.innerHTML=(olderByChat.get(key)?'<button class="older" data-act="older">Load older messages</button>':'')+(!olderByChat.get(key)&&!messages.length?'<section class="orbit-chat-empty"><div class="orbit-empty-content"><span class="orbit-entry-icon">'+icon(view.kind==='channel'?'friends':'chat')+'</span><h1>'+(view.kind==='channel'?'Start the group chat':'No messages yet')+'</h1><p>'+(view.kind==='channel'?'Send the first message for everyone in this group.':'Say hi, share a file, or leave a voice note.')+'</p><button class="secondary" type="button" data-act="focusComposer">'+icon('chat')+' Write a message</button></div></section>':'')+messages.map(m=>{
@@ -2459,18 +2593,27 @@ function paintMessages(messages,force=false){
  if(latest){const row=[...document.querySelectorAll('.orbit-row.selected')].find(e=>e.dataset.act===(view.kind==='channel'?'group':'dm'));
   if(row){row.querySelector('small').textContent=(latest.sender===user.id?'You: ':'')+(latest.body||latest.media_name||'Attachment');const time=row.querySelector('time')||row.appendChild(document.createElement('time'));time.textContent=new Date(latest.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
  }
- for(const pendingMessage of pending)el.append(pendingMessage);
+ renderOutbox(key,el);
  el.scrollTop=scroll?el.scrollHeight:oldTop;
  search?.dispatchEvent(new Event('restcord:messages-painted'));
 }
 async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null;tab='online'}render()}}
-async function enter(initial=null){clearInterval(interval);renderedRouteKey='';inboxCursor='0';unreadByChat.clear();const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='online';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);await api('heartbeat').catch(()=>{});lastHeartbeat=Date.now();await loadInbox(true).catch(()=>{});refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0,lastInboxPoll=Date.now();interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1200:850))return;lastPoll=now;polling=true;try{const tasks=[loadMessages()];if(now-lastInboxPoll>=1500){lastInboxPoll=now;tasks.push(loadInbox())}await Promise.all(tasks);rememberVoice();if(now-lastHeartbeat>=15000){lastHeartbeat=now;api('heartbeat').catch(()=>{})}if(Date.now()-lastRefresh>=10000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();unreadByChat.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
+async function enter(initial=null){clearInterval(interval);routeTrail.length=0;routeTrailIndex=-1;renderedRouteKey='';inboxCursor='0';unreadByChat.clear();const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();outbox.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='online';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);await api('heartbeat').catch(()=>{});lastHeartbeat=Date.now();await loadInbox(true).catch(()=>{});refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0,lastInboxPoll=Date.now();interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1200:850))return;lastPoll=now;polling=true;try{const tasks=[loadMessages()];if(now-lastInboxPoll>=1500){lastInboxPoll=now;tasks.push(loadInbox())}await Promise.all(tasks);rememberVoice();if(now-lastHeartbeat>=15000){lastHeartbeat=now;api('heartbeat').catch(()=>{})}if(Date.now()-lastRefresh>=10000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();outbox.clear();unreadByChat.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
 function goHome(t='online'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
 function goChats(){waScreen='list';serverId=null;view={kind:'friends',name:'Chats'};tab='all';filter='';navOpen=false;render()}
 function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c){unreadByChat.delete('channel'+c.id);view={kind:'channel',id:c.id,name:s.name}}else view={kind:'friends',name:'Friends'};render()}
 function dialog(title,desc,body,submit,callback){modal.hidden=false;modal.className='dialog-backdrop';modal.innerHTML='<section class="dialog" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><form id="dialogform">'+body+'<div id="dialog-error" class="error" hidden></div><div class="dialog-actions"><button class="secondary" type="button" data-act="closeModal">Cancel</button>'+(submit?'<button class="primary" type="submit">'+esc(submit)+'</button>':'')+'</div></form></section>';modal.querySelector('input')?.focus();modal.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(!callback)return;const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{await callback(new FormData(e.currentTarget));closeModal()}catch(err){const box=document.getElementById('dialog-error');box.hidden=false;box.textContent=err.message}finally{btn.disabled=false}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;try{
 if(a==='login'||a==='signup'||a==='forgot'||a==='reset'){auth(a);return}if(a==='resend'){b.disabled=true;try{await api('resend',{email});notify('If the account is awaiting verification, a new code was sent.')}finally{b.disabled=false}return}if(a==='closeModal'){closeModal();return}if(!user)return;
+if(a==='titleInbox'||a==='titleHelp'){openTitlePanel(a==='titleInbox'?'inbox':'help',b);return}
+if(a==='titleOpenSettings'){const trigger=titlePanelTrigger;closeModal();await settingsDialog('profile',trigger);return}
+if(a==='titleOpenUnread'){
+ const dm=b.dataset.kind==='dm';
+ closeModal();
+ const row=[...document.querySelectorAll('.orbit-row[data-act="'+(dm?'dm':'group')+'"]')].find(x=>x.dataset.id===id);
+ row?.click();row?.focus({preventScroll:true});return;
+}
+if(a==='routeBack'||a==='routeForward'){stepRoute(a==='routeBack'?-1:1);return}
 if(a==='waChats'){listFilter='all';goChats();return}
 if(a==='waGroups'){listFilter='group';goChats();return}
 if(a==='waFilter'){listFilter=id;applyWaFilter();return}
@@ -2487,7 +2630,7 @@ if(a==='historyCallback'){const f=state.friends.find(x=>x.id===id&&x.accepted);i
 if(a==='groupVoice'){await joinGroupCall();return}if(a==='voiceCall'||a==='videoCall'){const f=id?state.friends.find(x=>x.id===id&&x.accepted):view.kind==='dm'?{id:view.id,username:view.name}:null;if(f)await startCall(f.id,f.username,a==='videoCall');return}
 if(a==='enablePush'||a==='disablePush'){await togglePush(a==='enablePush');return}
 if(a==='copyMessage'){const message=b.closest('.message')?.querySelector('.message-data > p')?.textContent;if(message){await navigator.clipboard.writeText(message);notify('Message copied.')}return}
-if(a==='toggleDetails'){if(usesDetailsOverlay()){setDetailsOverlay(overlayDetailsKey!==detailKey());return}const hide=preferences.hideDetails===false;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);const detailButton=document.querySelector('.split-toolbar');detailButton?.setAttribute('aria-pressed',String(!hide));if(detailButton?.hasAttribute('aria-expanded'))detailButton.setAttribute('aria-expanded',String(!hide));if(b.closest('#rightbar'))document.querySelector('.split-toolbar')?.focus();return}if(a==='searchChat'){openChatSearch(b);return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab,null,true);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){unreadByChat.delete('dm'+id);serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog('profile',b);return}else if(a==='find'){openJump(b)}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
+if(a==='toggleDetails'){if(usesDetailsOverlay()){setDetailsOverlay(overlayDetailsKey!==detailKey());return}const hide=preferences.hideDetails===false;setPrefs({...preferences,hideDetails:hide});document.querySelector('.app')?.toggleAttribute('data-hide-details',hide);const detailButton=document.querySelector('.split-toolbar');detailButton?.setAttribute('aria-pressed',String(!hide));if(detailButton?.hasAttribute('aria-expanded'))detailButton.setAttribute('aria-expanded',String(!hide));if(b.closest('#rightbar'))document.querySelector('.split-toolbar')?.focus();return}if(a==='searchChat'){openChatSearch(b);return}if(a==='viewProfile'){await openProfile(id);return}if(a==='settingsTab'){await settingsDialog(b.dataset.tab,null,true);return}if(a==='removeAvatar'){await api('setAvatar',{remove:true});user.has_avatar=false;avatarIds.delete(user.id);selfProfile=await getProfile(user.id,true);render();await settingsDialog();}else if(a==='retryMessages')retryMessages();else if(a==='older')await loadOlder();else if(a==='home')goHome();else if(a==='addTab')goHome('add');else if(a==='tab'){tab=b.dataset.tab;filter='';render()}else if(a==='toggleNav'){navOpen=!navOpen;document.querySelector('.app').classList.toggle('nav-open',navOpen);b.setAttribute('aria-expanded',String(navOpen));b.setAttribute('aria-label',navOpen?'Close navigation':'Open navigation');b.title=navOpen?'Close navigation':'Open navigation'}else if(a==='group')chooseServer(id);else if(a==='dm'){const f=state.friends.find(f=>f.id===id&&f.accepted);if(f){unreadByChat.delete('dm'+id);serverId=null;view={kind:'dm',id:f.id,name:f.username};navOpen=false;render()}}else if(a==='accept'){await api('acceptFriend',{id});await refresh();render()}else if(a==='remove'){dialog('Remove connection','This removes the friend or cancels the request.','', 'Remove',async()=>{await api('removeFriend',{id});await refresh();render()})}else if(a==='logout'){await leaveGroupCall();await endCall('end',false);await removePush().catch(()=>{});await api('logout');modal.hidden=true;selfProfile=null;profileCache.clear();clearInterval(interval);signalCursor='0';chatCache=[];chatCacheKey='';conversationCache.clear();olderByChat.clear();drafts.clear();pendingFiles.clear();outbox.clear();stopVoice(true);user=null;state={friends:[],servers:[]};email='';auth('login')}else if(a==='groupDialog')groupForm();else if(a==='groupAdd')groupForm(selectedServer());else if(a==='groupInfo')await groupInfo();else if(a==='settings'){await settingsDialog('profile',b);return}else if(a==='find'){openJump(b)}else if(a==='conversationInfo'){if(view.kind==='dm'){await openProfile(view.id);return}dialog(view.name,'Conversation details','<p>'+esc(view.kind==='channel'?'Text channel in '+selectedServer()?.name:'Direct message with '+view.name)+'</p>',null,null)}
 }catch(err){notify(err.message)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();else if(e.key==='Escape'&&usesDetailsOverlay()&&overlayDetailsKey!==null)setDetailsOverlay(false);if(user&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openJump()}});modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 let call=null,groupCall=null,openingGroupCall=false;
@@ -3428,8 +3571,9 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'
 let pendingAppUpdate=false;
 let hasServiceWorkerController=Boolean(navigator.serviceWorker?.controller);
 function hasActiveVoiceSession(){return Boolean(call||groupCall||openingGroupCall)}
+function hasUnsavedWork(){return Boolean(recording||drafts.size||pendingFiles.size||outbox.size||pending||!modal.hidden)}
 function maybeApplyAppUpdate(){
- if(!pendingAppUpdate||hasActiveVoiceSession())return;
+ if(!pendingAppUpdate||hasActiveVoiceSession()||hasUnsavedWork())return;
  pendingAppUpdate=false;
  location.reload();
 }
