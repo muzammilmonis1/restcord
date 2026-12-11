@@ -17,7 +17,7 @@
     "check": "node --check api/rest.js",
     "test:ui": "node scripts/test-discord-only.mjs",
     "test:storage": "node --experimental-vm-modules --test scripts/test-attachment-storage.mjs",
-    "test": "npm run check && npm run test:ui && npm run test:storage",
+    "test": "npm run check && npm run test:ui && npm run test:storage && node --test scripts/test-message-sync.mjs",
     "build": "node scripts/build.mjs"
   }
 }
