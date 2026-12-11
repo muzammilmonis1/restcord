@@ -2169,6 +2169,118 @@ body[data-interface="discord"] #modal.dialog-backdrop:not([hidden])>.dialog{anim
  body[data-interface="discord"] .orbit-app :is(.rail-button,.tab,.icon-button,.discord-sidebar-nav .row):active{transform:none}
 }
 
+
+/* RestCord Midnight: communication-first surfaces, restrained blue identity. */
+body[data-interface="discord"]{
+ --rc-canvas:#0c121c;--rc-nav:#121b28;--rc-surface:#182230;--rc-raised:#1e2b3d;--rc-border:#2a3749;--rc-accent:#75bbeb;--rc-ink:#e9eff7;--rc-muted:#a3b2c5;
+}
+body[data-interface="discord"] .app.orbit-app{
+ --workspace-rail:var(--rc-canvas);--workspace-nav:var(--rc-nav);--workspace-main:var(--rc-surface);--workspace-edge:var(--rc-border);--workspace-surface:var(--rc-raised);--workspace-hov:#233246;--workspace-selected:#243951;--workspace-fg:var(--rc-ink);--dc-text:var(--rc-ink);--dc-muted:var(--rc-muted);--dc-subtle:var(--rc-muted);--dc-accent:var(--rc-accent);--text:var(--rc-ink);--muted:var(--rc-muted);--dim:var(--rc-muted);--brand:var(--rc-accent);--rc-blue:var(--rc-accent);--bg:var(--rc-surface);--side:var(--rc-nav);--rail:var(--rc-canvas);--line:var(--rc-border);--input:var(--rc-canvas);
+ background:var(--rc-canvas)!important;font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;
+}
+body[data-interface="discord"] .rc-neon-brand svg{filter:none;color:var(--rc-accent)!important}
+body[data-interface="discord"] .orbit-app .rc-neon-art,body[data-interface="discord"] .orbit-app .rc-neon-count{display:none!important}
+body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading{min-height:0;margin:0 0 16px;padding:0;background:none;align-items:center}
+body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading h2{font-size:22px;line-height:1.25;font-weight:650;color:var(--rc-ink);letter-spacing:-.025em;text-transform:none;margin:0}
+body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading p{display:none!important}
+body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-count{display:grid!important;place-items:center;min-width:28px;height:25px;padding:0 8px;border:1px solid var(--rc-border);background:#202d3e;color:#bdcde0;border-radius:7px;font-size:12px;font-weight:600}
+body[data-interface="discord"] .orbit-app .orbit-directory .orbit-friends-search{height:40px;min-height:40px;margin:0 0 14px;border-radius:8px;border:1px solid var(--rc-border)!important;background:#111925!important}
+body[data-interface="discord"] .orbit-app .orbit-directory .orbit-friends-search:focus-within{border-color:var(--rc-accent)!important}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend{height:62px;min-height:62px;padding:8px 10px;gap:12px;margin:0;border:0!important;border-bottom:1px solid var(--rc-border)!important;border-radius:7px;background:transparent;box-shadow:none}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend:hover{background:#223044;box-shadow:none;border-bottom-color:var(--rc-border)!important}
+body[data-interface="discord"] .orbit-app .orbit-friend::after,body[data-interface="discord"] .orbit-app .discord-active-person::after{display:none!important}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .avatar{width:39px;height:39px;box-shadow:none}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta strong{font-size:15px;font-weight:650;color:var(--rc-ink)}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta small{font-size:12px;margin-top:2px;color:var(--rc-muted)}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta small .rc-online{color:#81cda9}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools{gap:6px}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools .icon-button{width:34px;height:34px;border:1px solid var(--rc-border);border-radius:8px;background:#202c3b;color:#c6d4e5}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools .icon-button:hover{background:#2d425c;color:#f1f7ff}
+body[data-interface="discord"] .orbit-app .discord-active-person{min-height:60px;padding:8px 10px;border:1px solid var(--rc-border);border-radius:9px;background:var(--rc-raised);box-shadow:none}
+body[data-interface="discord"] .orbit-app .discord-active-person:hover{background:#293b50;border-color:#40556d}
+body[data-interface="discord"] .orbit-app .discord-active-copy strong{color:var(--rc-ink);font-size:14px;font-weight:650}
+body[data-interface="discord"] .orbit-app .discord-active-copy small{color:var(--rc-muted)}
+body[data-interface="discord"] .orbit-app .rc-neon-lightning{width:17px;height:17px;filter:none;color:var(--rc-accent)}
+body[data-interface="discord"] .orbit-app .composer-wrap{background:transparent!important}
+body[data-interface="discord"] .orbit-app .composer{background:#202d3e!important;border-color:#34455b!important;border-radius:10px;box-shadow:none}
+body[data-interface="discord"] .orbit-app .composer:focus-within{border-color:var(--rc-accent)!important;box-shadow:none}
+body[data-interface="discord"] .orbit-app .composer .send{background:#3878b0!important;color:#fff;border-radius:8px}
+body[data-interface="discord"] .orbit-app .composer .send:hover{background:#478cc2!important}
+body[data-interface="discord"] .orbit-app .message:is(:hover,:focus-within){background:#202e40}
+body[data-interface="discord"] .orbit-app .message p{color:#dce6f1}
+body[data-interface="discord"] .orbit-app .message .message-meta strong{font-size:14px;font-weight:650}
+body[data-interface="discord"] .orbit-app .message .message-meta time{color:#9dafc4}
+body[data-interface="discord"] .orbit-app .rightbar .discord-profile-footer{background:var(--rc-nav)!important;border-color:var(--rc-border)!important}
+body[data-interface="discord"] .orbit-app .rightbar .profile-banner:not(:has(img)){background:linear-gradient(135deg,#263b56,#365570)}
+body[data-interface="discord"] .orbit-app :is(button,a,input):focus-visible{outline-color:var(--rc-accent)}
+@media(min-width:800px){
+body[data-interface="discord"] .app.orbit-app{grid-template-columns:64px 270px minmax(0,1fr)!important;grid-template-rows:40px minmax(0,1fr)!important;gap:0;padding:0 6px 6px 0}
+body[data-interface="discord"] .orbit-app>.discord-app-titlebar{height:40px;min-height:40px;color:#c8d4e2;font-size:13px}
+body[data-interface="discord"] .rc-neon-brand{font-size:16px;font-weight:680;margin-left:14px;gap:7px}
+body[data-interface="discord"] .rc-neon-brand svg{width:23px!important;height:23px!important}
+body[data-interface="discord"] .orbit-app>.rail{width:64px!important;min-width:64px;max-width:64px;background:var(--rc-canvas)!important;border:0!important;border-radius:0!important;padding-top:10px}
+body[data-interface="discord"] .orbit-app>.rail .orbit-dock{gap:10px}
+body[data-interface="discord"] .orbit-app>.rail .rail-button{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;background:#1b2838;color:#b4c9dc;border:1px solid #2a3c50;box-shadow:none}
+body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo,body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo:is(:hover,:focus-visible,.route-current){background:#204b70!important;color:#a5dbff!important;border:1px solid #37658d;border-radius:12px;box-shadow:none}
+body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo .restcord-home-glyph{width:29px;height:29px;filter:none}
+body[data-interface="discord"] .orbit-app>.rail .rail-button.add{background:#142331;color:#8dbfdb;border-color:#293d50}
+body[data-interface="discord"] .orbit-app>.rail .rail-button:is(:hover,.active,.route-current){background:#2a4159;color:#fff}
+body[data-interface="discord"] .orbit-app>.sidebar{width:270px!important;min-width:270px;max-width:270px;border:1px solid var(--rc-border)!important;border-right:0!important;border-radius:12px 0 0 12px!important;background:var(--rc-nav)!important;box-shadow:none!important}
+body[data-interface="discord"] .orbit-app>.sidebar .sidebar-top{height:56px!important;min-height:56px;max-height:56px;padding:9px 12px!important;border-bottom:1px solid var(--rc-border)!important;background:var(--rc-nav)!important}
+body[data-interface="discord"] .orbit-app>.sidebar .sidebar-search{height:36px;min-height:36px;background:#0e1723!important;border:1px solid #28384a!important;border-radius:7px;color:#c5d2e1!important;font-weight:500}
+body[data-interface="discord"] .orbit-app .sidebar-search kbd{background:#233145;color:#a7b7cb;font-size:10px;padding:2px 5px;border-radius:4px}
+body[data-interface="discord"] .orbit-app>.sidebar .side-scroll{padding:9px 9px 16px}
+body[data-interface="discord"] .orbit-app .discord-sidebar-nav{gap:3px;padding-bottom:10px;margin-bottom:8px;border-color:var(--rc-border)}
+body[data-interface="discord"] .orbit-app .discord-sidebar-nav .row{min-height:37px;border:0;border-radius:7px;padding:0 10px;color:#bfcddd;font-size:14px;font-weight:500}
+body[data-interface="discord"] .orbit-app .discord-sidebar-nav .row[aria-current=page]{background:#233951!important;color:#d8edff;box-shadow:inset 2px 0 0 var(--rc-accent);font-weight:650}
+body[data-interface="discord"] .orbit-app .discord-sidebar-nav .row:hover:not([aria-current=page]){background:#202d3e}
+body[data-interface="discord"] .orbit-app .side-label{font-size:11px;color:#a0afc3;font-weight:650;letter-spacing:.035em;margin:12px 7px 5px}
+body[data-interface="discord"] .orbit-app .side-scroll .orbit-row{height:50px;min-height:50px;max-height:50px;border-radius:7px;padding:5px 8px;color:#d5e1ee}
+body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-row-text strong{font-size:13px;font-weight:650}
+body[data-interface="discord"] .orbit-app .side-scroll .orbit-row .orbit-row-text small{font-size:11px;color:#a3b3c7}
+body[data-interface="discord"] .orbit-app .side-scroll .orbit-row.selected{background:#243951!important;box-shadow:inset 2px 0 0 var(--rc-accent)}
+body[data-interface="discord"] .orbit-app .orbit-account-wrap{padding:8px;background:#101925}
+body[data-interface="discord"] .orbit-app .orbit-account-wrap .account{height:54px;background:#1b2938!important;border:1px solid var(--rc-border)!important;border-radius:8px;box-shadow:none;padding:6px 7px}
+body[data-interface="discord"] .orbit-app>.main{border:1px solid var(--rc-border)!important;border-radius:0 12px 12px 0;background:var(--rc-surface)!important;overflow:hidden}
+body[data-interface="discord"] .orbit-app>.main>.topbar{height:56px!important;min-height:56px!important;max-height:56px;padding:0 18px;gap:14px;border-bottom:1px solid var(--rc-border)!important;background:var(--rc-surface)!important}
+body[data-interface="discord"] .orbit-app .topbar .orbit-room-name strong{font-size:16px;letter-spacing:-.01em;font-weight:650}
+body[data-interface="discord"] .orbit-app .topbar .orbit-room-name small{font-size:11px;color:var(--rc-muted)}
+body[data-interface="discord"] .orbit-app .topbar .tabs{gap:5px}
+body[data-interface="discord"] .orbit-app .topbar .tab{height:34px;min-height:34px;padding:0 13px;border-radius:7px;background:transparent;border:0;color:#b9c8db;font-size:13px}
+body[data-interface="discord"] .orbit-app .topbar .tab.active{background:#26394f;color:#d7edff;box-shadow:none}
+body[data-interface="discord"] .orbit-app .topbar .tab:not(.add)::after{background:var(--rc-accent);bottom:2px}
+body[data-interface="discord"] .orbit-app .topbar .tab.add:not(.active){background:#3878b0;color:white;border:0;box-shadow:none}
+body[data-interface="discord"] .orbit-app .topbar .discord-message-search{background:#101925!important;border-color:var(--rc-border)!important}
+body[data-interface="discord"] .orbit-app>.main>.body{background:var(--rc-surface)!important;gap:0;padding:0}
+body[data-interface="discord"] .orbit-app .body>.content{border:0;border-radius:0;background:var(--rc-surface)!important}
+body[data-interface="discord"] .orbit-app .friend-page.orbit-friends{padding:24px clamp(18px,2vw,32px)}
+body[data-interface="discord"] .orbit-app .rightbar,body[data-interface="discord"] .orbit-app[data-conversation=none] .rightbar.discord-active-now{background:var(--rc-nav)!important;border:0!important;border-left:1px solid var(--rc-border)!important;border-radius:0}
+body[data-interface="discord"] .orbit-app[data-conversation=none] .rightbar.discord-active-now{width:clamp(245px,18vw,300px)!important;min-width:clamp(245px,18vw,300px);padding:24px 16px!important}
+body[data-interface="discord"] .orbit-app .discord-active-panel h3{font-size:17px;letter-spacing:-.015em;margin:0 0 7px;gap:8px;font-weight:650}
+body[data-interface="discord"] .orbit-app .discord-active-panel>p{color:var(--rc-muted);font-size:12px;margin:0 0 16px}
+}
+@media(min-width:800px) and (max-width:1250px){
+body[data-interface="discord"] .app.orbit-app{grid-template-columns:58px 235px minmax(0,1fr)!important}
+body[data-interface="discord"] .orbit-app>.rail{width:58px!important;min-width:58px;max-width:58px}
+body[data-interface="discord"] .orbit-app>.sidebar{width:235px!important;min-width:235px;max-width:235px}
+body[data-interface="discord"] .orbit-app>.main>.topbar{padding-inline:10px;gap:7px}
+body[data-interface="discord"] .orbit-app .topbar .tab{padding:0 8px;font-size:12px}
+}
+@media(max-width:799px){
+body[data-interface="discord"] .orbit-app :is(.main,.chat,.friend-page.orbit-friends){background:var(--rc-surface)!important}
+body[data-interface="discord"] .orbit-app :is(.topbar,.sidebar){background:var(--rc-nav)!important}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta strong{font-size:14px}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend{gap:8px;padding-inline:6px}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools .icon-button{width:32px;height:32px}
+}
+body[data-interface="discord"] #modal.dialog-backdrop>.dialog{background:#182230!important;border-color:#344358!important;color:#e9eff7}
+body[data-interface="discord"] .discord-settings-modal .settings-nav{background:#121b28!important;border-color:#2a3749!important}
+body[data-interface="discord"] .discord-settings-modal .settings-pane{background:#182230!important}
+body[data-interface="discord"] .discord-settings-modal .settings-pane :is(input,textarea,select),body[data-interface="discord"] .discord-jump .jump-input{background:#0e1723;color:#e9eff7;border-color:#344358}
+.rc-boot{background:radial-gradient(ellipse at 50% 42%,#203955 0%,#111c2b 38%,#0c121c 75%)}
+.rc-boot::before{opacity:.10}
+.rc-boot-mark{background:#204b70;border-color:#37658d;box-shadow:0 0 22px #3d8ac53d}
+
 </style>
 </head><body>
 <div id="root"><main class="rc-boot" role="status" aria-live="polite" aria-label="Loading RestCord"><div class="rc-boot-inner"><div class="rc-boot-orbit" aria-hidden="true"><span class="rc-boot-ring"></span><span class="rc-boot-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/></svg></span></div><h1 class="rc-boot-name">RestCord</h1><p class="rc-boot-caption">Opening your chats...</p><div class="rc-boot-track" aria-hidden="true"></div></div></main></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -2432,7 +2544,7 @@ function renderFriends(){
   const presence=f.presence||'offline',status=presence==='online'?'Online':presence==='away'?'Idle':presence==='dnd'?'Do Not Disturb':'Offline';
   return '<div class="friend-item orbit-friend discord-friend-row"><span class="discord-friend-avatar">'+av(f.username,'',f.id)+'<i class="discord-presence-dot '+esc(presence)+'" aria-label="'+status+'"></i></span><div class="meta"><strong>'+esc(contactName(f))+'</strong><small>'+(f.accepted?'<span class="'+(presence==='online'?'rc-online':'')+'">'+status+'</span> · @'+esc(f.username):incoming?'Incoming request':'Outgoing request')+'</small></div><div class="orbit-friend-tools">'+controls+ib(f.accepted?'more':'close',f.accepted?'Manage friendship':incoming?'Decline request':'Cancel request','remove','data-id="'+id+'"')+'</div></div>';
  }
- c.innerHTML='<div class="friend-page orbit-friends">'+(adding?'<section class="orbit-invite"><span class="orbit-entry-icon">'+icon('invite')+'</span><div><h2>Add a friend</h2><p>Use their exact RestCord username to send a request.</p></div><form id="friendform" class="add-input"><label for="invite-username">RestCord username</label><div class="orbit-invite-fields"><input id="invite-username" name="username" aria-label="Username" placeholder="e.g. yourfriend" required maxlength="24" autocomplete="off" spellcheck="false"><button class="primary">Send Friend Request</button></div><div id="friend-status" role="status"></div></form></section>':'<section class="orbit-directory"><div class="orbit-directory-heading"><div><h2>'+(pendingTab?'Pending requests':onlineTab?'Friends Online':'All friends')+'</h2><p>'+(pendingTab?'Manage incoming and outgoing requests.':onlineTab?'Friends currently available on RestCord.':'Message or call the people you’ve added.')+'</p><span class="rc-neon-count">'+pool.length+(onlineTab?' Online':pendingTab?' Pending':' Friends')+'</span></div><span class="rc-neon-art" aria-hidden="true"><svg class="rc-neon-mark" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M15 10h30c15 0 19 18 8 27-4 3-8 4-13 4l12 15H35L22 38l-7 18H2l12-30h26c6 0 8-7 2-7H12z"/></svg></span><span class="orbit-directory-count" aria-label="'+pool.length+' total">'+pool.length+'</span></div><div class="orbit-friends-search">'+icon('search')+'<input class="search" type="search" id="friend-search" placeholder="'+(pendingTab?'Search requests':'Search friends')+'" aria-label="Search friends" value="'+esc(filter)+'" autocomplete="off"></div><div id="friend-list">'+(list.length?list.map(row).join(''):query?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):onlineTab?empty('friends','No friends are online','Your online friends will appear here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite))+'</div></section>')+'</div>';
+ c.innerHTML='<div class="friend-page orbit-friends">'+(adding?'<section class="orbit-invite"><span class="orbit-entry-icon">'+icon('invite')+'</span><div><h2>Add a friend</h2><p>Use their exact RestCord username to send a request.</p></div><form id="friendform" class="add-input"><label for="invite-username">RestCord username</label><div class="orbit-invite-fields"><input id="invite-username" name="username" aria-label="Username" placeholder="e.g. yourfriend" required maxlength="24" autocomplete="off" spellcheck="false"><button class="primary">Send Friend Request</button></div><div id="friend-status" role="status"></div></form></section>':'<section class="orbit-directory"><div class="orbit-directory-heading"><div><h2>'+(pendingTab?'Pending requests':onlineTab?'Online friends':'All friends')+'</h2><p>'+(pendingTab?'Manage incoming and outgoing requests.':onlineTab?'Friends currently available on RestCord.':'Message or call the people you’ve added.')+'</p><span class="rc-neon-count">'+pool.length+(onlineTab?' Online':pendingTab?' Pending':' Friends')+'</span></div><span class="rc-neon-art" aria-hidden="true"><svg class="rc-neon-mark" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M15 10h30c15 0 19 18 8 27-4 3-8 4-13 4l12 15H35L22 38l-7 18H2l12-30h26c6 0 8-7 2-7H12z"/></svg></span><span class="orbit-directory-count" aria-label="'+pool.length+' total">'+pool.length+'</span></div><div class="orbit-friends-search">'+icon('search')+'<input class="search" type="search" id="friend-search" placeholder="'+(pendingTab?'Search requests':'Search friends')+'" aria-label="Search friends" value="'+esc(filter)+'" autocomplete="off"></div><div id="friend-list">'+(list.length?list.map(row).join(''):query?empty('search','No matching results','Try a different username.'):pendingTab?empty('mail','You’re all caught up','Incoming and outgoing requests will show up here.'):onlineTab?empty('friends','No friends are online','Your online friends will appear here.'):empty('friends','Find your people','Add a friend to start your first conversation.',invite))+'</div></section>')+'</div>';
  const f=document.getElementById('friendform');
  if(f)f.addEventListener('submit',async e=>{
   e.preventDefault();const btn=f.querySelector('button'),status=f.querySelector('#friend-status');
@@ -2511,7 +2623,7 @@ function renderRight(){
   r.className='rightbar discord-active-now';
   const active=state.friends.filter(f=>f.accepted&&['online','away','dnd'].includes(f.presence));
   const cards=active.map(f=>{const p=f.presence||'online',label=p==='away'?'Idle':p==='dnd'?'Do Not Disturb':'Online';return '<button class="discord-active-person" type="button" data-act="dm" data-id="'+esc(f.id)+'"><span class="discord-friend-avatar">'+av(f.username,'',f.id)+'<i class="discord-presence-dot '+esc(p)+'"></i></span><span class="discord-active-copy"><strong>'+esc(contactName(f))+'</strong><small>'+label+'</small></span></button>'}).join('');
-  r.innerHTML='<section class="discord-active-panel"><h3><svg class="rc-neon-lightning" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 3 14h8l-1 8 11-13h-8l.5-7z"/></svg>Active Now</h3><p>Friends currently available on RestCord.</p>'+(cards||'<div class="discord-active-empty">No one is around right now.</div>')+'</section>';
+  r.innerHTML='<section class="discord-active-panel"><h3><svg class="rc-neon-lightning" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 3 14h8l-1 8 11-13h-8l.5-7z"/></svg>Active Now</h3><p>Available to chat or call.</p>'+(cards||'<div class="discord-active-empty">No one is around right now.</div>')+'</section>';
   return;
  }
  r.className='rightbar';
