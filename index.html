@@ -2172,16 +2172,16 @@ body[data-interface="discord"] #modal.dialog-backdrop:not([hidden])>.dialog{anim
 
 /* RestCord Midnight: communication-first surfaces, restrained blue identity. */
 body[data-interface="discord"]{
- --rc-canvas:#0c121c;--rc-nav:#121b28;--rc-surface:#182230;--rc-raised:#1e2b3d;--rc-border:#2a3749;--rc-accent:#75bbeb;--rc-ink:#e9eff7;--rc-muted:#a3b2c5;
+ --rc-canvas:#0c121c;--rc-nav:#121b28;--rc-surface:#182230;--rc-raised:#1e2b3d;--rc-border:#2a3749;--rc-accent:#75bbeb;--rc-midnight-text:#e9eff7;--rc-muted:#a3b2c5;
 }
 body[data-interface="discord"] .app.orbit-app{
- --workspace-rail:var(--rc-canvas);--workspace-nav:var(--rc-nav);--workspace-main:var(--rc-surface);--workspace-edge:var(--rc-border);--workspace-surface:var(--rc-raised);--workspace-hov:#233246;--workspace-selected:#243951;--workspace-fg:var(--rc-ink);--dc-text:var(--rc-ink);--dc-muted:var(--rc-muted);--dc-subtle:var(--rc-muted);--dc-accent:var(--rc-accent);--text:var(--rc-ink);--muted:var(--rc-muted);--dim:var(--rc-muted);--brand:var(--rc-accent);--rc-blue:var(--rc-accent);--bg:var(--rc-surface);--side:var(--rc-nav);--rail:var(--rc-canvas);--line:var(--rc-border);--input:var(--rc-canvas);
+ --workspace-rail:var(--rc-canvas);--workspace-nav:var(--rc-nav);--workspace-main:var(--rc-surface);--workspace-edge:var(--rc-border);--workspace-surface:var(--rc-raised);--workspace-hov:#233246;--workspace-selected:#243951;--workspace-fg:var(--rc-midnight-text);--dc-text:var(--rc-midnight-text);--dc-muted:var(--rc-muted);--dc-subtle:var(--rc-muted);--dc-accent:var(--rc-accent);--text:var(--rc-midnight-text);--muted:var(--rc-muted);--dim:var(--rc-muted);--brand:var(--rc-accent);--rc-blue:var(--rc-accent);--bg:var(--rc-surface);--side:var(--rc-nav);--rail:var(--rc-canvas);--line:var(--rc-border);--input:var(--rc-canvas);
  background:var(--rc-canvas)!important;font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;
 }
 body[data-interface="discord"] .rc-neon-brand svg{filter:none;color:var(--rc-accent)!important}
 body[data-interface="discord"] .orbit-app .rc-neon-art,body[data-interface="discord"] .orbit-app .rc-neon-count{display:none!important}
 body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading{min-height:0;margin:0 0 16px;padding:0;background:none;align-items:center}
-body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading h2{font-size:22px;line-height:1.25;font-weight:650;color:var(--rc-ink);letter-spacing:-.025em;text-transform:none;margin:0}
+body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading h2{font-size:22px;line-height:1.25;font-weight:650;color:var(--rc-midnight-text);letter-spacing:-.025em;text-transform:none;margin:0}
 body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-heading p{display:none!important}
 body[data-interface="discord"] .orbit-app .orbit-directory .orbit-directory-count{display:grid!important;place-items:center;min-width:28px;height:25px;padding:0 8px;border:1px solid var(--rc-border);background:#202d3e;color:#bdcde0;border-radius:7px;font-size:12px;font-weight:600}
 body[data-interface="discord"] .orbit-app .orbit-directory .orbit-friends-search{height:40px;min-height:40px;margin:0 0 14px;border-radius:8px;border:1px solid var(--rc-border)!important;background:#111925!important}
@@ -2190,7 +2190,7 @@ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend{height:62
 body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend:hover{background:#223044;box-shadow:none;border-bottom-color:var(--rc-border)!important}
 body[data-interface="discord"] .orbit-app .orbit-friend::after,body[data-interface="discord"] .orbit-app .discord-active-person::after{display:none!important}
 body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .avatar{width:39px;height:39px;box-shadow:none}
-body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta strong{font-size:15px;font-weight:650;color:var(--rc-ink)}
+body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta strong{font-size:15px;font-weight:650;color:var(--rc-midnight-text)}
 body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta small{font-size:12px;margin-top:2px;color:var(--rc-muted)}
 body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .meta small .rc-online{color:#81cda9}
 body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools{gap:6px}
@@ -2198,7 +2198,7 @@ body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-fr
 body[data-interface="discord"] .orbit-app .orbit-friends .orbit-friend .orbit-friend-tools .icon-button:hover{background:#2d425c;color:#f1f7ff}
 body[data-interface="discord"] .orbit-app .discord-active-person{min-height:60px;padding:8px 10px;border:1px solid var(--rc-border);border-radius:9px;background:var(--rc-raised);box-shadow:none}
 body[data-interface="discord"] .orbit-app .discord-active-person:hover{background:#293b50;border-color:#40556d}
-body[data-interface="discord"] .orbit-app .discord-active-copy strong{color:var(--rc-ink);font-size:14px;font-weight:650}
+body[data-interface="discord"] .orbit-app .discord-active-copy strong{color:var(--rc-midnight-text);font-size:14px;font-weight:650}
 body[data-interface="discord"] .orbit-app .discord-active-copy small{color:var(--rc-muted)}
 body[data-interface="discord"] .orbit-app .rc-neon-lightning{width:17px;height:17px;filter:none;color:var(--rc-accent)}
 body[data-interface="discord"] .orbit-app .composer-wrap{background:transparent!important}
