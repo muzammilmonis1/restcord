@@ -2130,9 +2130,26 @@ body[data-interface="discord"] .orbit-app .composer .send{background:#237be5!imp
 }
 @media(prefers-reduced-motion:reduce){.rc-neon-art,.orbit-friend::after{animation:none!important}body[data-interface="discord"] .orbit-app :is(.rail-button,.discord-sidebar-nav .row,.tab,.icon-button,.orbit-row,.discord-active-person){transition:none!important}}
 
+
+/* Standalone branded boot screen: deliberately outside the workspace grid. */
+.rc-boot{position:fixed;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 42%,#153969 0%,#0a2042 33%,#061329 75%);color:#eff7ff}
+.rc-boot::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--rc-wave-main) right bottom/min(100%,1050px) auto no-repeat;opacity:.42}
+.rc-boot-inner{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(100%,340px);gap:0}
+.rc-boot-orbit{width:116px;height:116px;position:relative;display:grid;place-items:center;margin-bottom:26px}
+.rc-boot-ring{position:absolute;inset:0;border:1px solid #53c9ff24;border-top:2px solid #55e8ff;border-right:2px solid #2485ff;border-radius:50%;filter:drop-shadow(0 0 7px #21c7ff99);animation:rc-boot-spin 1.55s linear infinite}
+.rc-boot-mark{display:grid;place-items:center;width:80px;height:80px;border-radius:23px;color:#b2efff;background:linear-gradient(145deg,#2464ef,#0b3670 48%,#0b94c6);border:1px solid #57dfff;box-shadow:0 0 28px #14baff55,inset 0 0 14px #29b6ff55}
+.rc-boot-mark svg{width:49px;height:49px;filter:drop-shadow(0 0 5px #52d8ff80)}
+.rc-boot-name{font-size:clamp(30px,5vw,38px);line-height:1.1;letter-spacing:-.045em;font-weight:760;margin:0;color:#f4f9ff}
+.rc-boot-caption{font-size:14px;color:#b7cce7;line-height:1.5;margin:11px 0 23px}
+.rc-boot-track{width:132px;height:3px;background:#8bbcff24;border-radius:9px;overflow:hidden}
+.rc-boot-track::after{content:"";display:block;width:44%;height:100%;border-radius:9px;background:linear-gradient(90deg,#287cff,#60edff);box-shadow:0 0 8px #35dfff;animation:rc-boot-sweep 1.25s ease-in-out infinite}
+@keyframes rc-boot-spin{to{transform:rotate(360deg)}}
+@keyframes rc-boot-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){.rc-boot-ring,.rc-boot-track::after{animation:none}.rc-boot-track::after{transform:translateX(65%)}}
+
 </style>
 </head><body>
-<div id="root"></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
+<div id="root"><main class="rc-boot" role="status" aria-live="polite" aria-label="Loading RestCord"><div class="rc-boot-inner"><div class="rc-boot-orbit" aria-hidden="true"><span class="rc-boot-ring"></span><span class="rc-boot-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/></svg></span></div><h1 class="rc-boot-name">RestCord</h1><p class="rc-boot-caption">Opening your chats...</p><div class="rc-boot-track" aria-hidden="true"></div></div></main></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
 <script>
 'use strict';
 const root=document.getElementById('root'), modal=document.getElementById('modal'), toast=document.getElementById('toast');
@@ -2193,7 +2210,9 @@ root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+i
 document.getElementById('recoveryform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;const f=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');if(reset&&f.get('password')!==f.get('confirm')){showError('Passwords do not match.');return}pending=true;btn.disabled=true;email=String(f.get('email'));try{await api(mode,{email,code:f.get('code'),password:f.get('password')});if(reset){auth('login');notify('Password updated. Sign in with your new password.')}else recovery('reset')}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}});
 }
 const skeletonRows=(n=5)=>Array.from({length:n},(_,i)=>'<div class="sk-row"><div class="sk sk-circle"></div><div class="sk-text"><div class="sk sk-line short"></div><div class="sk sk-line" style="width:'+(55+i%3*15)+'%"></div></div></div>').join('');
-function appSkeleton(){document.body.dataset.interface=interfaceMode();root.innerHTML='<div class="app orbit-app orbit-loading" data-interface="'+interfaceMode()+'" data-theme="night" data-style="compact" aria-busy="true" aria-label="Loading RestCord"><div class="rc-launch"><div class="rc-launch-mark">'+icon('orbit')+'</div><strong>RestCord</strong><small>Opening your chats</small><span></span></div><nav class="rail">'+Array.from({length:5},()=>'<div class="sk sk-rail"></div>').join('')+'</nav><aside class="sidebar"><div class="sidebar-top"><div class="sk sk-title"></div></div>'+skeletonRows(5)+'</aside><main class="main"><header class="topbar"><div class="sk sk-title"></div></header><div class="body"><section class="content"><div class="chat"><div class="messages">'+skeletonRows(7)+'</div><div class="sk sk-composer"></div></div></section><aside class="rightbar">'+skeletonRows(3)+'</aside></div></main></div>'}
+const launchMarkup=root.innerHTML;
+function appSkeleton(){document.body.dataset.interface=interfaceMode();if(!root.querySelector('.rc-boot'))root.innerHTML=launchMarkup}
+
 const selectedServer=()=>state.servers.find(s=>s.id===serverId);
 function orbitRow(item,group=false){
  const name=group?item.name:contactName(item);

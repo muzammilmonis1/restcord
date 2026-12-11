@@ -14,7 +14,7 @@ assert.match(html, /data-act="videoCall"/, 'Direct video calls must be reachable
 assert.match(html, /function enableCallCamera\(c\)/, 'Direct video calls must have camera controls');
 assert.match(html, /id="remote-video"/, 'Direct video calls must render a remote video surface');
 assert.doesNotMatch(html, /whatsapp|interfaceOptions|maybeInterfaceHint|data-style=[\"']bubbles|doodles\\.svg/i, 'No alternate chat interface or bubble theme may remain in the client');
-assert.match(worker, /restcord-shell-v36/, 'Service worker cache must be versioned');
+assert.match(worker, /restcord-shell-v37/, 'Service worker cache must be versioned');
 assert.match(html, /function patchRoot\(markup\)/, 'Navigation must patch the mounted workspace instead of replacing the app');
 assert.match(html, /async function loadInbox\(initial=false\)/, 'Inbox updates must be polled incrementally');
 assert.match(html, /function updateInboxRow\(m,initial=false\)/, 'Incoming messages must update conversation previews');
