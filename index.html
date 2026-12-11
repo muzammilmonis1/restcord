@@ -2147,6 +2147,28 @@ body[data-interface="discord"] .orbit-app .composer .send{background:#237be5!imp
 @keyframes rc-boot-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
 @media(prefers-reduced-motion:reduce){.rc-boot-ring,.rc-boot-track::after{animation:none}.rc-boot-track::after{transform:translateX(65%)}}
 
+
+/* Motion polish: derived interaction patterns, not a change of visual identity. */
+:root{--rc-motion-ease:cubic-bezier(.22,1,.36,1);--rc-motion-fast:180ms;--rc-motion-route:220ms}
+body[data-interface="discord"] .orbit-app :is(.rail-button,.discord-sidebar-nav .row,.tab,.icon-button,.orbit-row,.discord-active-person){transition:background var(--rc-motion-fast) var(--rc-motion-ease),border-color var(--rc-motion-fast) var(--rc-motion-ease),color var(--rc-motion-fast) var(--rc-motion-ease),transform 110ms ease-out}
+body[data-interface="discord"] .orbit-app :is(.rail-button,.tab,.icon-button,.discord-sidebar-nav .row):active:not(:disabled){transform:scale(.97)}
+body[data-interface="discord"] .orbit-app .topbar .tab{position:relative}
+body[data-interface="discord"] .orbit-app .topbar .tab:not(.add)::after{content:"";position:absolute;bottom:3px;left:22%;right:22%;height:2px;border-radius:3px;background:#6feaff;opacity:0;transform:scaleX(.3);transition:transform 200ms var(--rc-motion-ease),opacity 180ms ease;pointer-events:none}
+body[data-interface="discord"] .orbit-app .topbar .tab.active:not(.add)::after{opacity:1;transform:scaleX(1)}
+body[data-interface="discord"] .orbit-app .rc-neon-art{animation:none}
+body[data-interface="discord"] .orbit-app .orbit-friend::after{animation:none;opacity:.65;transition:opacity 180ms ease}
+body[data-interface="discord"] .orbit-app .orbit-friend:is(:hover,:focus-within)::after{opacity:1}
+body[data-interface="discord"] #modal.dialog-backdrop:not([hidden]){animation:rc-modal-reveal 160ms ease-out both}
+body[data-interface="discord"] #modal.dialog-backdrop:not([hidden])>.dialog{animation:rc-dialog-reveal 220ms var(--rc-motion-ease) both}
+@keyframes rc-modal-reveal{from{opacity:0}to{opacity:1}}
+@keyframes rc-dialog-reveal{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:799px){body[data-interface="discord"] .orbit-app.nav-open>.sidebar{animation:rc-nav-reveal 220ms var(--rc-motion-ease) both}}
+@keyframes rc-nav-reveal{from{opacity:.5;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ body[data-interface="discord"] .orbit-app :is(.rail-button,.discord-sidebar-nav .row,.tab,.icon-button,.orbit-row,.discord-active-person,.orbit-friend,.sidebar),body[data-interface="discord"] .orbit-app .topbar .tab::after,body[data-interface="discord"] .orbit-app .orbit-friend::after,body[data-interface="discord"] #modal.dialog-backdrop,body[data-interface="discord"] #modal.dialog-backdrop>.dialog{animation:none!important;transition:none!important}
+ body[data-interface="discord"] .orbit-app :is(.rail-button,.tab,.icon-button,.discord-sidebar-nav .row):active{transform:none}
+}
+
 </style>
 </head><body>
 <div id="root"><main class="rc-boot" role="status" aria-live="polite" aria-label="Loading RestCord"><div class="rc-boot-inner"><div class="rc-boot-orbit" aria-hidden="true"><span class="rc-boot-ring"></span><span class="rc-boot-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/></svg></span></div><h1 class="rc-boot-name">RestCord</h1><p class="rc-boot-caption">Opening your chats...</p><div class="rc-boot-track" aria-hidden="true"></div></div></main></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -2357,9 +2379,12 @@ syncAvatars([user,...state.friends]);
  <button type="button" class="icon-button split-toolbar" data-act="toggleDetails" title="Conversation details" aria-label="Toggle side panel" aria-pressed="${detailExpanded}" ${wa?'':'aria-controls="rightbar" aria-expanded="'+detailExpanded+'"'}>${icon(group?'friends':'profile')}</button>
  ${ib('more',group?'Group details':'Conversation profile',group?'groupInfo':'conversationInfo')}`}
  </header><div class="body"><section class="content" id="content"></section><aside class="rightbar" id="rightbar" aria-label="Conversation details" ${wa?'':'tabindex="-1"'}></aside></div></main></div>`;
+const priorTab=root.querySelector(".topbar .tab.active");
+const priorTabRect=priorTab?.getBoundingClientRect();
+const priorTabId=priorTab?.dataset.tab;
 patchRoot(markup);paintTitleInbox();
 const routeKey=[view.kind,view.id||'',view.name||'',tab,serverId||''].join('|');
-const routeChanged=routeKey!==renderedRouteKey;renderedRouteKey=routeKey;
+const routeChanged=routeKey!==renderedRouteKey,hadRoute=Boolean(renderedRouteKey);renderedRouteKey=routeKey;
 if(wa){
  const field=document.getElementById('wa-chat-search');
  field?.addEventListener('input',()=>{listQuery=field.value;applyWaFilter()});applyWaFilter();
@@ -2367,7 +2392,27 @@ if(wa){
 const content=document.getElementById('content'),active=document.activeElement;
 if(view.kind==='friends'){if(routeChanged||!content?.firstElementChild||!content.contains(active)||!['INPUT','TEXTAREA'].includes(active?.tagName))renderFriends()}
 else if(routeChanged||!document.getElementById('messageform'))renderChat();
+if(routeChanged&&hadRoute)animateRouteChange(content,priorTabRect,priorTabId);
 placeCallPanels();renderRight();refreshGroupCall();if(selfProfile?.id===user.id)updateAccountProfile(selfProfile);else {const id=user.id;getProfile(id).then(p=>{if(user?.id===id){selfProfile=p;updateAccountProfile(p)}}).catch(()=>{})}}
+
+const rcReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const rcRouteAnimations=new Set();
+function stopRouteMotion(){for(const animation of rcRouteAnimations)animation.cancel();rcRouteAnimations.clear()}
+rcReducedMotion.addEventListener?.('change',e=>{if(e.matches)stopRouteMotion()});
+function animateRouteChange(content,previousRect,previousTab){
+ stopRouteMotion();
+ if(rcReducedMotion.matches||!content||typeof content.animate!=='function')return;
+ const play=(el,frames,options)=>{try{const a=el.animate(frames,options);rcRouteAnimations.add(a);const clear=()=>rcRouteAnimations.delete(a);a.onfinish=clear;a.oncancel=clear}catch{}};
+ // Animate only actual route changes, never refreshes, messages or presence polling.
+ const target=content.querySelector('.orbit-directory,.orbit-invite,.messages');
+ if(target)play(target,[{opacity:.75,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+ const active=root.querySelector('.topbar .tab.active');
+ if(previousRect&&active&&active.dataset.tab!==previousTab&&!active.classList.contains('add')){
+  const rect=active.getBoundingClientRect(),delta=Math.max(-18,Math.min(18,previousRect.x-rect.x));
+  play(active,[{transform:'translateX('+delta+'px)',opacity:.82},{transform:'translateX(0)',opacity:1}],{duration:180,easing:'cubic-bezier(.22,1,.36,1)'});
+ }
+}
+
 function renderWaHome(){
  const c=document.getElementById('content');if(!c)return;
  c.innerHTML='<section class="wa-home"><span class="wa-home-mark">'+icon('orbit')+'</span><small>RESTCORD CHATS</small><h1>Pick up a conversation</h1><p>Open a chat from the list, add a friend by username, or make a group for your people.</p><div><button type="button" class="primary" data-act="addTab">'+icon('invite')+' Add a friend</button><button type="button" class="secondary" data-act="groupDialog">'+icon('plus')+' New group</button></div></section>';
