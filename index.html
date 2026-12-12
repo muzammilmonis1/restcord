@@ -2422,11 +2422,11 @@ body[data-interface=discord] .orbit-app:is([data-theme=dusk],[data-theme=mint]) 
  #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:focus-visible{outline:2px solid #87caff;outline-offset:2px}
  #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button .icon{width:20px;height:20px;flex:none}
  #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is([aria-pressed=true],[aria-expanded=true]){background:#e6edf6!important;color:#121b25!important}
- #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#hang-call,[data-gv=leave],[data-gv=end],.pulse-leave:not(#accept-call,.rejoin)){
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#hang-call,#pause-call[aria-label="Leave"],[data-gv=leave],[data-gv=end],.pulse-leave:not(#accept-call,.rejoin)){
   order:10;min-width:60px;margin-left:4px;background:#d83144!important;border-color:#e44a59!important;color:white!important
  }
- #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#accept-call,.rejoin){background:#20784e!important;border-color:#349b6e!important}
- #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#hang-call,#camera-call) span{display:none}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#accept-call,#pause-call.rejoin){background:#20784e!important;border-color:#349b6e!important}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#hang-call,#camera-call,#pause-call[aria-label="Leave"]) span{display:none}
  #voice-stage :is(#call-panel,#group-voice-panel) .rc-call-controls{order:6!important;display:contents}
  #voice-stage :is(#call-panel,#group-voice-panel) .rc-call-tools{display:contents}
  #voice-stage :is(#call-panel,#group-voice-panel) .rc-call-clock:not([hidden]){position:absolute;right:58px;top:10px;background:transparent;border:0;color:#acbbcd;font:13px/32px monospace}
@@ -2451,6 +2451,35 @@ body[data-interface=discord] .call-panel .call-actions button[hidden]{display:no
 body[data-interface=discord] .call-panel .call-actions .rc-deafen[aria-pressed=true]{color:#f9989f}
 body[data-interface=discord] .call-panel .rc-audio-form[hidden]{display:none!important}
 body[data-interface=discord] .call-panel .call-actions .rc-audio-settings .icon{width:19px;height:19px}
+/* Mute and leave must not displace the participant tiles. */
+@media(min-width:800px){
+ #voice-stage #call-panel:not([data-incoming]) #call-mic-status[hidden],
+ #voice-stage #group-voice-panel [data-gv=mic-status][hidden]{
+  display:block!important;visibility:hidden;order:4!important;height:16px;min-height:16px;margin:0;padding:0
+ }
+ #voice-stage #call-panel .call-actions #pause-call[aria-label="Leave"]{
+  order:20;margin-left:6px;background:#ce3045!important;border-color:#e95061!important;color:white!important
+ }
+ #voice-stage #call-panel .call-actions #pause-call[aria-label="Leave"] .icon{display:block}
+ #voice-stage #call-panel .call-actions #pause-call[aria-label="Leave"] span{display:none}
+}
+body[data-interface=discord]>.call-panel #pause-call[aria-label="Leave"]{background:#ce3045!important;color:#fff!important}
+body[data-interface=discord]>.call-panel :is(.call-tile,.call-head) :is(h3,span){max-width:100%;overflow-wrap:anywhere}
+body[data-interface=discord]>.call-panel .call-actions button:not([hidden]){min-width:38px;border-radius:10px}
+body[data-interface=discord]>.call-panel .rc-audio-form{max-width:100%;flex-wrap:wrap}
+body[data-interface=discord]>.call-panel .rc-audio-form :is(label,select){min-width:0;max-width:100%}
+@media(max-width:799px){
+ body[data-interface=discord]>.call-panel:not([data-minimized]){
+  position:fixed!important;inset:calc(60px + env(safe-area-inset-top)) 8px auto auto!important;
+  width:min(410px,calc(100vw - 16px))!important;max-height:calc(100dvh - 156px - env(safe-area-inset-bottom))!important;
+  transform:none!important;overflow:auto;overscroll-behavior:contain;background:#0c121c!important
+ }
+ body[data-interface=discord]>.call-panel .call-tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+ body[data-interface=discord]>.call-panel .call-tile{min-width:0;max-width:44%;background:transparent;box-shadow:none}
+ body[data-interface=discord]>.call-panel .call-tile .avatar.big{width:54px;height:54px;border-radius:50%}
+ body[data-interface=discord]>.call-panel .call-tile[data-speaking] .avatar.big{outline:3px solid #55d596;outline-offset:2px}
+ body[data-interface=discord]>.call-panel .call-minimize{display:grid!important;place-items:center}
+}
 </style>
 </head><body>
 <div id="root"><main class="rc-boot" role="status" aria-live="polite" aria-label="Loading RestCord"><div class="rc-boot-inner"><div class="rc-boot-orbit" aria-hidden="true"><span class="rc-boot-ring"></span><span class="rc-boot-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/></svg></span></div><h1 class="rc-boot-name">RestCord</h1><p class="rc-boot-caption">Opening your chats...</p><div class="rc-boot-track" aria-hidden="true"></div></div></main></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -3046,7 +3075,7 @@ function renderChat(){
  record.onclick=()=>recordVoice(record,addFile).catch(e=>notify(e.message));
  wireEmoji(f,composer,key);composer.value=drafts.get(key)||'';composer.addEventListener('input',()=>saveDraft(key,composer.value));
  f.addEventListener('submit',async e=>{
-  e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key);if(recording){notify('Stop recording before sending.');return}if(!body&&!file)return;
+  e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key);if(recording){notify('Stop recording before sending.');return}if(!body&&!file){composer.focus();return}
   if(outbox.size>=30){notify('Some messages are still pending. Wait or restore an unsent message first.');return}
   if(file){pendingFiles.delete(key);if(f.isConnected)syncFile()}
   composer.value='';saveDraft(key,'');
@@ -3305,7 +3334,7 @@ function wireVoiceNotes(root){
  for(const card of root.querySelectorAll('.voice-note:not([data-wired])')){
   card.dataset.wired='yes';
   const a=card.querySelector('audio'),play=card.querySelector('.voice-play'),seek=card.querySelector('.voice-seek'),clock=card.querySelector('.voice-time'),speed=card.querySelector('.voice-speed');
-  const update=()=>{const d=a.duration,finite=Number.isFinite(d)&&d>0;seek.disabled=!finite;const fraction=finite?a.currentTime/d:0;seek.value=Math.round(fraction*1000);seek.style.setProperty('--played',Math.round(fraction*100)+'%');clock.textContent=(a.currentTime>0?time(a.currentTime):finite?time(d):'0:00');play.innerHTML='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="'+(a.paused?'M4 2.5 13 8l-9 5.5z':'M3 3h4v10H3zm6 0h4v10H9z')+'"/></svg>';play.setAttribute('aria-label',a.paused?'Play voice message':'Pause voice message')};
+  const update=()=>{const d=a.duration,finite=Number.isFinite(d)&&d>0;seek.disabled=!finite;const fraction=finite?a.currentTime/d:0;seek.value=Math.round(fraction*1000);seek.style.setProperty('--played',Math.round(fraction*100)+'%');clock.textContent=(a.currentTime>0?time(a.currentTime):finite?time(d):'–:––');play.innerHTML='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="'+(a.paused?'M4 2.5 13 8l-9 5.5z':'M3 3h4v10H3zm6 0h4v10H9z')+'"/></svg>';play.setAttribute('aria-label',a.paused?'Play voice message':'Pause voice message')};
   play.onclick=async()=>{if(!a.paused){a.pause();return}for(const other of root.querySelectorAll('.voice-note audio'))if(other!==a)other.pause();try{await a.play()}catch{notify('This voice note could not be played.')}};
   speed.onclick=()=>{a.playbackRate=a.playbackRate===1?1.5:a.playbackRate===1.5?2:1;speed.textContent=a.playbackRate+'×'};
   seek.oninput=()=>{if(Number.isFinite(a.duration))a.currentTime=Number(seek.value)*a.duration/1000};
@@ -3983,7 +4012,13 @@ async function leaveGroupCall(op='leave',tell=true){
  if(tell&&c.call)await gv(c,op).catch(e=>notify(e.message));refreshGroupCall();
 }
 
-function openNotificationTarget(){const p=new URLSearchParams(location.search),dm=p.get('dm'),channel=p.get('channel');if(dm){const f=state.friends.find(x=>x.id===dm&&x.accepted);if(f){view={kind:'dm',id:f.id,name:f.username};serverId=null;render()}}else if(channel){const s=state.servers.find(x=>x.channels.some(y=>y.id===channel));if(s){const c=s.channels.find(x=>x.id===channel);serverId=s.id;view={kind:'channel',id:c.id,name:s.name};render()}}if(dm||channel)history.replaceState(null,'','/')}
+function openNotificationTarget(){
+ const p=new URLSearchParams(location.search),saved=history.state?.rcUpdate;
+ if(saved){
+  history.replaceState(null,'',location.href);
+  if(saved.owner===user?.id&&['dm','channel'].includes(saved.kind)&&!p.has('dm')&&!p.has('channel'))p.set(saved.kind,saved.id);
+ }
+ const dm=p.get('dm'),channel=p.get('channel');if(dm){const f=state.friends.find(x=>x.id===dm&&x.accepted);if(f){view={kind:'dm',id:f.id,name:f.username};serverId=null;render()}}else if(channel){const s=state.servers.find(x=>x.channels.some(y=>y.id===channel));if(s){const c=s.channels.find(x=>x.id===channel);serverId=s.id;view={kind:'channel',id:c.id,name:s.name};render()}}if(dm||channel)history.replaceState(null,'','/')}
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='open'){const url=new URL(e.data.url,location.origin);if(url.origin===location.origin){history.replaceState(null,'',url.pathname+url.search);if(user)openNotificationTarget()}}});
 function base64bytes(s){const str=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(str,x=>x.charCodeAt(0))}
 async function removePush(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return;const r=await navigator.serviceWorker.getRegistration();const s=await r?.pushManager.getSubscription();if(s){await api('pushUnsubscribe',{endpoint:s.endpoint});await s.unsubscribe()}}
@@ -4003,7 +4038,7 @@ function callPanel(c){
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
  const close=p.querySelector('#close-call');if(close)close.onclick=()=>endCall('leave',false);const camera=p.querySelector('#camera-call');if(camera)camera.onclick=()=>toggleCallCamera(c);updateCallCameraUI(c);
  if(hang){hang.title=c.incoming?'Decline':'End call';hang.setAttribute('aria-label',hang.title)}
- if(pause){pause.title=c.paused?(c.host?'Resume':'Rejoin'):(c.host?'Pause':'Leave');pause.setAttribute('aria-label',pause.title);pause.classList.toggle('rejoin',c.paused)}
+ if(pause){pause.title=c.paused?(c.host?'Resume':'Rejoin'):(c.host?'Pause':'Leave');pause.setAttribute('aria-label',pause.title);pause.classList.toggle('rejoin',!!c.paused)}
  if(hang)hang.onclick=()=>endCall(c.incoming?'decline':'end');
  if(accept)accept.onclick=()=>{accept.disabled=true;accept.querySelector('span').textContent='Joining…';acceptCall(c).finally(()=>{if(accept.isConnected){accept.disabled=false;accept.querySelector('span').textContent='Join'}})};
  if(pause)pause.onclick=()=>pauseCall(c,!c.paused).catch(e=>notify(e.message));
@@ -4212,7 +4247,7 @@ function watchDirectConnection(c){
  if(call!==c||c.failed||c.pc?.connectionState==='connected')return;
  c.timeout=setTimeout(()=>{if(call===c&&!c.failed&&c.pc?.connectionState!=='connected')retryCallNetwork(c)},18000);
 }
-function newCall(peer,name,id,incoming,video=false){return {peer,name,id,incoming,video:!!video,host:!incoming,pc:null,stream:null,cameraStream:null,videoSender:null,remote:null,remoteVideo:null,muted:true,cameraBusy:false,cameraMissing:false,inIce:[],outIce:[],sentDescription:false}}
+function newCall(peer,name,id,incoming,video=false){return {peer,name,id,incoming,video:!!video,host:!incoming,paused:false,pc:null,stream:null,cameraStream:null,videoSender:null,remote:null,remoteVideo:null,muted:true,cameraBusy:false,cameraMissing:false,inIce:[],outIce:[],sentDescription:false}}
 async function startCall(peer,name,video=false){
  if(call||groupCall||openingGroupCall)throw Error('Leave your current call first.');if(recording)throw Error('Finish the voice note before calling.');
  const c=newCall(peer,knownName(peer,name),crypto.randomUUID(),false,video);call=c;callPanel(c);
@@ -4331,6 +4366,10 @@ function maybeApplyAppUpdate(){
  if(!pendingAppUpdate||hasActiveVoiceSession()||hasUnsavedWork())return;
  if(!user||document.getElementById('invite-username')?.value||document.querySelector('.chat-search,.emoji-menu')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
  pendingAppUpdate=false;
+ // Restore only an authorized conversation, and only across this update.
+ if(view.kind==='dm'||view.kind==='channel'){
+  history.replaceState({rcUpdate:{owner:user.id,kind:view.kind,id:view.id}},'',location.href);
+ }
  location.reload();
 }
 if('serviceWorker' in navigator){
