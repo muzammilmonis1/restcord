@@ -65,3 +65,17 @@ test('numeric and string IDs deduplicate; empty pages preserve cursor',async()=>
  ctx.api=async()=>({messages:[],signals:[]});await load();
  assert.equal(ctx.messageSyncCursor.get(key),'3');
 });
+
+test('recent previews survive navigation without replacing full history',()=>{
+ const ctx=createContext({conversationCache:new Map()});
+ const start=html.indexOf('const inboxLatest=new Map()');
+ runInContext(html.slice(start,html.indexOf('function orbitRow(',start)),ctx);
+ runInContext("inboxLatest.set('dmB',{id:'9007199254740993',body:'latest'})",ctx);
+ ctx.conversationCache.set('dmA',[message('9007199254740992')]);
+ assert.equal(ctx.recentFirst([{id:'A'},{id:'B'}])[0].id,'B');
+ assert.equal(ctx.conversationCache.has('dmB'),false);
+ ctx.conversationCache.set('dmB',[message('2')]);
+ assert.equal(ctx.recentMessage('dmB').body,'latest');
+ ctx.conversationCache.set('dmB',[message('9007199254740994')]);
+ assert.equal(ctx.recentMessage('dmB').id,'9007199254740994');
+});
