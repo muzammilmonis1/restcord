@@ -2363,6 +2363,94 @@ body[data-interface=discord] .orbit-app[data-theme=dusk]{--rc-canvas:#191622;--r
 body[data-interface=discord] .orbit-app[data-theme=mint]{--rc-canvas:#0d1b1b;--rc-nav:#122625;--rc-surface:#1a3330;--rc-accent:#89dbc5;--rc-border:#34514d;--dc-text:#ecfff9;--dc-muted:#aacdc5}
 body[data-interface=discord] .orbit-app:is([data-theme=dusk],[data-theme=mint]) :is(.messages,.content,.chat,.friend-page.orbit-friends,.rightbar){background:var(--rc-surface)!important;color:var(--dc-text)}
 body[data-interface=discord] .orbit-app:is([data-theme=dusk],[data-theme=mint]) .message-data p{color:var(--dc-text)!important}
+/* In-conversation stage. Floating calls keep their own compact geometry. */
+@media(min-width:800px){
+ body[data-interface=discord] .orbit-app[data-interface=discord] #voice-stage:not(:empty){
+  max-height:min(60dvh,620px)!important;background:#080c12;border-bottom:1px solid var(--rc-border);overflow:auto
+ }
+ body[data-interface=discord] .orbit-app[data-interface=discord] #voice-stage:has(>.call-panel[data-minimized]){display:none!important}
+ #voice-stage > .call-panel:is(#call-panel,#group-voice-panel):not([data-minimized]){
+  display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  height:clamp(246px,46dvh,510px)!important;max-height:none!important;min-height:0!important;
+  padding:14px 18px!important;gap:10px;background:#080c12!important;color:#f3f6fa;overflow:auto;
+  --face:clamp(66px,9dvh,100px)
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-minimize{
+  display:grid!important;place-items:center;position:absolute!important;top:10px;right:12px;width:34px;height:34px;
+  border-radius:9px;background:#181f29;color:#d6dfeb;z-index:2
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-minimize svg{transform:rotate(-90deg)}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-head{order:0!important;flex:none;width:calc(100% - 40px);min-height:30px;margin:0!important}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-head>div{min-width:0;display:flex;align-items:baseline;gap:10px}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-head :is(h3,p){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:13px;line-height:1.5}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-head p{color:#a6b6ca;font-weight:450}
+ #voice-stage :is(#call-panel,#group-voice-panel):not([data-connecting]) .call-head p{color:#85d5ad}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-tiles{
+  order:1!important;flex:1 0 auto;display:flex!important;align-items:center;justify-content:center;
+  gap:20px;flex-wrap:wrap;width:100%;padding-block:10px
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-tiles .call-tile{
+  flex:none;display:flex!important;flex-direction:column;justify-content:center;align-items:center;
+  width:var(--face);min-width:0;max-width:none;height:auto;padding:0;gap:9px;overflow:visible;
+  border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-tile .avatar.big{
+  width:var(--face);height:var(--face);min-width:var(--face);border-radius:50%;
+  font-size:calc(var(--face)*.38);box-shadow:0 0 0 3px #080c12,0 0 0 5px #303b4a;
+  overflow:hidden;border:0;transition:box-shadow .14s
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-tile[data-speaking] .avatar.big{
+  box-shadow:0 0 0 3px #080c12,0 0 0 6px #55d596!important
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-tile>span{display:block;color:#c6d1df;font-size:12px;line-height:18px;text-align:center;width:100%}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-tile i:not(:empty){
+  display:grid;place-items:center;position:absolute;top:calc(var(--face) - 22px);right:0;width:25px;height:25px;
+  background:#b42b40;color:white;border:2px solid #080c12;border-radius:50%
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-tile i svg{width:14px;height:14px}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions{
+  order:5!important;display:flex!important;flex:none;flex-wrap:wrap;align-items:center;justify-content:center;
+  width:100%;gap:7px;margin:0!important;padding:0
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:not([hidden]){
+  display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+  border-radius:12px!important;border:1px solid #313945!important;
+  min-width:44px;height:44px!important;min-height:44px;padding:0 12px;font-size:12px;font-weight:600;
+  background:#181f29!important;color:#f7f9fc!important;box-shadow:none
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:hover{filter:brightness(1.4)}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:focus-visible{outline:2px solid #87caff;outline-offset:2px}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button .icon{width:20px;height:20px;flex:none}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is([aria-pressed=true],[aria-expanded=true]){background:#e6edf6!important;color:#121b25!important}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#hang-call,[data-gv=leave],[data-gv=end],.pulse-leave:not(#accept-call,.rejoin)){
+  order:10;min-width:60px;margin-left:4px;background:#d83144!important;border-color:#e44a59!important;color:white!important
+ }
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#accept-call,.rejoin){background:#20784e!important;border-color:#349b6e!important}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-actions button:is(#hang-call,#camera-call) span{display:none}
+ #voice-stage :is(#call-panel,#group-voice-panel) .rc-call-controls{order:6!important;display:contents}
+ #voice-stage :is(#call-panel,#group-voice-panel) .rc-call-tools{display:contents}
+ #voice-stage :is(#call-panel,#group-voice-panel) .rc-call-clock:not([hidden]){position:absolute;right:58px;top:10px;background:transparent;border:0;color:#acbbcd;font:13px/32px monospace}
+ #voice-stage :is(#call-panel,#group-voice-panel) .call-head{padding-right:80px}
+ #voice-stage :is(#call-panel,#group-voice-panel) .rc-audio-form:not([hidden]){order:6!important;flex:none;display:flex;justify-content:center;gap:12px;padding:12px;background:#141d28;border-radius:10px}
+ #voice-stage :is(#call-panel,#group-voice-panel) .rc-audio-form :is(label,select){font-size:12px;color:#e4ebf3}
+ #voice-stage :is(#call-panel,#group-voice-panel) .mic-state:not([hidden]){order:4!important;font-size:12px;line-height:16px;color:#cfdaea;margin:0}
+ #voice-stage #call-panel .direct-video-stage{flex:1 0 120px;order:1!important;width:100%!important;max-height:none!important;min-height:120px!important;position:relative}
+ #voice-stage #call-panel .direct-video-stage #remote-video{position:absolute;inset:0;height:100%!important;max-height:none!important;width:100%;object-fit:contain}
+ #voice-stage :is(#call-panel,#group-voice-panel) .screen-share-stage:not([hidden]){order:2!important;flex:none}
+ #voice-stage :is(#call-panel,#group-voice-panel):has(.screen-share-card) .call-tiles{display:none!important}
+ #voice-stage :is(#call-panel,#group-voice-panel) .screen-share-card video{max-height:24dvh}
+ #voice-stage :is(#call-panel,#group-voice-panel) .group-audio:empty{display:none}
+}
+@media(min-width:800px) and (max-height:610px){
+ #voice-stage > .call-panel:is(#call-panel,#group-voice-panel):not([data-minimized]){height:auto!important;--face:48px;gap:5px;padding:6px!important}
+}
+body[data-interface=discord]>.call-panel .call-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+body[data-interface=discord]>.call-panel .call-actions button{min-height:36px}
+body[data-interface=discord]>.call-panel .call-actions button:is(.rc-deafen,.rc-audio-settings){min-width:36px;display:inline-flex;align-items:center;justify-content:center}
+body[data-interface=discord] .call-panel .call-actions button[hidden]{display:none!important}
+body[data-interface=discord] .call-panel .call-actions .rc-deafen[aria-pressed=true]{color:#f9989f}
+body[data-interface=discord] .call-panel .rc-audio-form[hidden]{display:none!important}
+body[data-interface=discord] .call-panel .call-actions .rc-audio-settings .icon{width:19px;height:19px}
 </style>
 </head><body>
 <div id="root"><main class="rc-boot" role="status" aria-live="polite" aria-label="Loading RestCord"><div class="rc-boot-inner"><div class="rc-boot-orbit" aria-hidden="true"><span class="rc-boot-ring"></span><span class="rc-boot-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/></svg></span></div><h1 class="rc-boot-name">RestCord</h1><p class="rc-boot-caption">Opening your chats...</p><div class="rc-boot-track" aria-hidden="true"></div></div></main></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -3252,7 +3340,10 @@ function paintMessages(messages,force=false){
  search?.dispatchEvent(new Event('restcord:messages-painted'));
 }
 async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null;tab='online'}render()}}
-async function enter(initial=null){clearInterval(interval);routeTrail.length=0;routeTrailIndex=-1;renderedRouteKey='';inboxCursor='0';unreadByChat.clear();const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();inboxLatest.clear();olderByChat.clear();messageSyncCursor.clear();messageSyncPending.clear();drafts.clear();pendingFiles.clear();outbox.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='online';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);await api('heartbeat').catch(()=>{});lastHeartbeat=Date.now();await loadInbox(true).catch(()=>{});refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0,lastInboxPoll=Date.now();interval=setInterval(async()=>{if(!user||polling||(document.hidden&&!call&&!groupCall))return;const now=Date.now();if(now-lastPoll<(call?650:view.kind==='friends'?1200:850))return;lastPoll=now;polling=true;try{const tasks=[loadMessages()];if(now-lastInboxPoll>=1500){lastInboxPoll=now;tasks.push(loadInbox())}await Promise.all(tasks);rememberVoice();if(now-lastHeartbeat>=15000){lastHeartbeat=now;api('heartbeat').catch(()=>{})}if(Date.now()-lastRefresh>=10000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();inboxLatest.clear();olderByChat.clear();messageSyncCursor.clear();messageSyncPending.clear();drafts.clear();pendingFiles.clear();outbox.clear();unreadByChat.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
+async function enter(initial=null){clearInterval(interval);routeTrail.length=0;routeTrailIndex=-1;renderedRouteKey='';inboxCursor='0';unreadByChat.clear();const savedVoice=readVoice();signalCursor=savedVoice?.cursor||'0';chatCache=[];chatCacheKey='';conversationCache.clear();inboxLatest.clear();olderByChat.clear();messageSyncCursor.clear();messageSyncPending.clear();drafts.clear();pendingFiles.clear();outbox.clear();stopVoice(true);view={kind:'friends',name:'Friends'};serverId=null;tab='online';waScreen='list';listFilter='all';listQuery='';filter='';state={friends:[],servers:[]};if(initial){state={friends:initial.friends,servers:initial.servers};render()}else{appSkeleton();try{state=await api('state')}catch(e){notify(e.message)}render()}openNotificationTarget();if(savedVoice)signalQueue=restoreVoice(savedVoice);await api('heartbeat').catch(()=>{});lastHeartbeat=Date.now();await loadInbox(true).catch(()=>{});refreshCallHistoryCount();let polling=false,lastRefresh=Date.now(),lastPoll=0,lastInboxPoll=Date.now();interval=setInterval(async()=>{if(!user||polling)return;
+ // Hidden receivers still need incoming offers. Do not report them as active.
+ const background=document.hidden&&!call&&!groupCall,now=Date.now();
+ if(now-lastPoll<(background?3500:call?650:view.kind==='friends'?1200:850))return;lastPoll=now;polling=true;try{const tasks=[loadMessages()];if(now-lastInboxPoll>=1500){lastInboxPoll=now;tasks.push(loadInbox())}await Promise.all(tasks);rememberVoice();if(!document.hidden&&now-lastHeartbeat>=15000){lastHeartbeat=now;api('heartbeat').catch(()=>{})}if(Date.now()-lastRefresh>=10000){lastRefresh=Date.now();await refresh()}}catch(e){if(e.status===401){leaveGroupCall('leave',false);endCall('end',false);clearVoice();profileCache.clear();selfProfile=null;user=null;conversationCache.clear();inboxLatest.clear();olderByChat.clear();messageSyncCursor.clear();messageSyncPending.clear();drafts.clear();pendingFiles.clear();outbox.clear();unreadByChat.clear();stopVoice(true);clearInterval(interval);auth('login')}}finally{polling=false}},250)}
 function goHome(t='online'){waScreen='friends';serverId=null;view={kind:'friends',name:'Friends'};tab=t;filter='';navOpen=false;render()}
 function goChats(){waScreen='list';serverId=null;view={kind:'friends',name:'Chats'};tab='all';filter='';navOpen=false;render()}
 function chooseServer(id){const s=state.servers.find(x=>x.id===id);if(!s)return;serverId=id;navOpen=false;const c=s.channels[0];if(c){unreadByChat.delete('channel'+c.id);view={kind:'channel',id:c.id,name:s.name}}else view={kind:'friends',name:'Friends'};render()}
@@ -3273,7 +3364,7 @@ if(a==='waGroups'){listFilter='group';goChats();return}
 if(a==='waFilter'){listFilter=id;applyWaFilter();return}
 if(a==='nickname'){editNickname(id);return}
 if(a==='removeProfileMedia'){await removeProfileMedia(id);return}
-if(a==='voiceMinimize'||a==='voiceExpand'){const c=groupCall||call;if(c){c.minimized=a==='voiceMinimize';placeCallPanels();if(c.minimized)document.querySelector('.discord-call-restore')?.focus({preventScroll:true});else document.querySelector('.call-panel:not([data-minimized]) .call-minimize')?.focus({preventScroll:true})}return}
+if(a==='voiceMinimize'||a==='voiceExpand'){const c=groupCall||call;if(c){c.minimized=a==='voiceMinimize';placeCallPanels();if(c.minimized)document.querySelector('.discord-call-restore,[data-act=voiceJump]')?.focus({preventScroll:true});else document.querySelector('.call-panel:not([data-minimized]) .call-minimize')?.focus({preventScroll:true})}return}
 if(a==='focusComposer'){document.querySelector('#messageform input[name=body]')?.focus();return}
 if(a==='voiceMic'){const c=groupCall||call;if(c)toggleCallMic(c);return}
 if(a==='voiceExit'){if(groupCall)await leaveGroupCall();else if(call?.host)await endCall();else if(call?.paused||call?.failed)await endCall('leave',false);else if(call)await pauseCall(call,true);return}
@@ -3411,8 +3502,15 @@ function mountVoiceControls(panel,c){
   panel.querySelector('.call-actions')?.after(controls);
   const deafen=controls.querySelector('.rc-deafen'),settings=controls.querySelector('.rc-audio-settings'),form=controls.querySelector('.rc-audio-form');
   const input=controls.querySelector('[data-audio-input]'),output=controls.querySelector('[data-audio-output]'),pick=controls.querySelector('[data-audio-pick]'),info=controls.querySelector('.rc-audio-note');
+  const actions=panel.querySelector('.call-actions');
+  const noise=actions.querySelector('label:has(#call-noise)');
+  if(noise)form.prepend(noise);
+  settings.setAttribute('aria-label','Audio settings');settings.title='Audio settings';settings.innerHTML=icon('settings');
+  deafen.innerHTML=icon('headset');
+  actions.append(deafen,settings);
+  form.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();settings.click();settings.focus()}};
   deafen.onclick=()=>{c.deafened=!c.deafened;for(const [id,,el] of rcPlaybackPeers(c))void applyVoicePlayback(c,el,id);paintVoiceControls(panel,c);rememberVoice()};
-  settings.onclick=()=>{c.audioSettingsOpen=form.hidden;form.hidden=!c.audioSettingsOpen;settings.setAttribute('aria-expanded',String(c.audioSettingsOpen));if(!form.hidden)void fillVoiceDevices(panel,c)};
+  settings.onclick=()=>{c.audioSettingsOpen=form.hidden;form.hidden=!c.audioSettingsOpen;settings.setAttribute('aria-expanded',String(c.audioSettingsOpen));if(!form.hidden){void fillVoiceDevices(panel,c);form.scrollIntoView({block:'nearest'})}};
   input.onchange=async()=>{input.disabled=true;try{await changeVoiceInput(c,input.value);info.textContent=c.stream?'Microphone updated.':'Microphone saved for when you unmute.'}catch{input.value=rcVoiceSettings.input;info.textContent='Could not switch microphone; the previous input was kept.'}finally{input.disabled=false}};
   const selectOutput=async id=>{
    const previous=rcVoiceSettings.output;rcVoiceSettings.output=id;
@@ -3442,7 +3540,7 @@ function mountVoiceControls(panel,c){
 }
 function paintVoiceControls(panel,c){
  const b=panel?.querySelector('.rc-deafen'),timer=panel?.querySelector('.rc-call-clock');
- if(b){b.setAttribute('aria-pressed',String(!!c.deafened));b.textContent=c.deafened?'Undeafen':'Deafen';b.disabled=!!c.paused}
+ if(b){b.setAttribute('aria-pressed',String(!!c.deafened));b.title=c.deafened?'Undeafen':'Deafen';b.setAttribute('aria-label',b.title);b.disabled=!!c.paused}
  if(timer){timer.textContent=voiceElapsed(c.startedAt);timer.hidden=!timer.textContent}
 }
 function meterKey(pc,kind,width){
@@ -3465,6 +3563,8 @@ setInterval(async()=>{
 },650);
 
 paths.back='<path d="m14 6-6 6 6 6"/>';
+paths.headset='<path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/>';
+paths.present='<rect x="2" y="3" width="20" height="15" rx="3"/><path d="M8 21h8M12 18v3m0-7V7m-3 3 3-3 3 3"/>';
 paths.mic='<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>';
 paths.micOff='<path d="M3 3l18 18M9 9v3a3 3 0 0 0 5 2M9 6.7V6a3 3 0 0 1 6 0v5m4 0v1a7 7 0 0 1-.8 3.3M5 11v1a7 7 0 0 0 10.3 6.2M12 19v3m-3 0h6"/>';
 paths.hang='<path d="M4 16a2 2 0 0 1-2-2v-2.1a2 2 0 0 1 .8-1.6 16.5 16.5 0 0 1 18.4 0 2 2 0 0 1 .8 1.6V14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-1.2a10.5 10.5 0 0 0-8 0V14a2 2 0 0 1-2 2Z"/>';
@@ -3502,7 +3602,7 @@ function placeCallPanels(){
  const stage=document.getElementById('voice-stage');
  const c=groupCall||call;
  let restore=document.querySelector('.discord-call-restore');
- if(c?.minimized&&(!desktopChat.matches||c.incoming)){
+ if(c?.minimized&&(!desktopChat.matches||c.incoming||!document.querySelector('[data-act=voiceJump]'))){
   if(!restore){restore=document.createElement('button');restore.type='button';restore.className='discord-call-restore';restore.dataset.act='voiceExpand';document.body.append(restore)}
   restore.innerHTML=icon('phone')+'<span>Back to call · '+esc(c.name)+'</span>';
  }else restore?.remove();
@@ -3538,7 +3638,7 @@ function renderScreenShare(c){
  let btn=actions.querySelector('.screen-share-toggle');
  if(!btn){btn=document.createElement('button');btn.className='pulse-secondary screen-share-toggle';btn.type='button';btn.onclick=()=>s.local?stopScreenShare(c,true):startScreenShare(c);actions.append(btn)}
  const supported=typeof navigator.mediaDevices?.getDisplayMedia==='function';
- btn.hidden=!supported;btn.disabled=s.opening||(c===call&&Boolean(c.peerPaused)&&!s.local);btn.textContent=s.local?'Stop sharing':s.opening?'Choose a screen…':'Share screen';btn.setAttribute('aria-pressed',String(!!s.local));
+ btn.hidden=!supported;btn.disabled=s.opening||(c===call&&Boolean(c.peerPaused)&&!s.local);btn.title=s.local?'Stop sharing':s.opening?'Choose a screen…':'Share screen';btn.setAttribute('aria-label',btn.title);btn.innerHTML=icon('present');btn.setAttribute('aria-pressed',String(!!s.local));
  if(!s.view){s.view=document.createElement('div');s.view.className='screen-share-stage'}
  if(s.view.parentNode!==panel)panel.insertBefore(s.view,actions);
  let status=s.view.querySelector('.screen-share-status');
@@ -3902,8 +4002,10 @@ function callPanel(c){
  const el=p.querySelector('#remote-audio');void applyVoicePlayback(c,el,c.peer);if(c.remote){el.srcObject=c.remote;if(!c.paused)el.play().catch(()=>{el.hidden=false;})}mountVoiceControls(p,c);
  const accept=p.querySelector('#accept-call'),hang=p.querySelector('#hang-call'),pause=p.querySelector('#pause-call'),mute=p.querySelector('#mute-call'),noise=p.querySelector('#call-noise');
  const close=p.querySelector('#close-call');if(close)close.onclick=()=>endCall('leave',false);const camera=p.querySelector('#camera-call');if(camera)camera.onclick=()=>toggleCallCamera(c);updateCallCameraUI(c);
+ if(hang){hang.title=c.incoming?'Decline':'End call';hang.setAttribute('aria-label',hang.title)}
+ if(pause){pause.title=c.paused?(c.host?'Resume':'Rejoin'):(c.host?'Pause':'Leave');pause.setAttribute('aria-label',pause.title);pause.classList.toggle('rejoin',c.paused)}
  if(hang)hang.onclick=()=>endCall(c.incoming?'decline':'end');
- if(accept)accept.onclick=()=>acceptCall(c);
+ if(accept)accept.onclick=()=>{accept.disabled=true;accept.querySelector('span').textContent='Joining…';acceptCall(c).finally(()=>{if(accept.isConnected){accept.disabled=false;accept.querySelector('span').textContent='Join'}})};
  if(pause)pause.onclick=()=>pauseCall(c,!c.paused).catch(e=>notify(e.message));
  if(mute){pulseMic(mute,c);mute.onclick=()=>toggleCallMic(c)}
  paintPulseMicState(c);
@@ -4054,7 +4156,7 @@ function toggleCallMic(c){
 }
 function updateCallCameraUI(c){
  const track=c.stream?.getVideoTracks().find(t=>t.readyState==='live'),button=document.getElementById('camera-call'),local=document.getElementById('local-video'),status=document.getElementById('call-camera-status');
- if(button){button.disabled=!!c.cameraBusy;button.setAttribute('aria-pressed',String(Boolean(track?.enabled)));button.innerHTML=icon('video')+'<span>'+(track?.enabled?'Turn camera off':'Turn camera on')+'</span>'}
+ if(button){button.title=track?.enabled?'Turn camera off':'Turn camera on';button.setAttribute('aria-label',button.title);button.disabled=!!c.cameraBusy;button.setAttribute('aria-pressed',String(Boolean(track?.enabled)));button.innerHTML=icon('video')+'<span>'+(track?.enabled?'Turn camera off':'Turn camera on')+'</span>'}
  if(local){local.hidden=!track?.enabled;if(track?.enabled&&c.stream&&local.srcObject!==c.stream){local.srcObject=c.stream;local.play().catch(()=>{})}}
  if(status){status.textContent=c.cameraBusy?'Starting camera…':c.cameraMissing?'Camera unavailable. Check browser permission.':'';status.hidden=!status.textContent}
 }
