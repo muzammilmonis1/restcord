@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#313338"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/install-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>RestCord — Your place to connect</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090f19"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/install-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>RestCord | Messages and calls</title>
 <style>
 .sk{display:block;background:linear-gradient(100deg,#ffffff08 15%,#ffffff12 45%,#ffffff08 75%);background-size:240% 100%;animation:shimmer 1.35s linear infinite;border-radius:7px}.sk-line{height:13px;width:70%;margin-bottom:9px}.sk-line.short{width:40%}.sk-circle{width:42px;height:42px;border-radius:50%;flex:none}.sk-row{display:flex;align-items:flex-start;gap:14px;padding:13px 18px}.sk-text{flex:1;max-width:520px}.sk-rail{width:45px;height:45px;margin:9px auto;border-radius:15px}.sk-title{height:22px;width:130px;margin:15px 18px}.skeleton-page{padding:12px}.call-button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:40px;min-height:38px;border-radius:7px;color:#e0e2e7;background:#40434a;margin-left:4px;font-size:13px;font-weight:600;flex-shrink:0}.call-button .icon{width:18px;height:18px}.call-button.voice{background:#238c56;color:#fff}.call-button:hover{filter:brightness(1.15)}.friend-item .call-button{margin-left:5px}.topbar .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@keyframes shimmer{to{background-position:-240% 0}}@media(max-width:650px){.call-button span{display:none}.call-button{min-width:35px;padding:7px}.friend-item .call-button{margin-left:2px}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .call-panel{position:fixed;right:18px;bottom:72px;width:min(360px,calc(100vw - 36px));z-index:1200;background:#202225;border:1px solid #45474e;border-radius:14px;box-shadow:0 15px 60px #0009;padding:16px}.call-panel h3{margin:0 0 4px}.call-panel p{color:#b5bac1;margin:0 0 12px}.call-panel video{width:100%;max-height:210px;background:#111;border-radius:9px;object-fit:contain}.call-panel video.local{position:absolute;right:22px;bottom:72px;width:92px;height:70px;object-fit:cover}.call-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.call-actions button{padding:8px 12px;border-radius:7px;background:#41444b}.call-actions .accept{background:#238c56}.call-actions .end{background:#da373c}.message.optimistic{opacity:.55}.call-button{color:#b5bac1;padding:7px 10px;font-size:18px}.call-button:hover{background:#3e4148;color:white}.notification-button{padding:8px 12px;background:#5865f2;border-radius:6px;margin-top:10px;color:white}
@@ -1573,11 +1573,11 @@ body{background:var(--orbit-bg);color:var(--orbit-text)}
   background:#18181b!important;border:1px solid #27272b!important;
   border-radius:8px;box-shadow:none;padding:8px 12px;
  }
- body[data-interface="discord"] .orbit-app .composer input[name=body]{
+ body[data-interface="discord"] .orbit-app .composer textarea[name=body]{
   flex:1;min-width:0;border:0;background:transparent!important;
   color:#e5e6ea;font-size:14px;padding:8px 4px;
  }
- body[data-interface="discord"] .orbit-app .composer input[name=body]::placeholder{color:#9497a1}
+ body[data-interface="discord"] .orbit-app .composer textarea[name=body]::placeholder{color:#9497a1}
  body[data-interface="discord"] .orbit-app .composer .composer-toolbar{
   display:flex;align-items:center;gap:6px;min-width:0;
  }
@@ -1963,8 +1963,8 @@ body[data-interface="discord"] .orbit-app>.rail .rail-button.orbit-logo:is(:hove
   box-shadow:0 4px 18px #0a101a22;
  }
  body[data-interface="discord"] .orbit-app .composer:focus-within{border-color:#85b5ff!important;box-shadow:0 0 0 2px #85b5ff25}
- body[data-interface="discord"] .orbit-app .composer input[name=body]{color:#f1f5fc}
- body[data-interface="discord"] .orbit-app .composer input[name=body]::placeholder{color:#a6b7d0}
+ body[data-interface="discord"] .orbit-app .composer textarea[name=body]{color:#f1f5fc}
+ body[data-interface="discord"] .orbit-app .composer textarea[name=body]::placeholder{color:#a6b7d0}
  body[data-interface="discord"] .orbit-app .composer .icon-button{color:#b9cce8}
  body[data-interface="discord"] .orbit-app .composer .send{
   background:#85b5ff!important;color:#152642;border-radius:9px;width:36px;height:36px;
@@ -2293,7 +2293,7 @@ body[data-interface=discord] .orbit-app .message-meta time{flex:none}
 body[data-interface=discord] .orbit-app .composer-wrap .compose-file span{min-width:0;overflow:auto;max-height:4em}
 body[data-interface=discord] .orbit-app .composer .emoji-menu{width:min(235px,100%);max-height:35dvh;overflow:auto;grid-template-columns:repeat(6,minmax(0,1fr))}
 body[data-interface=discord] .orbit-app .composer .emoji-menu button{min-width:0;width:100%;padding:0}
-body[data-interface=discord] .orbit-app .composer input[name=body]{min-width:0;outline:none}
+body[data-interface=discord] .orbit-app .composer textarea[name=body]{min-width:0;outline:none}
 body[data-interface=discord] .orbit-app .composer:focus-within{box-shadow:0 0 0 1px var(--rc-accent)}
 body[data-interface=discord] .orbit-app .composer .record.recording{color:#fff!important;background:#ad3044!important}
 body[data-interface=discord] .orbit-app .composer .send:focus-visible{outline-offset:2px}
@@ -2335,7 +2335,7 @@ body[data-interface=discord] .orbit-app .orbit-friend-tools{flex-shrink:0}
  body[data-interface=discord] .orbit-app .chat-search button{padding:5px 7px;min-height:32px}
  body[data-interface=discord] .orbit-app .chat-search [role=status]{font-size:11px;min-width:0}
  body[data-interface=discord] .orbit-app .composer-wrap{padding-bottom:max(8px,env(safe-area-inset-bottom))}
- body[data-interface=discord] .orbit-app .composer input[name=body],.auth input,#modal .field input{font-size:16px}
+ body[data-interface=discord] .orbit-app .composer textarea[name=body],.auth input,#modal .field input{font-size:16px}
  body[data-interface=discord] .orbit-app[data-style=compact] .messages .message.is-grouped{padding-inline-start:12px}
  body[data-interface=discord] .orbit-app[data-style=compact] .messages .message.is-grouped .message-data{margin-inline-start:43px}
  body[data-interface=discord] .orbit-app .messages :is(.voice-note,.attachment){max-width:100%;min-width:0}
@@ -2480,6 +2480,92 @@ body[data-interface=discord]>.call-panel .rc-audio-form :is(label,select){min-wi
  body[data-interface=discord]>.call-panel .call-tile[data-speaking] .avatar.big{outline:3px solid #55d596;outline-offset:2px}
  body[data-interface=discord]>.call-panel .call-minimize{display:grid!important;place-items:center}
 }
+/* RestCord sign-in and account recovery */
+#root .auth{background:#090f19;color:#edf4ff;padding:88px 20px 44px;overflow:auto;isolation:isolate;min-height:100%;height:100dvh;align-items:safe center}
+#root .auth::before,#root .auth::after{display:none}
+#root .auth .brand{top:24px;left:clamp(20px,4vw,64px);font-size:21px;letter-spacing:-.6px}
+#root .auth .brandmark{background:none;box-shadow:none;color:#77caff;width:32px;height:32px}
+#root .auth .brandmark svg{width:100%;height:100%}
+#root .auth-shell{width:min(880px,100%);border:1px solid #293749;background:#131d2b;box-shadow:0 20px 60px #0004;border-radius:18px;overflow:hidden;margin:auto;flex-shrink:0}
+#root .auth-shell:not(:has(aside)){width:min(460px,100%);display:block}
+#root .auth-card{background:transparent;text-align:left;padding:clamp(26px,4vw,54px);min-width:0;width:100%}
+#root .auth-card h1{font-size:30px;letter-spacing:-.9px;text-align:left}
+#root .auth-card .subtitle{text-align:left;color:#adc0d5;line-height:1.5;margin:8px 0 28px}
+#root .auth-card label{text-transform:none;font-size:14px;letter-spacing:normal;color:#dae5f4}
+#root .auth-card input{border:1px solid #324257;background:#0c1421;height:46px;border-radius:8px;color:white;padding:0 14px}
+#root .auth-card input:focus{outline:2px solid #70c6ff;outline-offset:1px}
+#root .auth-card .primary{background:#84ceff;color:#061727;font-weight:700;border-radius:8px;height:46px;transition:background .15s}
+#root .auth-card .primary:hover{background:#ade0ff}
+#root .auth-footer{line-height:1.9;color:#acbbce}
+#root .auth-footer .link{color:#8bd3ff}
+#root .auth-side{position:relative;overflow:hidden;background:#0d253f;padding:0;align-self:stretch;border-left:1px solid #304359}
+#root .auth-side svg{width:100%;height:100%;position:absolute;inset:0}
+@media(max-width:760px){#root .auth-side{display:none}#root .auth-shell{display:block;max-width:450px}#root .auth{padding-inline:14px}#root .auth-card{padding:26px 22px}}
+/* Conversation alignment, focus and reading position */
+#root .orbit-app .chat{position:relative;background:#151e2b}
+#root #messages{background:transparent}
+#root #messages .message p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.48}
+#root #messages .message.is-grouped .message-data{margin-inline-start:0}
+#root #messages .message-meta time{color:#a5b3c6}
+#root #messageform{height:auto;min-height:52px;padding:6px 10px;border-radius:12px;transition:border-color .15s}
+#root #messageform:focus-within{border-color:#6199c8!important}
+#root #messageform textarea{display:block;resize:none;background:transparent;outline:none;box-shadow:none;min-width:0;min-height:36px;max-height:min(26dvh,160px);height:36px;flex:1 1 0;padding:7px 3px;border:0;line-height:22px;font-family:inherit;font-size:16px;color:#eff5ff}
+#root #messageform textarea::placeholder{color:#a9b9cd}
+#root #messageform .send{background:#86caff!important;color:#092139!important;border-radius:9px}
+#root #messageform .send:disabled{background:transparent!important;color:#95abc4!important;cursor:default}
+#root .composer-wrap{position:relative}
+#root .jump-latest{position:absolute;right:18px;bottom:calc(100% + 10px);z-index:4;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:9px;border:1px solid #40546e;background:#203249;color:#e3f3ff;box-shadow:0 4px 12px #0003;font-size:13px;font-weight:600}
+#root .jump-latest[hidden]{display:none}
+#root .jump-latest svg{transform:rotate(-90deg);width:16px;height:16px}
+#root .orbit-app .discord-active-person{background:transparent!important;border:0!important;box-shadow:none}
+#root .orbit-app .discord-active-person:hover,#root .orbit-app .discord-friend-row:hover{background:#202f42!important}
+#root .orbit-app .discord-friend-row .icon-button{background:transparent!important;border:0!important}
+#root .orbit-app .discord-friend-row .icon-button:hover{background:#30445e!important;color:white}
+#root .orbit-app .orbit-row.selected{background:#23364d!important;box-shadow:inset 3px 0 #82ceff!important}
+#root .orbit-app .orbit-row-text small{color:#b0bfd3}
+#root .orbit-app .orbit-row.has-unread .orbit-row-text small{color:white;font-weight:600}
+#root .orbit-app :is(button,a):focus-visible{outline:2px solid #84ceff;outline-offset:-2px}
+@media(max-width:799px){
+ #root .app.orbit-app:not(.nav-open){grid-template-columns:0 minmax(0,1fr)!important}
+ #root .app.orbit-app:not(.nav-open) .rail{display:none}
+ #root .app.orbit-app:not(.nav-open) .main{width:100%;margin:0;left:0;grid-column:1/-1}
+ #root .orbit-app[data-conversation=none] .topbar :is(.title,.separator){display:none}
+ #root .orbit-app .topbar .tabs{flex:1;max-width:none;min-width:0;gap:3px;justify-content:space-evenly;overflow-x:auto}
+ #root .orbit-app .topbar .tabs .tab{font-size:13px;padding-inline:6px;white-space:nowrap}
+ #root #messages .message.is-grouped .message-data{margin-inline-start:43px}
+ #root #messageform{padding:5px 6px;gap:3px}
+ #root .orbit-app .composer-wrap{padding:6px 8px max(8px,env(safe-area-inset-bottom));background:#151e2b}
+ #root .orbit-app .topbar{background:#131d2b!important}
+}
+@media(prefers-reduced-motion:reduce){#root *,#modal *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(min-width:800px) and (min-height:601px){
+ #root #voice-stage > #call-panel:not([data-minimized]):not(:has(.direct-video-stage,.screen-share-card,.rc-audio-form:not([hidden]))){
+  height:clamp(218px,29dvh,290px)!important;--face:clamp(54px,7dvh,70px);gap:4px;padding:10px 16px!important;background:#0d1521!important
+ }
+ #root #voice-stage #call-panel .call-tiles{padding-block:6px}
+}
+@media(max-width:799px){
+ #root .orbit-app :is(.sidebar,.side-scroll,.rail,.sidebar-top){background:var(--rc-nav,#121c29)!important}
+ #root .orbit-app :is(.sidebar-search,.account){background:var(--rc-surface,#1c293a)!important;border:1px solid #2c394b!important;border-radius:9px}
+ #root .orbit-app .row.orbit-row{border-radius:9px;padding-block:8px}
+ #root .orbit-app .discord-sidebar-nav .selected{background:#263a51!important}
+ #root #voice-stage:not(:empty){max-height:45dvh!important;overflow-y:auto}
+ body[data-interface=discord] > #call-panel:not([data-minimized]){max-height:44dvh!important;overflow:auto;padding:10px!important;background:#0c1520!important;border:0;box-shadow:none}
+ body[data-interface=discord] > #call-panel .call-minimize{position:absolute;right:8px;top:6px;width:36px;height:36px;transform:rotate(-90deg);z-index:2}
+ body[data-interface=discord] > #call-panel .call-head{min-height:32px;gap:10px;margin:0;padding:0 42px 0 4px}
+ body[data-interface=discord] > #call-panel .call-head .avatar{display:none}
+ body[data-interface=discord] > #call-panel .call-head>div:last-child{display:flex;align-items:center;gap:8px;min-width:0}
+ body[data-interface=discord] > #call-panel .call-head h3{font-size:15px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ body[data-interface=discord] > #call-panel #call-status{font-size:12px;color:#b4c9dd;margin:0;flex-shrink:0}
+ body[data-interface=discord] > #call-panel .call-actions{gap:6px;margin:8px 0 0;padding:0}
+ body[data-interface=discord] > #call-panel .call-actions button:not([hidden]){padding:0 9px;min-width:40px;height:40px;border-radius:10px;background:#1d2b3d!important;border:1px solid #35455b!important;font-size:13px}
+ body[data-interface=discord] > #call-panel .call-actions button[aria-pressed=true]{background:#365578!important}
+ body[data-interface=discord] > #call-panel .call-actions #hang-call,body[data-interface=discord] > #call-panel .call-actions #pause-call[aria-label=Leave]{background:#bf3247!important;border-color:#db4759!important;order:10}
+ body[data-interface=discord] > #call-panel .call-actions :is(#accept-call,#pause-call.rejoin){background:#196942!important}
+ body[data-interface=discord] > #call-panel :is(#hang-call,#camera-call) span{display:none}
+ body[data-interface=discord] > #call-panel .direct-video-stage{height:clamp(88px,23dvh,230px);min-height:0}
+ body[data-interface=discord] > #call-panel .direct-video-stage #remote-video{height:100%;object-fit:contain}
+}
 </style>
 </head><body>
 <div id="root"><main class="rc-boot" role="status" aria-live="polite" aria-label="Loading RestCord"><div class="rc-boot-inner"><div class="rc-boot-orbit" aria-hidden="true"><span class="rc-boot-ring"></span><span class="rc-boot-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/></svg></span></div><h1 class="rc-boot-name">RestCord</h1><p class="rc-boot-caption">Opening your chats...</p><div class="rc-boot-track" aria-hidden="true"></div></div></main></div><div id="modal" hidden></div><div id="toast" class="toast" hidden role="status"></div>
@@ -2536,10 +2622,10 @@ async function api(action,data={},signal){
  const r=await fetch('/api/rest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),credentials:'same-origin',signal});let j;try{j=await r.json()}catch{throw new Error('The server is unavailable. Please try again.')}if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;throw e}return j}
 function notify(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4500)}
 function showError(msg){const box=document.getElementById('form-error');if(box){box.textContent=msg;box.hidden=false}else notify(msg)}
-function auth(mode=authMode){if(mode==='forgot'||mode==='reset'){recovery(mode);return}authMode=mode;const verify=mode==='verify',signup=mode==='signup';root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+icon('logo')+'</div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(verify?'Check your email':signup?'Create an account':'Welcome back!')+'</h1><p class="subtitle">'+(verify?'Enter the six-digit code sent to '+esc(email):signup?'Start chatting with your friends.':'We’re so excited to see you again!')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="authform">'+(signup?'<div class="field"><label for="username">Username <span>*</span></label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="your_username"></div>':'')+(verify?'<div class="field"><label for="code">Verification code <span>*</span></label><input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autofocus></div>':'<div class="field"><label for="email">Email <span>*</span></label><input id="email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div><div class="field"><label for="password">Password <span>*</span></label><input id="password" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" '+(signup?'minlength="8"':'')+' maxlength="128" required></div>')+'<button class="primary" type="submit">'+(verify?'Verify email':signup?'Create Account':'Log In')+'</button></form><div class="auth-footer">'+(verify?'<button class="link" data-act="resend">Resend code</button> · <button class="link" data-act="login">Back to login</button>':signup?'Already have an account? <button class="link" data-act="login">Log in</button>':'Need an account? <button class="link" data-act="signup">Register</button> · <button class="link" data-act="forgot">Forgot password?</button>')+'</div></section><aside class="auth-side"><div class="illustration"><div class="orb">'+icon('logo')+'</div><div class="bubble one"><i></i> Your people</div><div class="bubble two">'+icon('chat')+' Let’s talk!</div></div><h2>A place to belong.</h2><p>Message friends, make a group, or catch up on a voice call.</p></aside></div></main>';document.getElementById('authform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;pending=true;const form=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;document.getElementById('form-error').hidden=true;try{if(!verify)email=String(form.get('email'));const r=await api(mode,{email,username:form.get('username'),password:form.get('password'),code:form.get('code')});if(r.user){user=r.user;await enter()}else if(r.verify){email=r.email;auth('verify')}}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}})}
+function auth(mode=authMode){if(mode==='forgot'||mode==='reset'){recovery(mode);return}authMode=mode;const verify=mode==='verify',signup=mode==='signup';root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark"><svg class="icon restcord-home-glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/><circle cx="19.9" cy="4" r="1.55" fill="currentColor" opacity=".67"/></svg></div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(verify?'Check your email':signup?'Create an account':'Welcome back')+'</h1><p class="subtitle">'+(verify?'Enter the six-digit code sent to '+esc(email):signup?'Choose a username your friends can find.':'Sign in to continue your conversations.')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="authform">'+(signup?'<div class="field"><label for="username">Username <span>*</span></label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="your_username"></div>':'')+(verify?'<div class="field"><label for="code">Verification code <span>*</span></label><input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autofocus></div>':'<div class="field"><label for="email">Email <span>*</span></label><input id="email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div><div class="field"><label for="password">Password <span>*</span></label><input id="password" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" '+(signup?'minlength="8"':'')+' maxlength="128" required></div>')+'<button class="primary" type="submit">'+(verify?'Verify email':signup?'Create Account':'Log In')+'</button></form><div class="auth-footer">'+(verify?'<button class="link" data-act="resend">Resend code</button> · <button class="link" data-act="login">Back to login</button>':signup?'Already have an account? <button class="link" data-act="login">Log in</button>':'Need an account? <button class="link" data-act="signup">Register</button> · <button class="link" data-act="forgot">Forgot password?</button>')+'</div></section><aside class="auth-side" aria-hidden="true"><svg viewBox="0 0 360 470" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102339"/><stop offset="1" stop-color="#165590"/></linearGradient></defs><rect width="360" height="470" fill="url(#sky)"/><g fill="none" stroke="#82ddff" stroke-width="1.2"><path d="M-50 280 Q110 440 206 276 T460 205" opacity="0.18"/><path d="M-50 288 Q110 446 206 285 T460 210" opacity="0.20"/><path d="M-50 296 Q110 452 206 294 T460 215" opacity="0.22"/><path d="M-50 304 Q110 458 206 303 T460 220" opacity="0.24"/><path d="M-50 312 Q110 464 206 312 T460 225" opacity="0.26"/><path d="M-50 320 Q110 470 206 321 T460 230" opacity="0.28"/><path d="M-50 328 Q110 476 206 330 T460 235" opacity="0.30"/><path d="M-50 336 Q110 482 206 339 T460 240" opacity="0.32"/><path d="M-50 344 Q110 488 206 348 T460 245" opacity="0.34"/><path d="M-50 352 Q110 494 206 357 T460 250" opacity="0.36"/><path d="M-50 360 Q110 500 206 366 T460 255" opacity="0.38"/><path d="M-50 368 Q110 506 206 375 T460 260" opacity="0.40"/><path d="M-50 376 Q110 512 206 384 T460 265" opacity="0.42"/><path d="M-50 384 Q110 518 206 393 T460 270" opacity="0.44"/><path d="M-50 392 Q110 524 206 402 T460 275" opacity="0.46"/><path d="M-50 400 Q110 530 206 411 T460 280" opacity="0.48"/><path d="M-50 408 Q110 536 206 420 T460 285" opacity="0.50"/><path d="M-50 416 Q110 542 206 429 T460 290" opacity="0.52"/><path d="M-50 424 Q110 548 206 438 T460 295" opacity="0.54"/><path d="M-50 432 Q110 554 206 447 T460 300" opacity="0.56"/><path d="M-50 440 Q110 560 206 456 T460 305" opacity="0.58"/><path d="M-50 448 Q110 566 206 465 T460 310" opacity="0.60"/><path d="M-50 456 Q110 572 206 474 T460 315" opacity="0.62"/><path d="M-50 464 Q110 578 206 483 T460 320" opacity="0.64"/></g><g color="#acf0ff" transform="translate(125 124) scale(4.65)"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/><circle cx="19.9" cy="4" r="1.55" fill="currentColor" opacity=".67"/></g></svg></aside></div></main>';document.getElementById('authform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;pending=true;const form=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;document.getElementById('form-error').hidden=true;try{if(!verify)email=String(form.get('email'));const r=await api(mode,{email,username:form.get('username'),password:form.get('password'),code:form.get('code')});if(r.user){user=r.user;await enter()}else if(r.verify){email=r.email;auth('verify')}}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}})}
 function recovery(mode){
 authMode=mode;const reset=mode==='reset';
-root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark">'+icon('logo')+'</div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(reset?'Reset password':'Forgot password?')+'</h1><p class="subtitle">'+(reset?'If an eligible account exists, check your email for the reset code.':'Enter your account email to receive a reset code.')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="recoveryform"><div class="field"><label for="recovery-email">Email</label><input id="recovery-email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div>'+(reset?'<div class="field"><label>Six-digit code</label><input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div class="field"><label>New password</label><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div><div class="field"><label>Confirm password</label><input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>':'')+'<button class="primary" type="submit">'+(reset?'Reset password':'Send reset code')+'</button></form><div class="auth-footer"><button class="link" data-act="login">Back to login</button>'+(reset?' · <button class="link" data-act="forgot">Request another code</button>':'')+'</div></section></div></main>';
+root.innerHTML='<main class="auth"><div class="brand"><div class="brandmark"><svg class="icon restcord-home-glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M5.6 3.75H16.5c5.5 0 7.2 6.75 3.2 10.1-1.5 1.15-3 1.5-4.65 1.5l4.55 5.65h-6.4l-4.9-6.75L5.6 21H.8L5.25 9.75H15c2.25 0 3-2.6.75-2.6H4.4Z"/><circle cx="19.9" cy="4" r="1.55" fill="currentColor" opacity=".67"/></svg></div>RestCord</div><div class="auth-shell"><section class="auth-card"><h1>'+(reset?'Reset password':'Forgot password?')+'</h1><p class="subtitle">'+(reset?'If an eligible account exists, check your email for the reset code.':'Enter your account email to receive a reset code.')+'</p><div id="form-error" class="error" role="alert" hidden></div><form id="recoveryform"><div class="field"><label for="recovery-email">Email</label><input id="recovery-email" name="email" type="email" autocomplete="email" required value="'+esc(email)+'"></div>'+(reset?'<div class="field"><label for="reset-code">Six-digit code</label><input id="reset-code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div class="field"><label for="reset-password">New password</label><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div><div class="field"><label for="reset-confirm">Confirm password</label><input id="reset-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>':'')+'<button class="primary" type="submit">'+(reset?'Reset password':'Send reset code')+'</button></form><div class="auth-footer"><button class="link" data-act="login">Back to login</button>'+(reset?' · <button class="link" data-act="forgot">Request another code</button>':'')+'</div></section></div></main>';
 document.getElementById('recoveryform').addEventListener('submit',async e=>{e.preventDefault();if(pending)return;const f=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');if(reset&&f.get('password')!==f.get('confirm')){showError('Passwords do not match.');return}pending=true;btn.disabled=true;email=String(f.get('email'));try{await api(mode,{email,code:f.get('code'),password:f.get('password')});if(reset){auth('login');notify('Password updated. Sign in with your new password.')}else recovery('reset')}catch(err){showError(err.message)}finally{pending=false;btn.disabled=false}});
 }
 const skeletonRows=(n=5)=>Array.from({length:n},(_,i)=>'<div class="sk-row"><div class="sk sk-circle"></div><div class="sk-text"><div class="sk sk-line short"></div><div class="sk sk-line" style="width:'+(55+i%3*15)+'%"></div></div></div>').join('');
@@ -2561,7 +2647,7 @@ function orbitRow(item,group=false){
  const name=group?item.name:contactName(item);
  const key=group?'channel'+item.channels?.[0]?.id:'dm'+item.id;
  const last=recentMessage(key),unread=unreadByChat.has(key);
- const meta=last?((last.sender===user.id?'You: ':'')+(last.body||last.media_name||'Attachment')):(group?'Group chat':item.nickname?'@'+item.username:'Direct message');
+ const meta=last?((String(last.sender)===String(user.id)?'You: ':'')+(last.body||last.media_name||'Attachment')):(group?'Group chat':item.nickname?'@'+item.username:'Direct message');
  const time=last?.created?new Date(last.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const selected=group?serverId===item.id:view.kind==='dm'&&view.id===item.id;
  return '<button type="button" class="row orbit-row '+(selected?'selected':'')+(unread?' has-unread':'')+'" '+(selected?'aria-current="true" ':'')+'data-act="'+(group?'group':'dm')+'" data-id="'+esc(item.id)+'" data-search="'+esc((name+' '+(item.username||'')).toLowerCase())+'">'+(group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':('<span class="discord-dm-avatar">'+av(item.username,'small',item.id)+'<i class="discord-dm-presence '+esc(item.presence||'offline')+'" aria-hidden="true"></i></span>'))+'<span class="orbit-row-text"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></span>'+(time?'<time>'+esc(time)+'</time>':'')+'</button>';
@@ -2697,7 +2783,7 @@ syncAvatars([user,...state.friends]);
  <main class="main"><header class="topbar">
  ${wa?ib('back','Back to chats','waChats').replace('class="icon-button"','class="icon-button wa-back"'):''}
  ${ib('menu',navOpen?'Close navigation':'Open navigation','toggleNav','aria-expanded="'+navOpen+'"').replace('class="icon-button"','class="icon-button mobile-toggle"')}
- <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(label,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?'Direct message':'Your connections'}</small></span></div>
+ <div class="title">${group?'<span class="orbit-group-icon">'+icon('friends')+'</span>':dm?av(label,'small',view.id):icon('friends')}<span class="orbit-room-name"><strong>${esc(label)}</strong><small id="orbit-room-info">${group?'Group chat':dm?(presenceNames[state.friends.find(f=>String(f.id)===String(view.id))?.presence]||'Direct message'):'Your connections'}</small></span></div>
  ${fpage?`<div class="separator"></div><div class="tabs">${[['online','Online'],['all','All'],['pending','Pending'+(requests?' '+requests:'' )],['add','Add Friend']].map(([t,l])=>`<button class="tab ${t==='add'?'add ':''}${tab===t?'active':''}" aria-pressed="${tab===t}" data-act="tab" data-tab="${t}">${l}</button>`).join('')}</div>`:`<div class="grow"></div>
  ${dm?`<button type="button" class="call-button voice" data-act="voiceCall" title="Start voice call" aria-label="Start voice call">${icon('phone')}<span>Call</span></button><button type="button" class="call-button video" data-act="videoCall" title="Start video call" aria-label="Start video call">${icon('video')}<span>Video</span></button>`:`<button type="button" class="call-button voice" id="group-voice-button" data-act="groupVoice" title="Group voice" aria-label="Start group call">${icon('phone')}<span>Voice call</span></button>`}
  ${group&&server?.owner===user.id?ib('invite','Add group members','groupAdd'):''}
@@ -2750,7 +2836,7 @@ function renderWaHome(){
 function renderFriends(){
  const c=document.getElementById('content');if(!c)return;
  const pendingTab=tab==='pending',adding=tab==='add',onlineTab=tab==='online';
- const pool=state.friends.filter(f=>pendingTab?!f.accepted:onlineTab?f.accepted&&f.presence!=='offline':f.accepted);
+ const pool=state.friends.filter(f=>pendingTab?!f.accepted:onlineTab?f.accepted&&['online','away','dnd'].includes(f.presence):f.accepted);
  const query=filter.trim().toLowerCase();
  const matches=(f,q)=>[f.username,f.nickname].some(v=>String(v||'').toLowerCase().includes(q));
  const list=pool.filter(f=>matches(f,query));
@@ -2841,7 +2927,7 @@ function renderRight(){
   r.className='rightbar discord-active-now';
   const active=state.friends.filter(f=>f.accepted&&['online','away','dnd'].includes(f.presence));
   const cards=active.map(f=>{const p=f.presence||'online',label=p==='away'?'Idle':p==='dnd'?'Do Not Disturb':'Online';return '<button class="discord-active-person" type="button" data-act="dm" data-id="'+esc(f.id)+'"><span class="discord-friend-avatar">'+av(f.username,'',f.id)+'<i class="discord-presence-dot '+esc(p)+'"></i></span><span class="discord-active-copy"><strong>'+esc(contactName(f))+'</strong><small>'+label+'</small></span></button>'}).join('');
-  r.innerHTML='<section class="discord-active-panel"><h3><svg class="rc-neon-lightning" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 3 14h8l-1 8 11-13h-8l.5-7z"/></svg>Active Now</h3><p>Available to chat or call.</p>'+(cards||'<div class="discord-active-empty">No one is around right now.</div>')+'</section>';
+  r.innerHTML='<section class="discord-active-panel"><h3><svg class="rc-neon-lightning" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 3 14h8l-1 8 11-13h-8l.5-7z"/></svg>Active Now</h3>'+(cards||'<div class="discord-active-empty">No one is around right now.</div>')+'</section>';
   return;
  }
  r.className='rightbar';
@@ -2897,7 +2983,7 @@ function showUnconfirmed(entry){
    notify('Finish or clear your current draft before restoring this message.');return;
   }
   if(entry.file&&!f.addPendingFile(entry.file))return;
-  input.value=entry.body;saveDraft(entry.key,entry.body);finishOutbox(entry);input.focus();
+  input.value=entry.body;input.dispatchEvent(new Event('input'));finishOutbox(entry);input.focus();
  };
  const dismiss=document.createElement('button');
  dismiss.type='button';dismiss.className='secondary';dismiss.textContent='Dismiss notice';
@@ -3060,25 +3146,43 @@ function attachmentMarkup(m){
 }
 function renderChat(){
  const c=document.getElementById('content'),label=(view.kind==='channel'?'':'@')+view.name;
- c.innerHTML='<div class="chat"><div id="voice-stage"></div><div class="messages" id="messages" aria-label="Messages" aria-busy="true">'+skeletonRows(7)+'</div><div class="composer-wrap"><div class="compose-file" hidden><span></span><button class="secondary" type="button" aria-label="Remove attachment">Remove</button></div><form class="composer" id="messageform"><div class="composer-toolbar"><button class="icon-button attach" type="button" aria-label="Attach image or PDF" title="Attach image or PDF">'+icon('plus')+'</button><button class="icon-button record" type="button" aria-label="Record voice note" title="Record voice note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg></button></div><input name="media" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><input name="body" aria-label="Message" placeholder="Message '+esc(label)+'" maxlength="2000" autocomplete="off"><button class="icon-button emoji-toggle" type="button" title="Add emoji" aria-label="Add emoji" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 3 3 4 3s3-1 4-3M9 9h.01M15 9h.01" stroke-linecap="round"/></svg></button><button class="icon-button send" type="submit" title="Send message" aria-label="Send message">'+icon('send')+'</button></form><small>Enter to send · images/PDF up to 2 MiB</small></div></div>';
+ c.innerHTML='<div class="chat"><div id="voice-stage"></div><div class="messages" id="messages" aria-label="Messages" aria-busy="true">'+skeletonRows(7)+'</div><div class="composer-wrap"><button type="button" hidden class="jump-latest">'+icon('back')+' Jump to latest</button><div class="compose-file" hidden><span></span><button class="secondary" type="button" aria-label="Remove attachment">Remove</button></div><form class="composer" id="messageform"><div class="composer-toolbar"><button class="icon-button attach" type="button" aria-label="Attach image or PDF" title="Attach image or PDF">'+icon('plus')+'</button><button class="icon-button record" type="button" aria-label="Record voice note" title="Record voice note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg></button></div><input name="media" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><textarea rows="1" name="body" aria-label="Message" placeholder="Message '+esc(label)+'" maxlength="2000" autocomplete="off"></textarea><button class="icon-button emoji-toggle" type="button" title="Add emoji" aria-label="Add emoji" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 3 3 4 3s3-1 4-3M9 9h.01M15 9h.01" stroke-linecap="round"/></svg></button><button class="icon-button send" type="submit" title="Send message" aria-label="Send message">'+icon('send')+'</button></form><small>Enter to send · Shift + Enter for a new line</small></div></div>';
  const key=view.kind+view.id,target={id:view.id,kind:view.kind},f=document.getElementById('messageform'),composer=f.elements.body,chip=c.querySelector('.compose-file'),record=f.querySelector('.record');
  chatKey='';chatVersion='';chatCache=conversationCache.get(key)||[];chatCacheKey=key;
  if(conversationCache.has(key))paintMessages(chatCache,true);
  else renderOutbox(key,document.getElementById('messages'));
  loadMessages().catch(()=>{});document.getElementById('messages').addEventListener('scroll',e=>{if(e.currentTarget.scrollTop<24&&e.currentTarget.scrollHeight>e.currentTarget.clientHeight+24)loadOlder()},{passive:true});
- const syncFile=()=>{const file=pendingFiles.get(key);chip.hidden=!file;chip.querySelector('span').textContent=file?.name||''};
+ const feed=c.querySelector('#messages'),jump=c.querySelector('.jump-latest'),send=f.querySelector('.send');
+ const checkPosition=()=>{jump.hidden=feed.scrollHeight-feed.scrollTop-feed.clientHeight<120};
+ feed.addEventListener('scroll',checkPosition,{passive:true});
+ feed.addEventListener('restcord:painted',checkPosition);
+ jump.onclick=()=>{feed.scrollTop=feed.scrollHeight;checkPosition();composer.focus({preventScroll:true})};
+ function syncComposer(){
+  const pinned=feed.scrollHeight-feed.scrollTop-feed.clientHeight<32;
+  composer.style.height='36px';
+  composer.style.height=composer.scrollHeight+'px';
+  send.disabled=!composer.value.trim()&&!pendingFiles.has(key);
+  if(pinned)feed.scrollTop=feed.scrollHeight;
+  checkPosition();
+ }
+ composer.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.shiftKey||event.isComposing||event.keyCode===229||matchMedia('(pointer:coarse)').matches)return;
+  event.preventDefault();
+  if(!event.repeat&&!send.disabled)f.requestSubmit();
+ });
+ const syncFile=()=>{const file=pendingFiles.get(key);syncComposer();chip.hidden=!file;chip.querySelector('span').textContent=file?.name||''};
  function addFile(file){if(!file||file.size>mediaLimit||!file.size){notify('Max file size is 2 MiB.');return false}if(pendingFiles.size>=12&&!pendingFiles.has(key)){notify('Remove a pending attachment before adding another.');return false}pendingFiles.set(key,file);if(f.isConnected)syncFile();return true}
  f.addPendingFile=addFile;
  syncFile();chip.querySelector('button').onclick=()=>{pendingFiles.delete(key);syncFile()};
  f.querySelector('.attach').onclick=()=>recording?notify('Finish recording first.'):f.elements.media.click();
  f.elements.media.onchange=()=>{const file=f.elements.media.files[0];if(file){if(![...imageTypes,'application/pdf'].includes(file.type))notify('Choose a JPG, PNG, WebP or PDF.');else addFile(file)}f.elements.media.value=''};
  record.onclick=()=>recordVoice(record,addFile).catch(e=>notify(e.message));
- wireEmoji(f,composer,key);composer.value=drafts.get(key)||'';composer.addEventListener('input',()=>saveDraft(key,composer.value));
+ wireEmoji(f,composer,key);composer.value=drafts.get(key)||'';syncComposer();composer.addEventListener('input',()=>{saveDraft(key,composer.value);syncComposer()});
  f.addEventListener('submit',async e=>{
   e.preventDefault();const body=composer.value.trim(),file=pendingFiles.get(key);if(recording){notify('Stop recording before sending.');return}if(!body&&!file){composer.focus();return}
   if(outbox.size>=30){notify('Some messages are still pending. Wait or restore an unsent message first.');return}
   if(file){pendingFiles.delete(key);if(f.isConnected)syncFile()}
-  composer.value='';saveDraft(key,'');
+  composer.value='';saveDraft(key,'');syncComposer();
   const el=document.getElementById('messages'),pendingMessage=document.createElement('article');
   pendingMessage.className='message optimistic is-own mine';pendingMessage.innerHTML=av(user.username,'big',user.id)+'<div class="message-data"><div class="message-meta"><strong>'+esc(user.username)+'</strong><span class="send-state" role="status">Sending…</span></div><p>'+esc(body||file?.name||'')+'</p></div>';
   const entry={key,body,file,node:pendingMessage};outbox.set(pendingMessage,entry);
@@ -3119,7 +3223,7 @@ function wireEmoji(form,composer,key){
   const menu=document.createElement('div');menu.className='emoji-menu';menu.setAttribute('role','group');menu.setAttribute('aria-label','Emoji');
   for(const value of ['😀','😂','😭','🥹','😎','💜','❤️','✨','🔥','🫡','👍','👀','🙌','🎉','🤝','💯','👋','💀']){
    const b=document.createElement('button');b.type='button';b.textContent=value;
-   b.onclick=()=>{const at=composer.selectionStart??composer.value.length,end=composer.selectionEnd??at;if(composer.value.length-(end-at)+value.length<=2000){composer.setRangeText(value,at,end,'end');saveDraft(key,composer.value)}menu.remove();toggle.setAttribute('aria-expanded','false');composer.focus()};menu.append(b)
+   b.onclick=()=>{const at=composer.selectionStart??composer.value.length,end=composer.selectionEnd??at;if(composer.value.length-(end-at)+value.length<=2000){composer.setRangeText(value,at,end,'end');composer.dispatchEvent(new Event('input'))}menu.remove();toggle.setAttribute('aria-expanded','false');composer.focus()};menu.append(b)
   }
   form.append(menu);toggle.setAttribute('aria-expanded','true');menu.querySelector('button')?.focus();
   menu.onkeydown=e=>{if(e.key==='Escape'){menu.remove();toggle.setAttribute('aria-expanded','false');toggle.focus()}};
@@ -3298,20 +3402,21 @@ async function loadMessages(force=false){
  }finally{if(messageSyncPending.get(key)===ticket)messageSyncPending.delete(key)}
 }
 function updateInboxRow(m,initial=false){
- const dm=m.recipient!==null&&m.recipient!==undefined,peer=dm?(m.sender===user.id?m.recipient:m.sender):null;
+ const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
+ const dm=m.recipient!==null&&m.recipient!==undefined,peer=dm?(same(m.sender,user.id)?m.recipient:m.sender):null;
  const key=dm?'dm'+peer:'channel'+m.channel;let row=null;
  const prior=recentMessage(key);
  if(prior&&BigInt(m.id)<BigInt(prior.id))return;
  inboxLatest.set(key,m);
- if(dm)row=[...document.querySelectorAll('.orbit-row[data-act="dm"]')].find(x=>x.dataset.id===peer);
- else{const group=state.servers.find(g=>g.channels?.some(c=>c.id===m.channel));if(group)row=[...document.querySelectorAll('.orbit-row[data-act="group"]')].find(x=>x.dataset.id===group.id)}
- const current=dm?view.kind==='dm'&&view.id===peer:view.kind==='channel'&&view.id===m.channel;
- if(!initial&&m.sender!==user.id&&!current)unreadByChat.set(key,true);
+ if(dm)row=[...document.querySelectorAll('.orbit-row[data-act="dm"]')].find(x=>same(x.dataset.id,peer));
+ else{const group=state.servers.find(g=>g.channels?.some(c=>same(c.id,m.channel)));if(group)row=[...document.querySelectorAll('.orbit-row[data-act="group"]')].find(x=>same(x.dataset.id,group.id))}
+ const current=dm?view.kind==='dm'&&same(view.id,peer):view.kind==='channel'&&same(view.id,m.channel);
+ if(!initial&&!same(m.sender,user.id)&&!current)unreadByChat.set(key,true);
  if(current)unreadByChat.delete(key);
  paintTitleInbox();
  if(!row)return;
  row.classList.toggle('has-unread',unreadByChat.has(key));
- const small=row.querySelector('.orbit-row-text small');if(small)small.textContent=(m.sender===user.id?'You: ':'')+(m.body||'Attachment');
+ const small=row.querySelector('.orbit-row-text small');if(small)small.textContent=(same(m.sender,user.id)?'You: ':'')+(m.body||'Attachment');
  const time=row.querySelector('time')||row.appendChild(document.createElement('time'));
  time.textContent=new Date(m.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
  const heading=row.closest('.side-scroll')?.querySelector('.side-label[data-list-section="'+(dm?'dm':'group')+'"]');if(heading&&row.previousElementSibling!==heading)heading.after(row);
@@ -3353,7 +3458,7 @@ function paintMessages(messages,force=false){
  el.innerHTML=(olderByChat.get(key)?'<button class="older" data-act="older">Load older messages</button>':'')+(!olderByChat.get(key)&&!messages.length?'<section class="orbit-chat-empty"><div class="orbit-empty-content"><span class="orbit-entry-icon">'+icon(view.kind==='channel'?'friends':'chat')+'</span><h1>'+(view.kind==='channel'?'Start the group chat':'No messages yet')+'</h1><p>'+(view.kind==='channel'?'Send the first message for everyone in this group.':'Say hi, share a file, or leave a voice note.')+'</p><button class="secondary" type="button" data-act="focusComposer">'+icon('chat')+' Write a message</button></div></section>':'')+messages.map(m=>{
   const d=new Date(m.created),day=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}),time=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),sameDay=day===prevDay;
   const divider=sameDay?'':'<div class="date-divider"><span>'+esc(day)+'</span></div>';
-  const own=m.sender===user.id||(!m.sender&&m.username===user.username);
+  const own=String(m.sender)===String(user.id)||(!m.sender&&m.username===user.username);
   const name=own?user.username:knownName(m.sender,m.username);
   const grouped=safeStyle()==='compact'&&sameDay&&m.username===prevAuthor&&d.getTime()-prevTime<=300000&&d.getTime()>=prevTime;
   prevDay=day;prevAuthor=m.username;prevTime=d.getTime();
@@ -3362,10 +3467,10 @@ function paintMessages(messages,force=false){
  for(const fresh of el.querySelectorAll('.voice-note')){const old=notes.get(fresh.dataset.note);if(old)fresh.replaceWith(old)}
  wireVoiceNotes(el);orbitShared(messages);const latest=recentMessage(key)||messages.at(-1);
  if(latest){const row=[...document.querySelectorAll('.orbit-row.selected')].find(e=>e.dataset.act===(view.kind==='channel'?'group':'dm'));
-  if(row){row.querySelector('small').textContent=(latest.sender===user.id?'You: ':'')+(latest.body||latest.media_name||'Attachment');const time=row.querySelector('time')||row.appendChild(document.createElement('time'));time.textContent=new Date(latest.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
+  if(row){row.querySelector('small').textContent=(String(latest.sender)===String(user.id)?'You: ':'')+(latest.body||latest.media_name||'Attachment');const time=row.querySelector('time')||row.appendChild(document.createElement('time'));time.textContent=new Date(latest.created).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
  }
  renderOutbox(key,el);
- el.scrollTop=scroll?el.scrollHeight:oldTop;
+ el.scrollTop=scroll?el.scrollHeight:oldTop;el.dispatchEvent(new Event('restcord:painted'));
  search?.dispatchEvent(new Event('restcord:messages-painted'));
 }
 async function refresh(){const old=JSON.stringify(state);const next=await api('state');state=next;if(call&&!state.friends.some(f=>f.id===call.peer&&f.accepted))await endCall('end',false);if(old!==JSON.stringify(next)&&user){if(view.kind==='dm'&&!state.friends.some(f=>f.id===view.id&&f.accepted)){view={kind:'friends',name:'Friends'};serverId=null;tab='online'}render()}}
@@ -3394,7 +3499,7 @@ if(a==='waFilter'){listFilter=id;applyWaFilter();return}
 if(a==='nickname'){editNickname(id);return}
 if(a==='removeProfileMedia'){await removeProfileMedia(id);return}
 if(a==='voiceMinimize'||a==='voiceExpand'){const c=groupCall||call;if(c){c.minimized=a==='voiceMinimize';placeCallPanels();if(c.minimized)document.querySelector('.discord-call-restore,[data-act=voiceJump]')?.focus({preventScroll:true});else document.querySelector('.call-panel:not([data-minimized]) .call-minimize')?.focus({preventScroll:true})}return}
-if(a==='focusComposer'){document.querySelector('#messageform input[name=body]')?.focus();return}
+if(a==='focusComposer'){document.querySelector('#messageform textarea[name=body]')?.focus();return}
 if(a==='voiceMic'){const c=groupCall||call;if(c)toggleCallMic(c);return}
 if(a==='voiceExit'){if(groupCall)await leaveGroupCall();else if(call?.host)await endCall();else if(call?.paused||call?.failed)await endCall('leave',false);else if(call)await pauseCall(call,true);return}
 if(a==='voiceJump'){if(groupCall||call)(groupCall||call).minimized=false;if(groupCall)chooseServer(groupCall.id);else if(call&&state.friends.some(f=>f.id===call.peer&&f.accepted)){serverId=null;view={kind:'dm',id:call.peer,name:call.name};navOpen=false;render()}return}

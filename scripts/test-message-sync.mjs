@@ -79,3 +79,20 @@ test('recent previews survive navigation without replacing full history',()=>{
  ctx.conversationCache.set('dmB',[message('9007199254740994')]);
  assert.equal(ctx.recentMessage('dmB').id,'9007199254740994');
 });
+
+test('mixed ID types keep the current DM read and identify outgoing previews',()=>{
+ const start=html.indexOf('function updateInboxRow(');
+ const small={},time={},unreadByChat=new Map();
+ const row={dataset:{id:'2'},classList:{toggle(){}},querySelector:s=>s==='time'?time:small,closest:()=>null};
+ const ctx=createContext({view:{kind:'dm',id:'2'},user:{id:'1'},unreadByChat,inboxLatest:new Map(),recentMessage:()=>null,paintTitleInbox(){},document:{querySelectorAll:()=>[row]}});
+ runInContext(html.slice(start,html.indexOf('async function loadInbox',start)),ctx);
+ ctx.updateInboxRow({sender:2,recipient:1,id:1,body:'hi',created:0});
+ assert.equal(unreadByChat.size,0);
+ assert.equal(small.textContent,'hi');
+ ctx.view.kind='friends';
+ ctx.updateInboxRow({sender:1,recipient:2,id:2,body:'hello',created:1});
+ assert.equal(small.textContent,'You: hello');
+ assert.equal(unreadByChat.size,0);
+ ctx.updateInboxRow({sender:2,recipient:1,id:3,body:'thanks',created:2});
+ assert.equal(unreadByChat.get('dm2'),true);
+});
